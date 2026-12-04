@@ -258,10 +258,14 @@ export function recommended(c: Ctx, deviceId: string | null, limit = 12) {
     ORDER BY t.score DESC NULLS LAST, t.popularity DESC LIMIT ${limit}`;
 }
 
+/** Moje hodnotenie titulu. Ak seriál nemá celkové hodnotenie, `auto` je priemer z mojich hodnotení jeho epizód. */
 export async function myRating(deviceId: string | null, titleId: number) {
-  if (!deviceId) return null;
-  const [r] = await sql<{ value: number }[]>`SELECT value FROM ratings WHERE device_id = ${deviceId} AND title_id = ${titleId}`;
-  return r?.value ?? null;
+  if (!deviceId) return { value: null, auto: null };
+  const [r] = await sql<{ value: number | null; avg: number | null; n: number }[]>`SELECT
+    (SELECT value FROM ratings WHERE device_id = ${deviceId} AND title_id = ${titleId}) AS value,
+    (SELECT round(avg(value))::int FROM episode_ratings WHERE device_id = ${deviceId} AND title_id = ${titleId}) AS avg,
+    (SELECT count(*)::int FROM episode_ratings WHERE device_id = ${deviceId} AND title_id = ${titleId}) AS n`;
+  return { value: r?.value ?? null, auto: r?.value == null && r?.n ? { value: r.avg!, n: r.n } : null };
 }
 
 export type Prefs = { episodes: boolean; seasons: boolean; availability: boolean; reminder: boolean };

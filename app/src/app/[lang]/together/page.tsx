@@ -110,8 +110,8 @@ export default async function Together({ params, searchParams }: { params: LangP
         </div>
       )}
       {rest.length > 0 && (
-        <div className="tile w4"><div className="lbl"><span>{t.neither}</span><span>{rest.length}</span></div>
-          <div className="posters">{rest.map((s) => <Poster key={s.id} s={s} lang={lang} followed={fol.has(s.id)} />)}</div></div>
+        <div className="tile w4"><div className="lbl"><span>{t.neither}</span></div>
+          <div className="posters tg-three">{rest.slice(0, 3).map((s) => <Poster key={s.id} s={s} lang={lang} followed={fol.has(s.id)} />)}</div></div>
       )}
     </div>
   );

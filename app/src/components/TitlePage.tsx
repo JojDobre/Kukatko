@@ -134,7 +134,7 @@ export default async function TitlePage({ t, lang, slug }: { t: TitleFull; lang:
         <span className="rv">{userPct != null ? `${userPct}%` : "–"}</span>
         <span className="rs">{plural(d.title.userRatings, t.user_count, lang)}{userPct == null ? ` ${d.title.shownFrom5}` : ""}</span>
         <span className="lbl" style={{ marginTop: 6 }}>{d.title.yourRating}</span>
-        <Rate titleId={t.id} initial={mine} />
+        <Rate titleId={t.id} initial={mine.value} auto={mine.auto} />
       </div>
 
       <div className={`tile ${t.kind === "movie" && !trailer ? "w4" : "w2"}`}>

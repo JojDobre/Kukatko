@@ -55,7 +55,7 @@ const cs: Dict = {
     votes: { one: "{n} hlas", few: "{n} hlasy", many: "{n} hlasů", other: "{n} hlasů" },
     userRatings: { one: "{n} hodnocení", few: "{n} hodnocení", many: "{n} hodnocení", other: "{n} hodnocení" },
     shownFrom5: "(zobrazí se od 5)", yourRating: "Tvoje hodnocení", ratingGroup: "Tvoje hodnocení od 1 do 10",
-    rateSaved: "Tvoje hodnocení: {n}/10", rateRemoved: "Hodnocení zrušeno", rateError: "Hodnocení se nepodařilo uložit",
+    rateSaved: "Tvoje hodnocení: {n}/10", autoRating: "Vypočteno z tvých hodnocení dílů ({n}). Klikni a nastav vlastní.", rateRemoved: "Hodnocení zrušeno", rateError: "Hodnocení se nepodařilo uložit",
     whereToWatch: "Kde sledovat", flatrate: "v předplatném", free: "zdarma", ads: "s reklamami", open: "otevřít",
     availabilityNote: "Dostupnost od JustWatch, aktualizováno denně.", notAvailable: "Momentálně není na žádné streamovací službě ({region}).",
     episodes: "Díly", season: "{n}. řada", ended: "Seriál je ukončený, všechny díly jsou venku.", noNewSeason: "Nová řada zatím není ohlášena.",

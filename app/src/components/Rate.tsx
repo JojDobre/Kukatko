@@ -5,7 +5,7 @@ import { toast } from "./toast";
 import { useI18n } from "./I18n";
 
 /** Hodnotenie 1–10. Pre epizódu: endpoint="/api/rate-episode" a extra={{ season, episode }}. */
-export default function Rate({ titleId, initial, endpoint = "/api/rate", extra = {} }: { titleId: number; initial: number | null; endpoint?: string; extra?: Record<string, number> }) {
+export default function Rate({ titleId, initial, auto = null, endpoint = "/api/rate", extra = {} }: { titleId: number; initial: number | null; auto?: { value: number; n: number } | null; endpoint?: string; extra?: Record<string, number> }) {
   const [v, setV] = useState(initial);
   const [, start] = useTransition();
   const router = useRouter();
@@ -19,11 +19,17 @@ export default function Rate({ titleId, initial, endpoint = "/api/rate", extra =
     toast(next ? fmt(d.title.rateSaved, { n: next }) : d.title.rateRemoved);
     start(() => router.refresh());
   }
+  // Bez vlastného hodnotenia ukážeme (tlmene) priemer z hodnotení epizód; klik nastaví vlastné.
+  const shown = v ?? auto?.value ?? null;
+  const isAuto = v == null && auto != null;
   return (
-    <div className="stars" role="group" aria-label={d.title.ratingGroup}>
-      {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
-        <button key={n} data-on={v != null && n <= v} aria-pressed={v === n} onClick={() => set(n)}>{n}</button>
-      ))}
-    </div>
+    <>
+      <div className="stars" role="group" aria-label={d.title.ratingGroup} data-auto={isAuto}>
+        {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
+          <button key={n} data-on={shown != null && n <= shown} aria-pressed={v === n} onClick={() => set(n)}>{n}</button>
+        ))}
+      </div>
+      {isAuto && <small className="muted rate-auto">{fmt(d.title.autoRating, { n: auto.n })}</small>}
+    </>
   );
 }

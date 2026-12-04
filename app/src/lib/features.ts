@@ -152,6 +152,15 @@ export function icalEpisodes(deviceId: string, lang: string) {
 
 /* ---------- Štatistiky ---------- */
 
+/** Moje hodnotenia titulov; seriál bez celkového hodnotenia dostane priemer z mojich hodnotení epizód. */
+function myRatingsSql(deviceId: string) {
+  return sql`SELECT title_id, value, created_at FROM ratings WHERE device_id = ${deviceId}
+    UNION ALL
+    SELECT title_id, round(avg(value))::int, max(created_at) FROM episode_ratings
+    WHERE device_id = ${deviceId} AND title_id NOT IN (SELECT title_id FROM ratings WHERE device_id = ${deviceId})
+    GROUP BY title_id`;
+}
+
 export async function stats(deviceId: string, lang: string, year?: number, region?: string) {
   const yr = year ? sql`AND extract(year FROM w.created_at) = ${year}` : sql``;
   const [[tot], genres, top, months, most, weekdays, platforms] = await Promise.all([
@@ -176,9 +185,9 @@ export async function stats(deviceId: string, lang: string, year?: number, regio
     sql<{ id: number; kind: Kind; tmdb_id: number; name: string; slug: string; poster_path: string | null; value: number }[]>`
       SELECT t.id, t.kind, t.tmdb_id, coalesce(t.i18n->${lang}->>'name', t.i18n->'en'->>'name', t.original_name) AS name,
         coalesce(t.i18n->${lang}->>'slug', t.i18n->'en'->>'slug', 'titul') AS slug, t.poster_path, r.value
-      FROM ratings r JOIN titles t ON t.id = r.title_id WHERE r.device_id = ${deviceId}
-      ${year ? sql`AND extract(year FROM r.created_at) = ${year}` : sql``}
-      ORDER BY r.value DESC, t.popularity DESC LIMIT 5`,
+      FROM (${myRatingsSql(deviceId)}) r JOIN titles t ON t.id = r.title_id
+      WHERE true ${year ? sql`AND extract(year FROM r.created_at) = ${year}` : sql``}
+      ORDER BY r.value DESC, t.popularity DESC LIMIT 10`,
     sql<{ month: number; n: number }[]>`
       SELECT extract(month FROM w.created_at)::int AS month, count(*)::int AS n FROM watched w
       WHERE w.device_id = ${deviceId} AND extract(year FROM w.created_at) = ${year ?? new Date().getFullYear()}

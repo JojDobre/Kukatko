@@ -70,16 +70,19 @@ export default async function StatsDetail({ params, searchParams }: { params: La
             </div>
           )}
           {s.top.length > 0 && (
-            <div className="tile w4">
+            <div className="tile w4 t10">
               <div className="lbl"><span>{st.topRated}</span></div>
-              <div className="posters">
-                {s.top.map((t) => (
-                  <Link key={t.id} href={titleHref(lang, t)} className="pc">
-                    <span className="pimg"><Fallback id={t.id} />{t.poster_path && <img src={img(t.poster_path, "w342")!} alt="" loading="lazy" />}
-                      <span className="sc">{t.value}/10</span><span className="pt">{t.name}</span></span>
-                  </Link>
+              <ol className="t10-row st-top">
+                {s.top.map((t, i) => (
+                  <li key={t.id}>
+                    <Link href={titleHref(lang, t)} aria-label={`${i + 1}. ${t.name}, ${t.value}/10`}>
+                      <span className="t10-n" aria-hidden="true">{i + 1}</span>
+                      <span className="t10-img"><Fallback id={t.id} />{t.poster_path && <img src={img(t.poster_path, "w342")!} alt="" loading="lazy" />}
+                        <span className="sc">{t.value}/10</span></span>
+                    </Link>
+                  </li>
                 ))}
-              </div>
+              </ol>
             </div>
           )}
         </>

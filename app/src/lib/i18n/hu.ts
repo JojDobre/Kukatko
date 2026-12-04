@@ -55,7 +55,7 @@ const hu: Dict = {
     votes: { one: "{n} szavazat", few: "{n} szavazat", many: "{n} szavazat", other: "{n} szavazat" },
     userRatings: { one: "{n} értékelés", few: "{n} értékelés", many: "{n} értékelés", other: "{n} értékelés" },
     shownFrom5: "(5-től látható)", yourRating: "Az értékelésed", ratingGroup: "Az értékelésed 1-től 10-ig",
-    rateSaved: "Az értékelésed: {n}/10", rateRemoved: "Értékelés törölve", rateError: "Nem sikerült menteni az értékelést",
+    rateSaved: "Az értékelésed: {n}/10", autoRating: "Az epizódokra adott értékeléseidből számolva ({n}). Kattints a saját megadásához.", rateRemoved: "Értékelés törölve", rateError: "Nem sikerült menteni az értékelést",
     whereToWatch: "Hol nézhető", flatrate: "előfizetéssel", free: "ingyenes", ads: "reklámokkal", open: "megnyitás",
     availabilityNote: "Elérhetőség: JustWatch, naponta frissítve.", notAvailable: "Jelenleg egyik streamingszolgáltatáson sem érhető el ({region}).",
     episodes: "Epizódok", season: "{n}. évad", ended: "A sorozat véget ért, minden epizód megjelent.", noNewSeason: "Új évadot még nem jelentettek be.",

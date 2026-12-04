@@ -54,7 +54,7 @@ const sk = {
     votes: { one: "{n} hlas", few: "{n} hlasy", many: "{n} hlasov", other: "{n} hlasov" },
     userRatings: { one: "{n} hodnotenie", few: "{n} hodnotenia", many: "{n} hodnotení", other: "{n} hodnotení" },
     shownFrom5: "(ukáže sa od 5)", yourRating: "Tvoje hodnotenie", ratingGroup: "Tvoje hodnotenie od 1 do 10",
-    rateSaved: "Tvoje hodnotenie: {n}/10", rateRemoved: "Hodnotenie zrušené", rateError: "Hodnotenie sa nepodarilo uložiť",
+    rateSaved: "Tvoje hodnotenie: {n}/10", autoRating: "Vypočítané z tvojich hodnotení epizód ({n}). Klikni a nastav vlastné.", rateRemoved: "Hodnotenie zrušené", rateError: "Hodnotenie sa nepodarilo uložiť",
     whereToWatch: "Kde pozerať", flatrate: "v predplatnom", free: "zadarmo", ads: "s reklamami", open: "otvoriť",
     availabilityNote: "Dostupnosť od JustWatch, aktualizované denne.", notAvailable: "Momentálne nie je na žiadnej streamovacej službe ({region}).",
     episodes: "Epizódy", season: "{n}. sezóna", ended: "Seriál je ukončený, všetky epizódy sú vonku.", noNewSeason: "Nová sezóna zatiaľ nie je ohlásená.",

@@ -55,7 +55,7 @@ const en: Dict = {
     votes: { one: "{n} vote", few: "{n} votes", many: "{n} votes", other: "{n} votes" },
     userRatings: { one: "{n} rating", few: "{n} ratings", many: "{n} ratings", other: "{n} ratings" },
     shownFrom5: "(shown from 5)", yourRating: "Your rating", ratingGroup: "Your rating from 1 to 10",
-    rateSaved: "Your rating: {n}/10", rateRemoved: "Rating removed", rateError: "Couldn't save your rating",
+    rateSaved: "Your rating: {n}/10", autoRating: "Calculated from your episode ratings ({n}). Tap to set your own.", rateRemoved: "Rating removed", rateError: "Couldn't save your rating",
     whereToWatch: "Where to watch", flatrate: "subscription", free: "free", ads: "with ads", open: "open",
     availabilityNote: "Availability by JustWatch, updated daily.", notAvailable: "Not currently on any streaming service ({region}).",
     episodes: "Episodes", season: "Season {n}", ended: "The series has ended; all episodes are out.", noNewSeason: "No new season announced yet.",

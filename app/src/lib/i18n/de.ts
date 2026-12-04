@@ -55,7 +55,7 @@ const de: Dict = {
     votes: { one: "{n} Stimme", few: "{n} Stimmen", many: "{n} Stimmen", other: "{n} Stimmen" },
     userRatings: { one: "{n} Bewertung", few: "{n} Bewertungen", many: "{n} Bewertungen", other: "{n} Bewertungen" },
     shownFrom5: "(sichtbar ab 5)", yourRating: "Deine Bewertung", ratingGroup: "Deine Bewertung von 1 bis 10",
-    rateSaved: "Deine Bewertung: {n}/10", rateRemoved: "Bewertung entfernt", rateError: "Bewertung konnte nicht gespeichert werden",
+    rateSaved: "Deine Bewertung: {n}/10", autoRating: "Berechnet aus deinen Folgenbewertungen ({n}). Tippe, um selbst zu bewerten.", rateRemoved: "Bewertung entfernt", rateError: "Bewertung konnte nicht gespeichert werden",
     whereToWatch: "Wo streamen", flatrate: "im Abo", free: "kostenlos", ads: "mit Werbung", open: "öffnen",
     availabilityNote: "Verfügbarkeit von JustWatch, täglich aktualisiert.", notAvailable: "Derzeit bei keinem Streamingdienst verfügbar ({region}).",
     episodes: "Folgen", season: "Staffel {n}", ended: "Die Serie ist beendet, alle Folgen sind erschienen.", noNewSeason: "Noch keine neue Staffel angekündigt.",

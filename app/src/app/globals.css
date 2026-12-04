@@ -1219,4 +1219,16 @@ details>summary::-webkit-details-marker{display:none}
 .ad-dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--good);box-shadow:0 0 0 4px color-mix(in srgb,var(--good) 20%,transparent)}
 .ad-dot.bad{background:#E0A21F;box-shadow:0 0 0 4px rgba(224,162,31,.2)}
 .ad-job pre{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:6px}
-.ab-date{font-size:12px;margin:-2px 0 6px}
+.ab-date{font-size:12px;margin:8px 0 0}
+
+/* Pozerajte spolu: 3 menšie plagáty vedľa seba */
+.posters.tg-three{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:420px}
+.posters.tg-three .pimg .pt{font-size:12px;padding:24px 8px 8px}
+.posters.tg-three .pimg .sc{font-size:10px}
+/* Štatistiky: top hodnotené ako Top 10 so skóre v rohu */
+.st-top .t10-img .sc{font-weight:700}
+.stars[data-auto="true"] button[data-on="true"]{background:color-mix(in srgb,var(--accent) 45%,var(--tile2))}
+.rate-auto{font-size:12px;margin-top:4px}
+.posters.tg-three .bl{width:28px;height:28px;top:5px;right:5px}
+.posters.tg-three .bl svg{width:15px;height:15px}
+.posters.tg-three .pimg .sc{top:5px;left:5px;padding:2px 6px}

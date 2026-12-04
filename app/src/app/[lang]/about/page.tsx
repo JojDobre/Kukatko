@@ -40,7 +40,6 @@ export default async function About({ params }: { params: LangParams }) {
       </section>
       <section className="tile w4 faqs" aria-labelledby="legal">
         <div className="lbl" id="legal"><span>{a.legalTitle}</span></div>
-        <small className="muted ab-date">{fmt(a.updated, { date })}</small>
         {a.legal.map((l) => item(l.id, l.title, (
           <>
             {l.id === "privacy" && operator && <p>{fmt(a.controller, { name: operator })}</p>}
@@ -48,6 +47,7 @@ export default async function About({ params }: { params: LangParams }) {
             {l.id === "privacy" && contact && <p>{fmt(a.contactLine, { email: contact })}</p>}
           </>
         )))}
+        <small className="muted ab-date">{fmt(a.updated, { date })}</small>
       </section>
       <div className="tile w4 ab-contact">
         <div className="lbl"><span>{a.contactTitle}</span></div>
