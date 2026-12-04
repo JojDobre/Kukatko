@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createHmac } from "node:crypto";
+import { createHash } from "node:crypto";
 import { mapPerson, mapTitle } from "../src/lib/tmdb";
 import { parseOmdb } from "../src/lib/omdb";
-import { verifyWebhook } from "../src/lib/stripe";
+import { authStart } from "../src/lib/google";
 import { needsModeration } from "../src/lib/extra";
 import { plural, dict, fmt } from "../src/lib/i18n";
 import sk from "../src/lib/i18n/sk";
@@ -108,13 +108,15 @@ test("parseOmdb", () => {
   assert.equal(parseOmdb({ Response: "False", Error: "Incorrect IMDb ID." }), null);
 });
 
-test("Stripe: overenie podpisu webhooku", () => {
-  const secret = "whsec_test", body = '{"id":"evt_1"}', t = Math.floor(Date.now() / 1000);
-  const sig = createHmac("sha256", secret).update(`${t}.${body}`).digest("hex");
-  assert.equal(verifyWebhook(body, `t=${t},v1=${sig}`, secret), true);
-  assert.equal(verifyWebhook(body + " ", `t=${t},v1=${sig}`, secret), false);
-  assert.equal(verifyWebhook(body, `t=${t - 1000},v1=${createHmac("sha256", secret).update(`${t - 1000}.${body}`).digest("hex")}`, secret), false);
-  assert.equal(verifyWebhook(body, null, secret), false);
+test("Google prihlásenie: state a PKCE", () => {
+  process.env.GOOGLE_CLIENT_ID = "test-client";
+  const { url, state, verifier } = authStart();
+  const u = new URL(url);
+  assert.equal(u.hostname, "accounts.google.com");
+  assert.equal(u.searchParams.get("state"), state);
+  assert.equal(u.searchParams.get("client_id"), "test-client");
+  assert.equal(u.searchParams.get("code_challenge"), createHash("sha256").update(verifier).digest("base64url"));
+  assert.notEqual(authStart().state, state);
 });
 
 test("Moderácia recenzií", () => {

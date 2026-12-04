@@ -1,0 +1,48 @@
+import { sql } from "./db";
+
+
+/**
+ * Zlúči všetky údaje zariadenia `src` do zariadenia `target` a `src` zmaže.
+ * Používa ho prenos kódom aj prihlásenie cez Google na ďalšom zariadení.
+ */
+export async function mergeDevice(src: string, target: string) {
+  if (src === target) return;
+  await sql.begin(async (tx) => {
+    await tx`INSERT INTO devices (id) VALUES (${target}) ON CONFLICT DO NOTHING`;
+    await tx`INSERT INTO follows (device_id, title_id, created_at) SELECT ${target}, title_id, created_at FROM follows WHERE device_id = ${src} ON CONFLICT DO NOTHING`;
+    await tx`INSERT INTO watched (device_id, title_id, season, episode, created_at) SELECT ${target}, title_id, season, episode, created_at FROM watched WHERE device_id = ${src} ON CONFLICT DO NOTHING`;
+    const touched = await tx<{ title_id: number }[]>`INSERT INTO ratings (device_id, title_id, value, created_at)
+      SELECT ${target}, title_id, value, created_at FROM ratings WHERE device_id = ${src} ON CONFLICT DO NOTHING RETURNING title_id`;
+    await tx`UPDATE reviews r SET device_id = ${target} WHERE r.device_id = ${src}
+      AND NOT EXISTS (SELECT 1 FROM reviews x WHERE x.device_id = ${target} AND x.title_id = r.title_id AND x.season = r.season AND x.episode = r.episode)`;
+    await tx`INSERT INTO episode_ratings (device_id, title_id, season, episode, value, created_at)
+      SELECT ${target}, title_id, season, episode, value, created_at FROM episode_ratings WHERE device_id = ${src} ON CONFLICT DO NOTHING`;
+    await tx`INSERT INTO want (device_id, title_id, created_at) SELECT ${target}, title_id, created_at FROM want WHERE device_id = ${src} ON CONFLICT DO NOTHING`;
+    await tx`INSERT INTO hidden (device_id, title_id, created_at) SELECT ${target}, title_id, created_at FROM hidden WHERE device_id = ${src} ON CONFLICT DO NOTHING`;
+    await tx`UPDATE push_subscriptions SET device_id = ${target} WHERE device_id = ${src}`;
+    // Účet zariadenia ide s údajmi (ak cieľ ešte účet nemá).
+    await tx`UPDATE accounts SET device_id = ${target} WHERE device_id = ${src}
+      AND NOT EXISTS (SELECT 1 FROM accounts WHERE device_id = ${target})`;
+    const [s] = await tx<{ premium_until: Date | null; play_token: string | null; play_product: string | null }[]>`
+      SELECT premium_until, play_token, play_product FROM devices WHERE id = ${src}`;
+    const old = await tx<{ title_id: number }[]>`SELECT title_id FROM ratings WHERE device_id = ${src}`;
+    await tx`DELETE FROM devices WHERE id = ${src}`;
+    if (s) {
+      // Prémium: platí to dlhšie; predplatné Google Play sa prenesie, ak ho cieľ ešte nemá.
+      await tx`UPDATE devices SET
+          premium_until = GREATEST(premium_until, ${s.premium_until}),
+          play_token = COALESCE(play_token, ${s.play_token}),
+          play_product = CASE WHEN play_token IS NULL THEN ${s.play_product} ELSE play_product END
+        WHERE id = ${target}`;
+    }
+    const ids = [...new Set([...touched, ...old].map((r) => r.title_id))];
+    await tx`UPDATE episodes e SET (user_avg, user_count) = (SELECT avg(value)::real, count(*)::int FROM episode_ratings r
+      WHERE r.title_id = e.title_id AND r.season = e.season AND r.episode = e.episode)
+      WHERE e.user_count > 0 OR (e.title_id, e.season, e.episode) IN (SELECT title_id, season, episode FROM episode_ratings WHERE device_id = ${target})`;
+    if (ids.length) await tx`UPDATE titles t SET (user_avg, user_count) = (SELECT avg(value)::real, count(*)::int FROM ratings r WHERE r.title_id = t.id)
+      WHERE t.id = ANY(${ids}::int[])`;
+  });
+}
+
+/** Cookie s id zariadenia (2 roky, len pre server). */
+export const deviceCookie = (secure: boolean) => ({ httpOnly: true, sameSite: "lax" as const, path: "/", maxAge: 60 * 60 * 24 * 365 * 2, secure });

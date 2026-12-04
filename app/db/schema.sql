@@ -359,3 +359,27 @@ CREATE TABLE IF NOT EXISTS title_pop (
   popularity real NOT NULL,
   PRIMARY KEY (day, title_id)
 );
+
+-- v7: účty cez Google. Účet má jedno „hlavné“ zariadenie, na ktorom visia všetky údaje.
+-- Pri prihlásení na ďalšom zariadení sa jeho údaje zlúčia do hlavného (ako pri prenose kódom).
+CREATE TABLE IF NOT EXISTS accounts (
+  id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  google_sub text NOT NULL UNIQUE,
+  email      text,
+  name       text,
+  picture    text,
+  device_id  uuid UNIQUE REFERENCES devices(id) ON DELETE SET NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  last_login timestamptz NOT NULL DEFAULT now()
+);
+-- Prihlásené prehliadače účtu (len kvôli údaju „synchronizované na N zariadeniach“).
+CREATE TABLE IF NOT EXISTS account_logins (
+  account_id uuid NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+  browser    uuid NOT NULL,
+  last_seen  timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (account_id, browser)
+);
+-- Prémium cez Google Play (predplatné v Android appke).
+ALTER TABLE devices ADD COLUMN IF NOT EXISTS play_token text;
+ALTER TABLE devices ADD COLUMN IF NOT EXISTS play_product text;
+CREATE UNIQUE INDEX IF NOT EXISTS devices_play_token_idx ON devices (play_token) WHERE play_token IS NOT NULL;

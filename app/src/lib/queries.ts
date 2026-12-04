@@ -268,10 +268,10 @@ export type Prefs = { episodes: boolean; seasons: boolean; availability: boolean
 export const DEFAULT_PREFS: Prefs = { episodes: true, seasons: true, availability: true, reminder: true };
 
 export async function deviceInfo(deviceId: string | null) {
-  if (!deviceId) return { prefs: DEFAULT_PREFS, premiumUntil: null as Date | null, hasCustomer: false };
-  const [r] = await sql<{ prefs: Partial<Prefs>; premium_until: Date | null; stripe_customer: string | null }[]>`
-    SELECT prefs, premium_until, stripe_customer FROM devices WHERE id = ${deviceId}`;
-  return { prefs: { ...DEFAULT_PREFS, ...(r?.prefs ?? {}) }, premiumUntil: r?.premium_until ?? null, hasCustomer: !!r?.stripe_customer };
+  if (!deviceId) return { prefs: DEFAULT_PREFS, premiumUntil: null as Date | null, viaPlay: false };
+  const [r] = await sql<{ prefs: Partial<Prefs>; premium_until: Date | null; play_token: string | null }[]>`
+    SELECT prefs, premium_until, play_token FROM devices WHERE id = ${deviceId}`;
+  return { prefs: { ...DEFAULT_PREFS, ...(r?.prefs ?? {}) }, premiumUntil: r?.premium_until ?? null, viaPlay: !!r?.play_token };
 }
 
 export function sitemapTitles(lang: Lang, offset: number, limit: number) {

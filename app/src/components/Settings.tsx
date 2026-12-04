@@ -6,7 +6,7 @@ import { currentSubscription, disablePush, enablePush, pushSupported } from "./p
 
 type Prefs = { episodes: boolean; seasons: boolean; availability: boolean; reminder: boolean };
 
-export default function Settings({ initial, premium, premiumEnabled }: { initial: Prefs; premium: boolean; premiumEnabled: boolean }) {
+export default function Settings({ initial, premium, premiumEnabled, part = "all" }: { initial: Prefs; premium: boolean; premiumEnabled: boolean; part?: "all" | "notify" | "theme" }) {
   const { d } = useI18n();
   const p = d.profile;
   const [prefs, setPrefs] = useState(initial);
@@ -59,15 +59,15 @@ export default function Settings({ initial, premium, premiumEnabled }: { initial
 
   return (
     <>
-      <div className="tile w2 set">
+      {part !== "theme" && <div className="tile w2 set">
         <div className="lbl"><span>{p.notifications}</span></div>
         {row("pPush", p.pushDevice, !supported ? p.pushUnsupported : denied ? p.pushBlocked : p.pushHint, !!push, togglePush, push === null || denied || !supported)}
         {row("pEp", p.episodes, p.episodesHint, prefs.episodes, (v) => savePref("episodes", v))}
         {row("pSeason", p.seasons, p.seasonsHint, prefs.seasons, (v) => savePref("seasons", v))}
         {row("pAvail", p.availability, p.availabilityHint, prefs.availability, (v) => savePref("availability", v))}
         {premiumEnabled && row("pRem", p.reminder, premium ? p.reminderHint : `${p.reminderHint} (${p.premiumOnly})`, premium && prefs.reminder, (v) => savePref("reminder", v), !premium)}
-      </div>
-      <div className="tile w2 set">
+      </div>}
+      {part !== "notify" && <div className="tile w2 set">
         <div className="lbl"><span>{p.appearance}</span></div>
         {(["system", "light", "dark"] as const).map((t) => (
           <label key={t} htmlFor={`th-${t}`}>
@@ -75,7 +75,7 @@ export default function Settings({ initial, premium, premiumEnabled }: { initial
             <input id={`th-${t}`} type="radio" name="theme" className="sw" checked={theme === t} onChange={() => saveTheme(t)} />
           </label>
         ))}
-      </div>
+      </div>}
     </>
   );
 }

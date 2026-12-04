@@ -29,7 +29,8 @@ app/
 - **Prenos na iné zariadenie** QR kódom alebo 6-miestnym kódom. Bez registrácie.
 - **Recenzie** s moderovaním: texty s odkazmi alebo hrubými slovami čakajú na schválenie, po 3 nahláseniach sa recenzia skryje. Na deň max. 5 recenzií z jedného zariadenia.
 - **Administrácia** (`/admin`): schvaľovanie recenzií, štatistika klikov na platformy, stav robota.
-- **Prémium bez reklám** cez Stripe. Predvolene **vypnuté** (`PREMIUM_ENABLED=false`).
+- **Prihlásenie cez Google** (voliteľné): zoznam na všetkých zariadeniach.
+- **Prémium bez reklám** cez Google Play v Android appke. Predvolene **vypnuté** (`PREMIUM_ENABLED=false`).
 - **Stránky platforiem** (`/platforms`, `/platform/netflix`): novinky, čo zmizlo, nové epizódy tento týždeň a najlepšie tituly.
 - **„Podobné ako…“** (`/tv/…/similar`, `/movie/…/similar`): samostatné stránky pre vyhľadávanie typu „seriály podobné ako Dark“.
 - **Kalendár vydaní** (`/calendar`) na celý mesiac, s filtrom platforiem a prepínačom „Len sledované“.
@@ -205,15 +206,27 @@ V `app/src/lib/platforms.ts` doplň do `AFFILIATE` odkazy z partnerských progra
 
 Vlastné cookies webu sú len funkčné (id zariadenia, jazyk, vybrané platformy), na tie súhlas netreba. Umami cookies nepoužíva.
 
-### Prémium (predvolene vypnuté)
-1. V [Stripe](https://stripe.com) vytvor produkt s mesačnou cenou a skopíruj jeho `price_…` id.
-2. V *Developers → Webhooks* pridaj adresu `https://tvojadomena.sk/api/premium/webhook` s udalosťami `checkout.session.completed`, `customer.subscription.updated` a `customer.subscription.deleted`.
-3. V *Settings → Billing → Customer portal* zapni zákaznícky portál (zrušenie predplatného).
-4. Do `.env` doplň `STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID`, `STRIPE_WEBHOOK_SECRET`, `PREMIUM_PRICE_LABEL` a nastav `PREMIUM_ENABLED=true`.
+### Prihlásenie cez Google (voliteľné)
+Bez prihlásenia funguje Kukátko ako doteraz: všetko sa ukladá k zariadeniu. Prihlásenie cez Google pridá účet, takže zoznam je na všetkých zariadeniach.
 
-Prémium skryje reklamy a zapne pripomienku deň vopred. Na ďalšie zariadenia sa prenesie kódom z profilu. Stripe nemá mesačný poplatok, platíš len percento z platby.
+1. V [Google Cloud Console](https://console.cloud.google.com) vytvor projekt a v *APIs & Services → OAuth consent screen* vyplň názov appky, logo a odkaz na `/about` (zásady ochrany súkromia). Rozsahy stačia `openid`, `email`, `profile`.
+2. V *Credentials → Create credentials → OAuth client ID* zvoľ *Web application* a ako *Authorized redirect URI* zadaj `https://tvojadomena.sk/api/auth/google/callback`.
+3. Do `.env` doplň `GOOGLE_CLIENT_ID` a `GOOGLE_CLIENT_SECRET` a reštartuj web. V profile sa objaví tlačidlo *Prihlásiť sa cez Google*.
 
-**Pravidlá Google Play:** digitálne predplatné predávané v Android appke musí ísť cez platby Google Play. Preto sa v appke nákup prémia **neponúka** (rozpozná sa podľa `?zdroj=app` v úvodnej adrese). Prémium kúpené na webe však v appke platí.
+Ako to funguje: účet má jedno „hlavné“ zariadenie, ku ktorému patria všetky údaje. Pri prihlásení na ďalšom zariadení sa jeho sledované tituly, hodnotenia a pozreté epizódy zlúčia do účtu (rovnako ako pri prenose kódom). Po odhlásení ostanú údaje v účte a prehliadač začne s prázdnym zoznamom. Ukladáme len e-mail, meno a profilovú fotku z Google.
+
+### Prémium cez Google Play (predvolene vypnuté)
+Prémium (bez reklám, pripomienka deň vopred) sa predáva ako mesačné predplatné v Android appke a platí sa cez Google Play, ako v každej inej appke. Na webe sa ukáže odkaz na appku. Kto si prémium kúpi v appke a prihlási sa cez Google, má ho aj na webe a na ďalších zariadeniach.
+
+1. Najprv vydaj Android appku (pozri nižšie). Pri `bubblewrap init` odpovedz **áno** na otázku o Play Billing, alebo v `twa-manifest.json` nastav `"features": { "playBilling": { "enabled": true } }` a appku znova zostav.
+2. V Play Console otvor *Monetize → Products → Subscriptions*, vytvor predplatné s id `premium` (alebo iným, potom ho daj do `PLAY_PRODUCT_ID`) a základný plán *mesačne* za 1,99 €. Aktivuj ho.
+3. V Google Cloud Console (ten istý projekt ako prihlásenie) zapni *Google Play Android Developer API*, vytvor *Service account* a stiahni jeho kľúč (JSON).
+4. V Play Console v *Users and permissions* pozvi e-mail servisného účtu a daj mu práva *View financial data* a *Manage orders and subscriptions*.
+5. Do `.env` doplň `PREMIUM_ENABLED=true`, `PREMIUM_PRICE_LABEL`, `PLAY_PRODUCT_ID` a `GOOGLE_PLAY_SERVICE_ACCOUNT` (obsah JSON kľúča v base64: `base64 -w0 kluc.json`). Reštartuj web aj worker.
+
+Ako to funguje: appka zaplatí cez Google Play (Digital Goods API), web overí nákup u Google a potvrdí ho. Worker každé ráno skontroluje predplatné, ktorým sa blíži koniec, takže obnovenie predĺži prémium a zrušenie ho ukončí. Po preinštalovaní appky sa zaplatené prémium obnoví samo. Na testovanie pridaj v Play Console *License testing* svoj Google účet, platby sa vtedy nestrhávajú.
+
+**Pravidlá Google Play:** digitálne predplatné v Android appke musí ísť cez platby Google Play, preto web nepoužíva iný platobný systém.
 
 ### Odporúčané boxy (priamy predaj reklamy)
 V `/admin` v časti *Odporúčané boxy* pridáš box s nadpisom, textom, cieľovou adresou, obdobím a jazykmi. Voliteľne ho prepojíš s titulom (zobrazí sa jeho plagát). Box sa ukáže na domovskej stránke s označením „Reklama“, prémioví užívatelia ho nevidia. Administrácia ukazuje počet zobrazení a klikov, ktoré môžeš poslať inzerentovi.

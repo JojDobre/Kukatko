@@ -970,3 +970,68 @@ details>summary::-webkit-details-marker{display:none}
 .sres .rank .rrow:not(:has(.rnum)){grid-template-columns:46px minmax(0,1fr) auto auto}
 .sres .rthumb{width:46px}
 .sres .rname{font-size:15px}
+
+/* ---------- Profil (návrh A) ---------- */
+.pf-h1{grid-column:1/-1;font-size:30px;font-weight:800;letter-spacing:-.02em;padding:4px 4px 0}
+.errbox{background:color-mix(in srgb,var(--low) 14%,transparent);font-weight:600}
+.pf-me-top{position:relative;display:flex;align-items:center;gap:14px}
+.pf-me-t{flex:1;min-width:0}
+.pf-me-t b{display:block;font-size:19px;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-me-t small{display:block;font-size:12.5px;line-height:1.35;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
+.pf-av{position:relative;flex:none;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(150deg,#1399C6,#5B2BE0);color:#fff;font:800 21px var(--font-onest)}
+.pf-av img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.pf-av i{position:absolute;right:-3px;bottom:-3px;width:24px;height:24px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.pf-av i svg{width:14px;height:14px}
+.pf-av.guest{background:var(--tile2);color:var(--muted)}
+.pf-av.guest svg{width:28px;height:28px}
+.pf-guest{gap:14px}
+.pf-google{height:48px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:700;font-size:15px;background:#fff;color:#1f1f1f;box-shadow:inset 0 0 0 1.5px var(--line)}
+.pf-google:hover{box-shadow:inset 0 0 0 1.5px #c6c6c6,0 2px 8px -2px rgba(0,0,0,.15)}
+/* prihlásený: tmavá karta so žiarou */
+.pf-me{position:relative;overflow:hidden;gap:16px;color:#fff;background:radial-gradient(120% 90% at 100% 0%,#3a1d5c 0%,transparent 60%),linear-gradient(160deg,#17151f,#0e0d14);box-shadow:0 18px 40px -22px rgba(40,10,80,.7)}
+.pf-glow{position:absolute;width:220px;height:220px;right:-70px;top:-90px;border-radius:50%;background:radial-gradient(circle,rgba(255,90,31,.55),rgba(224,21,122,.25) 45%,transparent 70%);filter:blur(10px);pointer-events:none}
+.pf-me .pf-me-t small{color:rgba(255,255,255,.62)}
+.pf-me .pf-av{box-shadow:0 0 0 3px rgba(255,255,255,.14)}
+.pf-stats{position:relative;display:flex;gap:8px}
+.pf-stats>span{flex:1;padding:10px 12px;border-radius:16px;background:var(--tile2)}
+.pf-stats.dark>span{background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);backdrop-filter:blur(8px)}
+.pf-stats b{display:block;font-size:21px}
+.pf-stats small{font-size:11px;font-weight:600;opacity:.7}
+.pf-sync{position:relative;display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;color:#5BE39A}
+.pf-sync svg{width:15px;height:15px}
+/* prémium */
+.pf-prem{gap:12px;background:#121216;color:#fff}
+.pf-prem-top{display:flex;align-items:center;gap:12px}
+.pf-prem.on{flex-direction:row;align-items:center}
+.pf-crown{flex:none;width:42px;height:42px;border-radius:14px;background:#E0A21F;color:#fff;display:grid;place-items:center}
+.pf-crown svg{width:22px;height:22px}
+.pf-prem-t{flex:1;min-width:0}
+.pf-prem-t b{display:block;font-size:17px}
+.pf-prem-t small{font-size:12.5px;color:rgba(255,255,255,.65)}
+.pf-prem-btn{height:46px;border-radius:999px;background:#E0A21F;color:#121216;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14.5px;border:0;cursor:pointer;font-family:inherit}
+.pf-prem-btn:disabled{opacity:.6}
+.pf-prem-note{font-size:11.5px;color:rgba(255,255,255,.55);text-align:center;margin-top:-4px}
+.pf-prem-link{font-size:13px;font-weight:700;color:#E0A21F}
+/* zoznam */
+.pf-gt{grid-column:1/-1;font:800 12px var(--font-onest);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:6px 6px 0;margin-bottom:-6px}
+.pf-list{gap:0;padding-top:4px;padding-bottom:4px}
+.pf-row{display:flex;align-items:center;gap:12px;padding:11px 0;width:100%;background:none;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.pf-row+.pf-row,.pf-list>.pf-row~.pf-row{border-top:1px solid var(--line)}
+.pf-ic{flex:none;width:34px;height:34px;border-radius:11px;color:#fff;display:grid;place-items:center}
+.pf-ic svg{width:18px;height:18px}
+.pf-row>b{flex:1;min-width:0;font-size:15px}
+.pf-danger{color:#D81F26}
+.pf-val{color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46%}
+.pf-chev{color:var(--muted);font-size:20px;line-height:1}
+.pf-logos{display:flex}
+.pf-logos>*{width:26px;height:26px;border-radius:8px;object-fit:cover;border:2px solid var(--tile);margin-left:-7px;display:grid;place-items:center;color:#fff;font:800 7.5px var(--font-onest)}
+.pf-logos>:first-child{margin-left:0}
+.psheet .sheet-body>.tile{padding:0;background:none;box-shadow:none;border-radius:0}
+.psheet .sheet-body>.tile>.lbl{display:none}
+.pf-langs{display:flex;flex-direction:column}
+.pf-langs a{padding:13px 4px;font-weight:600;border-top:1px solid var(--line)}
+.pf-langs a:first-child{border-top:0}
+.pf-langs a.on{color:var(--accent)}
+.pf-langs a.on::after{content:"✓";float:right}
+.pf-logout{display:flex;flex-direction:column;gap:14px}
+.btn.danger{color:#D81F26}
