@@ -92,7 +92,7 @@ export function sitemapEpisodes(lang: string, limit: number) {
     ORDER BY t.popularity DESC, e.season, e.episode LIMIT ${limit}`;
 }
 
-export type ContinueRow = Card & { next_season: number; next_episode: number; next_name: string | null; season_total: number; season_watched: number };
+export type ContinueRow = Card & { next_season: number; next_episode: number; next_name: string | null; season_total: number; season_watched: number; unwatched: number };
 
 /** Domov – „Pokračuj v pozeraní“: rozpozerané seriály, naposledy pozerané prvé, s priebehom aktuálnej série. */
 export async function continueWatching(c: Ctx, deviceId: string, today: string, limit = 3) {
@@ -102,7 +102,7 @@ export async function continueWatching(c: Ctx, deviceId: string, today: string, 
         (array_agg(e.season ORDER BY e.season, e.episode) FILTER (WHERE w.device_id IS NULL))[1] AS ns,
         (array_agg(e.episode ORDER BY e.season, e.episode) FILTER (WHERE w.device_id IS NULL))[1] AS ne,
         (array_agg(coalesce(e.names->>${c.lang}, e.names->>'en') ORDER BY e.season, e.episode) FILTER (WHERE w.device_id IS NULL))[1] AS nn,
-        max(w.created_at) AS last
+        max(w.created_at) AS last, count(*) FILTER (WHERE w.device_id IS NULL) AS left_n
       FROM episodes e
       LEFT JOIN watched w ON w.device_id = ${deviceId} AND w.title_id = e.title_id AND w.season = e.season AND w.episode = e.episode
       WHERE e.season > 0 AND e.air_date <= ${today}
@@ -110,7 +110,7 @@ export async function continueWatching(c: Ctx, deviceId: string, today: string, 
       GROUP BY e.title_id
       HAVING count(*) FILTER (WHERE w.device_id IS NOT NULL) > 0 AND count(*) FILTER (WHERE w.device_id IS NULL) > 0
     )
-    SELECT ${card(c)}, p.ns AS next_season, p.ne AS next_episode, p.nn AS next_name,
+    SELECT ${card(c)}, p.ns AS next_season, p.ne AS next_episode, p.nn AS next_name, p.left_n::int AS unwatched,
       (SELECT count(*) FROM episodes x WHERE x.title_id = p.title_id AND x.season = p.ns)::int AS season_total,
       (SELECT count(*) FROM watched x WHERE x.device_id = ${deviceId} AND x.title_id = p.title_id AND x.season = p.ns)::int AS season_watched
     FROM prog p JOIN titles t ON t.id = p.title_id

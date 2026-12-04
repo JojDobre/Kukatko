@@ -57,3 +57,5 @@ export const Dice = () => <I d="M4 4h16v16H4zM8.5 8.5h0M15.5 15.5h0M15.5 8.5h0M8
 export const Sliders = () => <I d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M14 4v4M8 10v4M16 16v4" />;
 export const X = () => <I d="M6 6l12 12M18 6L6 18" size={14} />;
 export const Arrow = () => <I d="M5 12h14M13 6l6 6-6 6" size={18} />;
+export const Pencil = () => <I d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16zM13.5 6.5l4 4" />;
+export const Phone = () => <I d="M7 3h10v18H7zM11 18h2" />;

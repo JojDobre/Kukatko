@@ -8,7 +8,7 @@ export type Ctx = { lang: Lang; region: string };
 
 export type Card = {
   id: number; kind: Kind; tmdb_id: number; name: string; slug: string; overview: string | null;
-  poster_path: string | null; backdrop_path: string | null; year: number | null; genre_ids: number[]; seasons: number | null;
+  poster_path: string | null; backdrop_path: string | null; year: number | null; genre_ids: number[]; seasons: number | null; status: string | null;
   providers: Provider[]; next_ep: Ep | null; next_ep_name: string | null; next_air_date: string | null;
   tmdb_rating: number | null; tmdb_votes: number; imdb_rating: number | null; rt_rating: number | null;
   user_avg: number | null; user_count: number; score: number | null;
@@ -35,7 +35,7 @@ export const card = (c: Ctx) => sql`t.id, t.kind, t.tmdb_id,
   coalesce(t.i18n->${c.lang}->>'name', t.i18n->'en'->>'name', t.original_name) AS name,
   coalesce(t.i18n->${c.lang}->>'slug', t.i18n->'en'->>'slug', 'titul') AS slug,
   coalesce(t.i18n->${c.lang}->>'overview', t.i18n->'en'->>'overview') AS overview,
-  t.poster_path, t.backdrop_path, t.year, t.genre_ids, t.seasons, coalesce(t.providers->${c.region}, '[]'::jsonb) AS providers,
+  t.poster_path, t.backdrop_path, t.year, t.genre_ids, t.seasons, t.status, coalesce(t.providers->${c.region}, '[]'::jsonb) AS providers,
   t.next_ep, t.next_air_date, t.tmdb_rating, t.tmdb_votes, t.imdb_rating, t.rt_rating, t.user_avg, t.user_count, t.score,
   (SELECT e.names->>${c.lang} FROM episodes e WHERE e.title_id = t.id
      AND e.season = (t.next_ep->>'season')::int AND e.episode = (t.next_ep->>'episode')::int) AS next_ep_name`;

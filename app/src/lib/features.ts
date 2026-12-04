@@ -112,6 +112,13 @@ export function myReleases(c: Ctx, deviceId: string, from: string, to: string, l
     ORDER BY e.air_date, t.popularity DESC NULLS LAST, e.episode LIMIT ${limit}`;
 }
 
+/** Sledované seriály, ktoré majú ohlásenú aspoň jednu budúcu epizódu. */
+export async function followedWithUpcoming(deviceId: string, today: string) {
+  const r = await sql<{ id: number }[]>`SELECT DISTINCT e.title_id AS id FROM follows f JOIN episodes e ON e.title_id = f.title_id
+    WHERE f.device_id = ${deviceId} AND e.season > 0 AND e.air_date >= ${today}`;
+  return new Set(r.map((x) => x.id));
+}
+
 /** Najočakávanejšie: nové série a filmy v najbližších týždňoch podľa popularity (každý titul raz). */
 export function anticipated(c: Ctx, from: string, to: string, providers: number[], limit = 10) {
   const pf = providers.length ? sql`AND t.provider_keys && ${providers.map((p) => `${c.region}:${p}`)}::text[]` : sql``;

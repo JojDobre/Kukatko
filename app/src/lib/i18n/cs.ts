@@ -77,6 +77,7 @@ const cs: Dict = {
     waiting: "Čeká na kontrolu",
   },
   watchlist: {
+    edit: "Upravit seznam", manageTitle: "Co sleduji", tabTv: "Seriály", tabMovies: "Filmy", tabWant: "Chci vidět", tabHidden: "Skryté", search: "Hledat v seznamu", remove: "Odebrat", restore: "Vrátit", removed: "{name} odebráno", markWatched: "Označit jako zhlédnuté", waitNew: "Čeká na novou řadu", stEnded: "ukončený", stProd: "v natáčení", stReturning: "pokračuje", stPlanned: "ohlášený", nowhere: "nikde", pickTitle: "Co dnes pustit?", pickSub: "3 tipy z tvých platforem", togetherTitle: "Koukat spolu", togetherSub: "Tipy pro vás dva", statsTitle: "Moje statistiky", statsLine: "{e} epizod · {h} h letos", statsEmpty: "Tvůj rok v číslech", icalTitle: "Kalendář v telefonu", icalSub: "Epizody v Google či Apple kalendáři", hiddenTitle: "Skryté tituly", hiddenSub: "Co jsi označil jako Nezajímá mě", toWatch: { one: "{n} nezhlédnutá", few: "{n} nezhlédnuté", many: "{n} nezhlédnutých", other: "{n} nezhlédnutých" }, nothing: "Nic tu není.", startTitle: "Začni sledovat", startText: "Ťukni na zvoneček u seriálu nebo filmu a najdeš ho tady. Ozveme se, až vyjde nová epizoda.",
     metaTitle: "Sleduji", upcoming: "Nejbližší díly", empty: "Zatím nic. Klikni na zvoneček na plakátu a ozveme se, až vyjde něco nového.",
     setup: "Nastavit upozornění", waitingSeason: "Čeká se na novou řadu", allHaveNext: "Všechny sledované seriály mají ohlášený další díl.",
     mightLike: "Mohlo by se ti líbit", startWith: "Pro začátek zkus", movies: "Sledované filmy", notStreaming: "zatím není na streamingu",
