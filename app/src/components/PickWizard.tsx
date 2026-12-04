@@ -2,31 +2,52 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useI18n } from "./I18n";
+import { Back, Bolt, Brain, Clock, Dice, Film, Flame, Ghost, Heart, Smile, Tv, Users } from "./icons";
 
-const MOODS = ["relax", "tense", "think", "action", "romance", "scary", "family", "surprise"] as const;
+const MOODS = [
+  ["relax", Smile, "#E0A21F"], ["tense", Bolt, "#D81F26"], ["think", Brain, "#1A3FA0"], ["action", Flame, "#E0452E"],
+  ["romance", Heart, "#E0157A"], ["scary", Ghost, "#3A3A3C"], ["family", Users, "#16A361"], ["surprise", Dice, "#5B2BE0"],
+] as const;
 
-/** Tri otázky a potom výsledok (adresa s parametrami, dá sa zdieľať). */
+/** Tri otázky, každá na samostatnej obrazovke. Výber hneď posunie ďalej, posledný ukáže tipy. */
 export default function PickWizard({ initial }: { initial: { mood?: string; kind?: string; time?: string } }) {
   const { d, href } = useI18n();
   const p = d.pick;
-  const [mood, setMood] = useState(initial.mood ?? "");
-  const [kind, setKind] = useState(initial.kind ?? "");
-  const [time, setTime] = useState(initial.time ?? "");
   const router = useRouter();
-  const ready = mood && kind && time;
-  const go = () => router.push(href(`/pick?mood=${mood}&kind=${kind}&time=${time}&seed=${Math.floor(Math.random() * 1e6)}`), { scroll: false });
-  const opt = (cur: string, set: (v: string) => void, v: string, label: string) => (
-    <button key={v} className={`choice${cur === v ? " on" : ""}`} aria-pressed={cur === v} onClick={() => set(v)}>{label}</button>
+  const [step, setStep] = useState(0);
+  const [v, setV] = useState({ mood: initial.mood ?? "", kind: initial.kind ?? "", time: initial.time ?? "" });
+
+  function choose(key: "mood" | "kind" | "time", val: string) {
+    const next = { ...v, [key]: val };
+    setV(next);
+    if (key === "time" || step === 2) {
+      router.push(href(`/pick?mood=${next.mood}&kind=${next.kind}&time=${next.time}&seed=${Math.floor(Math.random() * 1e6)}`));
+    } else setTimeout(() => setStep((s) => Math.min(2, s + 1)), 160);
+  }
+  const tile = (key: "mood" | "kind" | "time", val: string, label: string, Icon: () => React.ReactElement, color: string) => (
+    <button key={val} className={`pk-opt${v[key] === val ? " on" : ""}`} style={{ "--c": color } as React.CSSProperties}
+      aria-pressed={v[key] === val} onClick={() => choose(key, val)}>
+      <span className="pk-ic"><Icon /></span><b>{label}</b>
+    </button>
   );
+  const q = [p.mood, p.kind, p.time][step];
+
   return (
-    <div className="wizard">
-      <div className="q"><span className="lbl">1 · {p.mood}</span>
-        <div className="choices">{MOODS.map((m) => opt(mood, setMood, m, p.moods[m]))}</div></div>
-      <div className="q"><span className="lbl">2 · {p.kind}</span>
-        <div className="choices">{opt(kind, setKind, "movie", d.common.movie)}{opt(kind, setKind, "tv", d.common.tv)}{opt(kind, setKind, "any", p.either)}</div></div>
-      <div className="q"><span className="lbl">3 · {p.time}</span>
-        <div className="choices">{(["short", "medium", "long"] as const).map((t) => opt(time, setTime, t, p.times[t]))}</div></div>
-      <button className="btn big" disabled={!ready} onClick={go}>{p.cta}</button>
+    <div className="pk-wiz">
+      <div className="pk-top">
+        <button className="round sm" onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0} aria-label={p.back}><Back /></button>
+        <small className="mono muted">{p.step.replace("{n}", String(step + 1))}</small>
+        <span style={{ width: 36 }} />
+      </div>
+      <div className="pk-dots" aria-hidden="true">{[0, 1, 2].map((i) => <i key={i} className={i <= step ? "on" : ""} />)}</div>
+      <h2 className="pk-q" aria-live="polite">{q}</h2>
+      {step === 0 && <div className="pk-grid">{MOODS.map(([m, I, c]) => tile("mood", m, p.moods[m], I, c))}</div>}
+      {step === 1 && <div className="pk-grid one">
+        {tile("kind", "movie", d.common.movie, Film, "#E0452E")}{tile("kind", "tv", d.common.tv, Tv, "#1399C6")}{tile("kind", "any", p.either, Dice, "#5B2BE0")}
+      </div>}
+      {step === 2 && <div className="pk-grid one">
+        {tile("time", "short", p.times.short, Clock, "#16A361")}{tile("time", "medium", p.times.medium, Clock, "#E0A21F")}{tile("time", "long", p.times.long, Clock, "#5B2BE0")}
+      </div>}
     </div>
   );
 }

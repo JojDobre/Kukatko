@@ -25,5 +25,5 @@ export async function POST(req: Request) {
   const id = Number(f.get("id"));
   if (action === "toggle") await sql`UPDATE promos SET active = NOT active WHERE id = ${id}`;
   if (action === "delete") await sql`DELETE FROM promos WHERE id = ${id}`;
-  return NextResponse.redirect(new URL("/admin#promos", SITE_URL), 303);
+  return NextResponse.redirect(new URL("/admin?s=promos", SITE_URL), 303);
 }

@@ -16,5 +16,5 @@ export async function POST(req: Request) {
     // Zmaže všetky recenzie zariadenia, ktoré spamuje.
     await sql`DELETE FROM reviews WHERE device_id = (SELECT device_id FROM reviews WHERE id = ${id})`;
   }
-  return NextResponse.redirect(new URL("/admin", SITE_URL), 303);
+  return NextResponse.redirect(new URL("/admin?s=reviews", SITE_URL), 303);
 }
