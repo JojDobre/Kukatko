@@ -20,9 +20,9 @@ function query(s: ChartState) {
 }
 
 /** Detail rebríčka: ikona filtra, typ (len kde dáva zmysel) a platformy ako logá. */
-export default function ChartBar({ base, state, flags, provs, genres, locked }: {
+export default function ChartBar({ base, state, flags, provs, genres, locked, mine }: {
   base: string; state: ChartState; flags: { kind: boolean; period: boolean; size: boolean };
-  provs: Prov[]; genres: { ids: number[]; name: string }[]; locked: number | null;
+  provs: Prov[]; genres: { ids: number[]; name: string }[]; locked: number | null; mine: number[];
 }) {
   const { d, fmt } = useI18n();
   const c = d.charts;
@@ -42,6 +42,7 @@ export default function ChartBar({ base, state, flags, provs, genres, locked }: 
   const go = (s: ChartState) => start(() => router.push(base + query(s), { scroll: false }));
   const year = new Date().getFullYear();
   const periodLabel = (p: string) => p === "all" ? c.periodAll : p === "year" ? fmt(c.periodYear, { y: year }) : p === "5y" ? c.period5 : `${p} – ${Number(p) + 9}`;
+  const isMine = mine.length > 0 && mine.every((id) => state.providers.includes(id)) && state.providers.every((id) => mine.includes(id) || id === locked);
   const count = (state.genre ? 1 : 0) + (state.period !== "all" ? 1 : 0) + (state.size !== 100 ? 1 : 0);
   const chip = <T,>(cur: T, val: T, label: string, set: (v: T) => void) => (
     <button key={String(val)} className={`qchip${cur === val ? " on" : ""}`} aria-pressed={cur === val} onClick={() => set(val)}>{label}</button>
@@ -51,19 +52,19 @@ export default function ChartBar({ base, state, flags, provs, genres, locked }: 
     <>
       <div className="qbar">
         <button className="ibtn" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label={c.filtersTitle}><Sliders />{count > 0 && <i>{count}</i>}</button>
-        {flags.kind && (
-          <>
-            <span className="qsep" aria-hidden="true" />
-            {chip(state.kind, null, c.all, () => go({ ...state, kind: null }))}
-            {chip(state.kind, "tv" as const, c.tvs, () => go({ ...state, kind: "tv" }))}
-            {chip(state.kind, "movie" as const, c.movies, () => go({ ...state, kind: "movie" }))}
-          </>
-        )}
+        <span className="qsep" aria-hidden="true" />
         {state.genre && <button className="qchip on" onClick={() => go({ ...state, genre: null })}>{genres.find((g) => g.ids.join(".") === state.genre)?.name ?? c.genre}<X /></button>}
         {state.period !== "all" && <button className="qchip on" onClick={() => go({ ...state, period: "all" })}>{periodLabel(state.period)}<X /></button>}
-      </div>
-      <div className="plogos" role="group" aria-label={d.catalog.platforms}>
-        <button className={`qchip${state.providers.length === 0 ? " on" : ""}`} onClick={() => go({ ...state, providers: locked ? [locked] : [] })}>{c.platformsAllShort}</button>
+        {flags.kind && (
+          <>
+            {chip(state.kind, "tv" as const, c.tvs, () => go({ ...state, kind: state.kind === "tv" ? null : "tv" }))}
+            {chip(state.kind, "movie" as const, c.movies, () => go({ ...state, kind: state.kind === "movie" ? null : "movie" }))}
+          </>
+        )}
+        {mine.length > 0 && (
+          <button className={`qchip${isMine ? " on" : ""}`} aria-pressed={isMine}
+            onClick={() => go({ ...state, providers: isMine ? (locked ? [locked] : []) : [...new Set([...(locked ? [locked] : []), ...mine])] })}>{d.catalog.mine}</button>
+        )}
         {provs.map((p) => {
           const on = state.providers.includes(p.id);
           return (

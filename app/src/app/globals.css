@@ -436,7 +436,7 @@ details>summary::-webkit-details-marker{display:none}
   .nav{display:none}
   .app{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 96px)}
   .app{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 116px)}
-  .tabbar{display:flex;position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:30;height:64px;border-radius:32px;align-items:center;justify-content:space-between;padding:0 8px;background:color-mix(in srgb,var(--tile) 72%,transparent);border:1px solid color-mix(in srgb,#fff 85%,transparent);backdrop-filter:blur(22px) saturate(1.8);-webkit-backdrop-filter:blur(22px) saturate(1.8);box-shadow:0 14px 40px -12px rgba(0,0,0,.3)}
+  .tabbar{display:flex;position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:30;height:64px;border-radius:32px;align-items:center;justify-content:space-between;padding:0 8px;background:color-mix(in srgb,var(--tile) 78%,transparent);border:1px solid color-mix(in srgb,#fff 85%,transparent);backdrop-filter:blur(40px) saturate(1.9);-webkit-backdrop-filter:blur(40px) saturate(1.9);box-shadow:0 14px 40px -12px rgba(0,0,0,.3)}
   .tabbar a{height:48px;min-width:48px;border-radius:24px;display:flex;align-items:center;justify-content:center;gap:7px;color:var(--muted);font-size:14px;font-weight:700;transition:background .25s,color .25s,padding .25s}
   .tabbar a span{display:none}
   .tabbar a[aria-current="page"]{padding:0 16px 0 13px;background:var(--accent);color:#fff}
@@ -717,3 +717,9 @@ details>summary::-webkit-details-marker{display:none}
 .chtile{min-height:214px}
 .ch1{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chfan span{width:40px;height:60px}
+
+/* opravy: rad s číslami sa nesmie posúvať zvislo; odznak na ikone filtra nesmie byť orezaný */
+.t10-row{overflow-y:hidden;align-items:flex-end}
+.t10-row li{flex:none;display:flex}
+.qbar{padding-top:6px;margin-top:-6px}
+.qbar .plogo{width:36px;height:36px}

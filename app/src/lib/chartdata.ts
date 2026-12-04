@@ -5,7 +5,7 @@ import type { ChartType } from "./charts";
 
 export type Period = "all" | "year" | "5y" | number; // number = desaťročie, napr. 1990
 export type ChartOpts = { kind?: "tv" | "movie" | null; providers: number[]; genre?: number[]; period?: Period; limit: number };
-export type ChartItem = Card & { added?: Date; removed?: Date; removed_provider?: string; growth?: number | null };
+export type ChartItem = Card & { added?: Date; removed?: Date; removed_provider?: string; growth?: number | null; release?: string | null };
 
 /** Ktoré filtre dávajú pri ktorom rebríčku zmysel. */
 export const CHART_FILTERS: Record<ChartType, { kind: boolean; period: boolean; size: boolean }> = {
@@ -13,12 +13,12 @@ export const CHART_FILTERS: Record<ChartType, { kind: boolean; period: boolean; 
   "best-tv": { kind: false, period: true, size: true },
   "best-movies": { kind: false, period: true, size: true },
   trending: { kind: true, period: false, size: true },
-  "this-week": { kind: false, period: false, size: false },
+  "this-week": { kind: true, period: false, size: false },
   new: { kind: true, period: false, size: false },
   leaving: { kind: true, period: false, size: false },
 };
 
-const fixedKind = (type: ChartType, k: ChartOpts["kind"]) => (type === "best-tv" ? "tv" : type === "best-movies" ? "movie" : type === "this-week" ? "tv" : k ?? null);
+const fixedKind = (type: ChartType, k: ChartOpts["kind"]) => (type === "best-tv" ? "tv" : type === "best-movies" ? "movie" : k ?? null);
 
 function conds(c: Ctx, o: ChartOpts, kind: "tv" | "movie" | null) {
   const y = new Date().getFullYear();
@@ -50,8 +50,15 @@ export function chartList(c: Ctx, type: ChartType, o: ChartOpts): Promise<ChartI
           WHERE t.popularity > 0 AND ${conds(c, o, kind)}
           ORDER BY CASE WHEN p.popularity IS NOT NULL THEN t.popularity - p.popularity END DESC NULLS LAST, t.popularity DESC
           LIMIT ${o.limit}`;
-      case "this-week":
-        return byGenreKind(await upcoming(c, 80, o.providers, undefined, 7));
+      case "this-week": {
+        // Seriály: epizódy do 7 dní. Filmy: premiéry do 7 dní (dostupné v krajine).
+        const tv: ChartItem[] = kind === "movie" ? [] : await upcoming(c, 80, o.providers, undefined, 7);
+        const mv: ChartItem[] = kind === "tv" ? [] : await sql<ChartItem[]>`SELECT ${card(c)}, t.release_date::text AS release FROM titles t
+          WHERE t.kind = 'movie' AND t.release_date BETWEEN current_date AND current_date + 7 AND ${conds(c, o, "movie")}
+          ORDER BY t.release_date, t.popularity DESC LIMIT 40`;
+        const day = (r: ChartItem) => (r.kind === "movie" ? r.release : r.next_air_date) ?? "9999";
+        return byGenreKind([...tv, ...mv].sort((a, b) => day(a).localeCompare(day(b))));
+      }
       case "new":
         return byGenreKind(await newArrivals(c, { limit: 80, providers: o.providers, days: 30 }));
       case "leaving":

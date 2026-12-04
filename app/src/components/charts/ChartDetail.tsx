@@ -2,6 +2,7 @@ import Link from "next/link";
 import { chartTitle, type ChartSel } from "@/lib/charts";
 import { CHART_FILTERS, chartList, movement, snapshotKey, type Period } from "@/lib/chartdata";
 import { genreList, providerList, type Ctx } from "@/lib/queries";
+import { selectedPlats } from "@/lib/prefs";
 import { dict, fmt } from "@/lib/i18n";
 import { daysUntil, epCode, fmtDate, img, rel, tone } from "@/lib/format";
 import { platformStyle } from "@/lib/platforms";
@@ -26,8 +27,8 @@ export default async function ChartDetail({ lang, ctx, sel, sp, keyPath }: { lan
   const period: string = flags.period && (["year", "5y", "2010", "2000", "1990", "1980"].includes(sp.y ?? "")) ? sp.y! : "all";
   const size = flags.size && [10, 50].includes(Number(sp.n)) ? Number(sp.n) : 100;
   const opts = { kind, providers, genre: genre ? ids(genre) : [], period: (/^\d+$/.test(period) ? Number(period) : period) as Period, limit: size };
-  const gKind = sel.type === "best-tv" || sel.type === "this-week" ? "tv" : sel.type === "best-movies" ? "movie" : kind ?? "all";
-  const [rows, provs, genres] = await Promise.all([chartList(ctx, sel.type, opts), providerList(ctx.region, 3), genreList(ctx, gKind)]);
+  const gKind = sel.type === "best-tv" ? "tv" : sel.type === "best-movies" ? "movie" : kind ?? "all";
+  const [rows, provs, genres, mine] = await Promise.all([chartList(ctx, sel.type, opts), providerList(ctx.region, 3), genreList(ctx, gKind), selectedPlats(ctx.region)]);
   const moves = await movement(ctx.region, snapshotKey(sel.type, opts), rows.map((r) => r.id));
   const state: ChartState = { kind, providers, genre, period, size };
   const sub = { best: c.subBest, "best-tv": c.subBest, "best-movies": c.subBest, trending: c.subTrend, "this-week": c.subWeek, new: c.subNew, leaving: c.subLeaving }[sel.type];
@@ -38,13 +39,14 @@ export default async function ChartDetail({ lang, ctx, sel, sp, keyPath }: { lan
     const p = r.providers[0];
     const badge = p ? <span className="pl" style={{ background: platformStyle(p.name).color }}>{platformStyle(p.name).short}</span> : null;
     if (sel.type === "trending" && r.growth != null && r.growth > 0) return <><b className="up">{fmt(c.interest, { p: `+${r.growth} %` })}</b>{badge}</>;
+    if (sel.type === "this-week" && r.kind === "movie") return <>{d.common.movie}{badge}</>;
     if (sel.type === "this-week" && r.next_ep) return <>{epCode(r.next_ep.season, r.next_ep.episode)}{badge}</>;
     if (sel.type === "new" && r.added) return <>{fmtDate(r.added.toISOString().slice(0, 10), lang, { day: "numeric", month: "numeric" })}{badge}</>;
     if (sel.type === "leaving") return <>{r.removed_provider}</>;
     return <>{[r.kind === "tv" ? d.common.tv : d.common.movie, r.year].filter(Boolean).join(" · ")}{badge}</>;
   };
   const right = (r: (typeof rows)[number]) => {
-    if (sel.type === "this-week") { const n = daysUntil(r.next_air_date); return <span className={`chipday${n != null && n <= 1 ? " hot" : ""}`}>{rel(n, lang)}</span>; }
+    if (sel.type === "this-week") { const n = daysUntil(r.kind === "movie" ? r.release ?? null : r.next_air_date); return <span className={`chipday${n != null && n <= 1 ? " hot" : ""}`}>{rel(n, lang)}</span>; }
     return <b className="mono" style={{ color: tone(r.score) }}>{r.score != null ? `${r.score}%` : "–"}</b>;
   };
   const mv = (id: number) => {
@@ -76,7 +78,7 @@ export default async function ChartDetail({ lang, ctx, sel, sp, keyPath }: { lan
       <section className="tile w4 chdet">
         <Link href={href(lang, "/charts")} className="chback">‹ {c.back}</Link>
         <div className="chtitle"><span><h1>{title}</h1><small className="muted">{sub}{moves ? ` ${c.moveNote}` : ""}</small></span><ShareButton title={title} /></div>
-        <ChartBar base={href(lang, `/charts/${keyPath}`)} state={state} flags={flags} locked={locked}
+        <ChartBar base={href(lang, `/charts/${keyPath}`)} state={state} flags={flags} locked={locked} mine={mine}
           provs={provs.slice(0, 12).map((p) => { const st = platformStyle(p.name); return { id: p.id, name: p.name, logo: img(p.logo_path, "w92"), color: st.color, short: st.short }; })}
           genres={genres.map((g) => ({ ids: g.ids, name: g.name }))} />
         {rows.length ? <div className="rk-list">{body}</div> : <p className="empty">{c.empty}</p>}
