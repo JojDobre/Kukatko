@@ -730,7 +730,8 @@ details>summary::-webkit-details-marker{display:none}
 .pcard3{position:relative;padding:14px;min-height:178px;gap:4px;justify-content:flex-start;color:#fff;background:linear-gradient(150deg,var(--pc),color-mix(in srgb,var(--pc) 50%,#000));transition:transform .2s}
 .pcard3:hover{transform:translateY(-2px)}
 .pcard3-logo{align-self:flex-start;min-width:36px;height:36px;padding:0 8px;border-radius:10px;background:rgba(255,255,255,.18);display:grid;place-items:center;font:800 13px var(--font-onest);overflow:hidden}
-.pcard3-logo img{width:36px;height:36px;margin:0 -8px;object-fit:cover}
+.pcard3-logo:has(img){width:36px;min-width:0;padding:0;display:block}
+.pcard3-logo img{display:block;width:100%;height:100%;object-fit:cover}
 .pcard3>b{font-size:16px;margin-top:6px}
 .pcard3>small{font-size:12px;opacity:.85}
 .pcard3 .pcard3-new{font-weight:700;opacity:1}
