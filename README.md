@@ -207,6 +207,8 @@ V `app/src/lib/platforms.ts` doplň do `AFFILIATE` odkazy z partnerských progra
 Vlastné cookies webu sú len funkčné (id zariadenia, jazyk, vybrané platformy), na tie súhlas netreba. Umami cookies nepoužíva.
 
 ### Prihlásenie cez Google (voliteľné)
+Podrobný návod krok po kroku (aj pre Prémium cez Google Play): [docs/google-prihlasenie-a-platby.md](docs/google-prihlasenie-a-platby.md).
+
 Bez prihlásenia funguje Kukátko ako doteraz: všetko sa ukladá k zariadeniu. Prihlásenie cez Google pridá účet, takže zoznam je na všetkých zariadeniach.
 
 1. V [Google Cloud Console](https://console.cloud.google.com) vytvor projekt a v *APIs & Services → OAuth consent screen* vyplň názov appky, logo a odkaz na `/about` (zásady ochrany súkromia). Rozsahy stačia `openid`, `email`, `profile`.
