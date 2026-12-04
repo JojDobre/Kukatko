@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Bell, Calendar, Chart, Grid, List, Search, Tv, User } from "./icons";
 import { useI18n } from "./I18n";
 import LangSwitch from "./LangSwitch";
@@ -47,10 +48,45 @@ export function TopNav({ badge, tv }: { badge: number; tv: boolean }) {
 
 export function TabBar() {
   const path = usePathname();
-  const items = useItems();
+  const items = useItems().filter((i) => !i.desktopOnly);
+  const home = items[0].href;
+  // Po kliknutí hneď presunieme zvýraznenie, nečakáme na načítanie stránky.
+  const [pending, setPending] = useState<string | null>(null);
+  useEffect(() => setPending(null), [path]);
+  const active = pending ?? items.find((i) => isActive(path, i.href, home))?.href ?? null;
+  const nav = useRef<HTMLElement>(null);
+  const pill = useRef<HTMLSpanElement>(null);
+  // Bublina plynule sleduje aktívnu položku aj počas toho, ako sa položka rozširuje o popis.
+  useLayoutEffect(() => {
+    const n = nav.current, p = pill.current;
+    if (!n || !p) return;
+    let raf = 0;
+    const place = () => {
+      const a = n.querySelector<HTMLElement>('a[data-on="true"]');
+      if (!a) { p.style.opacity = "0"; return; }
+      p.style.opacity = "1";
+      p.style.width = `${a.offsetWidth}px`;
+      p.style.transform = `translateX(${a.offsetLeft}px)`;
+    };
+    const until = performance.now() + 450;
+    const loop = () => { place(); if (performance.now() < until) raf = requestAnimationFrame(loop); };
+    loop();
+    const ro = new ResizeObserver(place);
+    ro.observe(n);
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); };
+  }, [active]);
   return (
-    <nav className="tabbar" aria-label="Menu">
-      {items.filter((i) => !i.desktopOnly).map((i) => <Link key={i.key} href={i.href} aria-label={i.label} aria-current={isActive(path, i.href, items[0].href) ? "page" : undefined}>{i.icon}<span>{i.label}</span></Link>)}
+    <nav className="tabbar" aria-label="Menu" ref={nav}>
+      <span className="tb-pill" ref={pill} aria-hidden="true" />
+      {items.map((i) => {
+        const on = i.href === active;
+        return (
+          <Link key={i.key} href={i.href} aria-label={i.label} data-on={on} aria-current={isActive(path, i.href, home) ? "page" : undefined}
+            onClick={() => { if (!on) setPending(i.href); }}>
+            {i.icon}<span>{i.label}</span>
+          </Link>
+        );
+      })}
     </nav>
   );
 }

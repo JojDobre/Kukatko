@@ -9,6 +9,7 @@ import { userRegion } from "@/lib/prefs";
 import { tvHasData } from "@/lib/tvguide";
 import Toaster from "@/components/Toaster";
 import SWRegister from "@/components/SWRegister";
+import { SPLASH_SCRIPT, SplashGate, SplashScreen } from "@/components/Splash";
 import PrivacyLink from "@/components/PrivacyLink";
 import { I18nProvider } from "@/components/I18n";
 import { deviceId, isPremium } from "@/lib/device";
@@ -79,11 +80,14 @@ export default async function LangLayout({ children, params }: P & { children: R
       <head>
         {/* Zvolený motív nastavíme pred vykreslením, aby stránka nezablikala. */}
         <script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}` }} />
+        <script dangerouslySetInnerHTML={{ __html: SPLASH_SCRIPT }} />
         {adsense && <Script async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsense}`} crossOrigin="anonymous" strategy="afterInteractive" />}
         {umami && <Script defer src={process.env.UMAMI_SCRIPT_URL} data-website-id={process.env.UMAMI_WEBSITE_ID} strategy="afterInteractive" />}
       </head>
       <body>
+        <SplashScreen name={SITE} />
         <I18nProvider value={i18n}>
+          <SplashGate />
           <div className="app">
             <header className="head">
               <Link href={href(lang, "/")} className="logo"><i aria-hidden="true" />{SITE}</Link>
