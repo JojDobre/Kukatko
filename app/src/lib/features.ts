@@ -1,5 +1,6 @@
 /** Dopyty pre osobné funkcie: Chcem vidieť, skryté, štatistiky, výber na dnes, spolu, kalendár. */
 import { sql } from "./db";
+import { cached } from "./cache";
 import { addDaysISO, todayISO } from "./format";
 import { card, type Card, type Ctx } from "./queries";
 import type { Kind } from "./tmdb";
@@ -73,22 +74,58 @@ export async function pick(c: Ctx, o: { mood: string; kind: Kind | "any"; time: 
 /* ---------- Kalendár ---------- */
 
 export type CalItem = { date: string; title_id: number; kind: Kind; tmdb_id: number; name: string; slug: string; poster_path: string | null;
-  season: number; episode: number; ep_name: string | null; providers: { id: number; name: string }[]; followed: boolean };
+  backdrop_path: string | null; season: number; episode: number; ep_name: string | null; providers: { id: number; name: string }[]; followed: boolean };
+export type CalOpts = { providers: number[]; onlyMine: boolean; kind: Kind | null; genre: number[]; premieres: boolean };
 
-export function calendar(c: Ctx, from: string, to: string, deviceId: string | null, providers: number[], onlyMine: boolean) {
-  return sql<CalItem[]>`
-    SELECT e.air_date AS date, t.id AS title_id, t.kind, t.tmdb_id,
-      coalesce(t.i18n->${c.lang}->>'name', t.i18n->'en'->>'name', t.original_name) AS name,
-      coalesce(t.i18n->${c.lang}->>'slug', t.i18n->'en'->>'slug', 'titul') AS slug, t.poster_path,
-      e.season, e.episode, coalesce(e.names->>${c.lang}, e.names->>'en') AS ep_name,
-      coalesce(t.providers->${c.region}, '[]'::jsonb) AS providers,
-      ${deviceId ? sql`EXISTS (SELECT 1 FROM follows f WHERE f.device_id = ${deviceId} AND f.title_id = t.id)` : sql`false`} AS followed
+const calCols = (c: Ctx) => sql`t.id AS title_id, t.kind, t.tmdb_id,
+  coalesce(t.i18n->${c.lang}->>'name', t.i18n->'en'->>'name', t.original_name) AS name,
+  coalesce(t.i18n->${c.lang}->>'slug', t.i18n->'en'->>'slug', 'titul') AS slug, t.poster_path, t.backdrop_path,
+  coalesce(t.providers->${c.region}, '[]'::jsonb) AS providers`;
+const followedCol = (deviceId: string | null) =>
+  deviceId ? sql`EXISTS (SELECT 1 FROM follows f WHERE f.device_id = ${deviceId} AND f.title_id = t.id)` : sql`false`;
+
+/** Kalendár: epizódy seriálov a premiéry filmov v danom období. */
+export function calendar(c: Ctx, from: string, to: string, deviceId: string | null, o: CalOpts) {
+  const common = sql`${c.region} = ANY(t.regions)
+    ${o.providers.length ? sql`AND t.provider_keys && ${o.providers.map((p) => `${c.region}:${p}`)}::text[]` : sql``}
+    ${o.genre.length ? sql`AND t.genre_ids && ${o.genre}::int[]` : sql``}
+    ${o.onlyMine ? (deviceId ? sql`AND t.id IN (SELECT title_id FROM follows WHERE device_id = ${deviceId})` : sql`AND false`) : sql``}`;
+  const tv = o.kind === "movie" ? sql`` : sql`
+    SELECT e.air_date::text AS date, ${calCols(c)}, e.season, e.episode, coalesce(e.names->>${c.lang}, e.names->>'en') AS ep_name,
+      ${followedCol(deviceId)} AS followed, t.popularity
     FROM episodes e JOIN titles t ON t.id = e.title_id
-    WHERE e.air_date BETWEEN ${from} AND ${to} AND e.season > 0 AND ${c.region} = ANY(t.regions)
-      ${providers.length ? sql`AND t.provider_keys && ${providers.map((p) => `${c.region}:${p}`)}::text[]` : sql``}
-      ${onlyMine && deviceId ? sql`AND t.id IN (SELECT title_id FROM follows WHERE device_id = ${deviceId})` : sql``}
-    ORDER BY e.air_date, t.popularity DESC, e.episode
-    LIMIT 1500`;
+    WHERE e.air_date BETWEEN ${from} AND ${to} AND e.season > 0 ${o.premieres ? sql`AND e.episode = 1` : sql``} AND ${common}`;
+  const mv = o.kind === "tv" || o.onlyMine ? sql`` : sql`
+    SELECT t.release_date::text AS date, ${calCols(c)}, 0 AS season, 0 AS episode, NULL AS ep_name, false AS followed, t.popularity
+    FROM titles t WHERE t.kind = 'movie' AND t.release_date BETWEEN ${from} AND ${to} AND ${common}`;
+  const both = o.kind === null && !o.onlyMine;
+  if (o.kind === "movie" && o.onlyMine) return Promise.resolve([] as CalItem[]);
+  return sql<CalItem[]>`SELECT * FROM (${tv} ${both ? sql`UNION ALL` : sql``} ${mv}) x ORDER BY date, popularity DESC NULLS LAST, episode LIMIT 1500`;
+}
+
+/** Najbližšie epizódy seriálov, ktoré sleduješ (odpočet a „Moje seriály“). */
+export function myReleases(c: Ctx, deviceId: string, from: string, to: string, limit = 12) {
+  return sql<CalItem[]>`
+    SELECT e.air_date::text AS date, ${calCols(c)}, e.season, e.episode, coalesce(e.names->>${c.lang}, e.names->>'en') AS ep_name, true AS followed
+    FROM follows f JOIN titles t ON t.id = f.title_id JOIN episodes e ON e.title_id = t.id
+    WHERE f.device_id = ${deviceId} AND e.season > 0 AND e.air_date BETWEEN ${from} AND ${to}
+    ORDER BY e.air_date, t.popularity DESC NULLS LAST, e.episode LIMIT ${limit}`;
+}
+
+/** Najočakávanejšie: nové série a filmy v najbližších týždňoch podľa popularity (každý titul raz). */
+export function anticipated(c: Ctx, from: string, to: string, providers: number[], limit = 10) {
+  const pf = providers.length ? sql`AND t.provider_keys && ${providers.map((p) => `${c.region}:${p}`)}::text[]` : sql``;
+  return cached(`antic:${c.lang}:${c.region}:${from}:${providers.join(".")}`, 900, () => sql<CalItem[]>`
+    SELECT * FROM (
+      SELECT DISTINCT ON (t.id) e.air_date::text AS date, ${calCols(c)}, e.season, e.episode, NULL AS ep_name, false AS followed, t.popularity
+      FROM episodes e JOIN titles t ON t.id = e.title_id
+      WHERE e.air_date BETWEEN ${from} AND ${to} AND e.season > 0 AND e.episode = 1 AND ${c.region} = ANY(t.regions) ${pf}
+      ORDER BY t.id, e.air_date
+    ) x
+    UNION ALL
+    SELECT t.release_date::text, ${calCols(c)}, 0, 0, NULL, false, t.popularity
+    FROM titles t WHERE t.kind = 'movie' AND t.release_date BETWEEN ${from} AND ${to} AND ${c.region} = ANY(t.regions) ${pf}
+    ORDER BY popularity DESC NULLS LAST LIMIT ${limit}`);
 }
 
 /** Epizódy sledovaných seriálov pre kalendár v telefóne (iCal). */

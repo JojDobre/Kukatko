@@ -148,6 +148,7 @@ const en: Dict = {
     metaDesc: "If you liked {name}, try these. With where to watch them.", more: "More like this", back: "Back to {name}",
   },
   calendar: {
+    nextMine: "Next from your shows", mySeries: "My shows this week", noMine: "None of your shows have episodes this week.", anticipated: "Most anticipated", heading: "Calendar", season: "Season {n}", filtersTitle: "Calendar filters", premieresOnly: "Premieres only", show: "Show", reset: "Reset", genre: "Genre", anyGenre: "All", tvs: "Series", movies: "Movies", mine: "My services", newSeries: "New season", movieRelease: "movie release",
     title: "Release calendar", metaDesc: "When new episodes come out on Netflix, Disney+, Prime Video and more. The whole month at a glance.",
     prev: "Previous month", next: "Next month", empty: "Nothing is scheduled this month yet.", premiere: "premiere", onlyMine: "Only followed", all: "Everything",
   },

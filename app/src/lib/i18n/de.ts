@@ -148,6 +148,7 @@ const de: Dict = {
     metaDesc: "Wenn dir {name} gefallen hat, probier diese Tipps. Mit Angabe, wo du sie streamen kannst.", more: "Mehr Ähnliches", back: "Zurück zu {name}",
   },
   calendar: {
+    nextMine: "Als Nächstes aus deinen Serien", mySeries: "Meine Serien diese Woche", noMine: "Diese Woche erscheint nichts aus deinen Serien.", anticipated: "Am meisten erwartet", heading: "Kalender", season: "Staffel {n}", filtersTitle: "Kalenderfilter", premieresOnly: "Nur Premieren", show: "Anzeigen", reset: "Zurücksetzen", genre: "Genre", anyGenre: "Alle", tvs: "Serien", movies: "Filme", mine: "Meine Dienste", newSeries: "Neue Staffel", movieRelease: "Filmstart",
     title: "Veröffentlichungskalender", metaDesc: "Wann neue Serienfolgen bei Netflix, Disney+, Prime Video und Co. erscheinen. Der ganze Monat auf einen Blick.",
     prev: "Vorheriger Monat", next: "Nächster Monat", empty: "In diesem Monat ist noch nichts geplant.", premiere: "Premiere", onlyMine: "Nur gemerkte", all: "Alles",
   },

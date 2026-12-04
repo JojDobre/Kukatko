@@ -147,6 +147,7 @@ const sk = {
     metaDesc: "Ak sa ti páčil {name}, pozri si tieto tipy. Aj s tým, kde ich pozerať.", more: "Viac podobných", back: "Späť na {name}",
   },
   calendar: {
+    nextMine: "Najbližšie z tvojich seriálov", mySeries: "Moje seriály tento týždeň", noMine: "Tento týždeň z tvojich seriálov nič nevychádza.", anticipated: "Najočakávanejšie", heading: "Kalendár", season: "{n}. séria", filtersTitle: "Filtre kalendára", premieresOnly: "Len premiéry", show: "Zobraziť", reset: "Zrušiť", genre: "Žáner", anyGenre: "Všetky", tvs: "Seriály", movies: "Filmy", mine: "Moje platformy", newSeries: "Nová séria", movieRelease: "premiéra filmu",
     title: "Kalendár vydaní", metaDesc: "Kedy vychádzajú nové epizódy seriálov na Netflixe, HBO Max, Disney+ a ďalších. Prehľad na celý mesiac.",
     prev: "Predchádzajúci mesiac", next: "Ďalší mesiac", empty: "V tomto mesiaci zatiaľ nič nevychádza.", premiere: "premiéra", onlyMine: "Len sledované", all: "Všetko",
   },

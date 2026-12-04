@@ -677,7 +677,7 @@ details>summary::-webkit-details-marker{display:none}
 .chgrid{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media (min-width:921px){.chgrid{grid-template-columns:repeat(4,1fr)}}
 .chtile{position:relative;padding:14px;min-height:196px;gap:4px;justify-content:flex-start}
-.chtile>b{font-size:15px;line-height:1.2;margin-top:6px}
+.chtile>b{font-size:16px;line-height:1.2}
 .chtile>small{font-size:12px}
 .ch1{font-weight:700;color:var(--fg)!important}
 .ch1 span{color:var(--accent)}
@@ -714,7 +714,7 @@ details>summary::-webkit-details-marker{display:none}
 .mv.down{color:var(--low)}
 .mv.new{font:800 9.5px var(--font-onest);color:#fff;background:var(--good);padding:1px 4px;border-radius:4px}
 .rk-group h3{font-size:13px;font-weight:700;color:var(--muted);padding:10px 0 4px}
-.chtile{min-height:214px}
+.chtile{min-height:176px;padding-bottom:92px}
 .ch1{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chfan span{width:40px;height:60px}
 
@@ -722,7 +722,9 @@ details>summary::-webkit-details-marker{display:none}
 .t10-row{overflow-y:hidden;align-items:flex-end}
 .t10-row li{flex:none;display:flex}
 .qbar{padding-top:6px;margin-top:-6px}
-.qbar .plogo{width:36px;height:36px}
+.qbar{padding-bottom:6px;margin-bottom:-4px}
+.qbar .plogo{width:36px;height:36px;box-shadow:none}
+.qbar .plogo[aria-pressed="true"],.qbar .plogo:disabled{box-shadow:0 0 0 2px var(--tile),0 0 0 4px var(--accent)}
 
 /* ---------- Platformy (karty vo farbách služieb) ---------- */
 .pcards{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -787,3 +789,38 @@ details>summary::-webkit-details-marker{display:none}
 .tvprog{display:block;height:3px;border-radius:2px;background:var(--tile2);margin-top:5px}
 .tvprog i{display:block;height:100%;border-radius:2px;background:var(--accent)}
 .tvr .rk-t small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* kalendár */
+.calhero{height:210px}
+.calcd{display:flex;gap:6px;flex:none}
+.calcd>span{display:flex;flex-direction:column;align-items:center;min-width:52px;padding:6px 10px;border-radius:12px;background:rgba(255,255,255,.2);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.calcd b{font-size:18px!important;letter-spacing:0!important}
+.calcd small{font-size:10.5px!important;font-weight:700;opacity:1!important}
+.calmine,.calant,.calfull{gap:8px}
+.calmine .rk-t{display:flex;flex-direction:column;gap:1px}
+.calmine .rk-t em{font-style:normal;font-size:12px;font-weight:800;color:var(--muted)}
+.calmine .rk-t em.hot{color:var(--accent)}
+.calmine .rk-t .fg{color:var(--fg);font-weight:700}
+.calant-row{display:flex;gap:10px;overflow-x:auto;margin:0 -20px;padding:2px 20px;scrollbar-width:none}
+.calant-row::-webkit-scrollbar{display:none}
+.calant-c{width:118px;flex:none;display:flex;flex-direction:column;gap:4px;min-width:0}
+.calant-c>b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.calant-c>small{font-size:11.5px;margin-top:-3px}
+.calant-c:hover>b{color:var(--accent)}
+.calant-img{position:relative;width:118px;height:177px;border-radius:14px;overflow:hidden;display:block;background:var(--tile2)}
+.calant-img>img,.calant-img>span:first-child{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.calant-img::after{content:"";position:absolute;inset:auto 0 0 0;height:60%;background:linear-gradient(180deg,transparent,rgba(0,0,0,.8))}
+.calant-d{position:absolute;left:8px;bottom:8px;z-index:1;color:#fff;display:flex;flex-direction:column}
+.calant-d b{font-size:17px;line-height:1}
+.calant-d small{font-size:11px;font-weight:700;opacity:.9}
+.calnav{display:flex;align-items:center;gap:6px}
+.calnav b{font-size:14px;min-width:70px;text-align:center}
+.ibtn.sm{width:32px;height:32px;font-size:18px;font-weight:700}
+.calgrid{display:flex;flex-direction:column}
+@media (min-width:921px){.calgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}}
+.calgrid .rk-group.today h3{color:var(--accent)}
+.calfull .rk-t b{display:flex;align-items:center;gap:6px}
+.calfull .rk-t b>span{overflow:hidden;text-overflow:ellipsis}
+.caldot{flex:none;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.calfull .rk-t small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.calr{display:flex;gap:6px;align-items:center}
+.calr .chipday{text-transform:uppercase;font-size:10.5px;font-family:var(--font-onest);font-weight:800;padding:4px 8px}

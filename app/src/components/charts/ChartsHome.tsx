@@ -6,7 +6,7 @@ import { hue, img, tone } from "@/lib/format";
 import { platformStyle } from "@/lib/platforms";
 import { href, type Lang } from "@/lib/locales";
 import { titleHref } from "@/lib/page";
-import { Arrow, Calendar, Exit, Film, Flame, Sparkle, Star } from "../icons";
+import { Arrow, Film, Flame, Star } from "../icons";
 import type { Card } from "@/lib/queries";
 
 const Poster = ({ s, w }: { s: Card; w: string }) => {
@@ -45,9 +45,8 @@ export default async function ChartsHome({ lang, ctx }: { lang: Lang; ctx: Ctx }
       </ol>
     </section>
   );
-  const tile = (title: string, sub: string, icon: React.ReactNode, color: string, key: string, list: Card[]) => (
+  const tile = (title: string, sub: string, key: string, list: Card[]) => (
     <Link href={ch(key)} className="tile chtile">
-      <span className="chic" style={{ background: color }}>{icon}</span>
       <b>{title}</b><small className="muted">{sub}</small>
       {list[0] && <small className="ch1"><span>#1</span> {list[0].name}</small>}
       <span className="chfan" aria-hidden="true">{list.slice(0, 3).reverse().map((s, i) => <span key={s.id} style={{ right: 12 + i * 24, transform: `rotate(${[6, 0, -6][i]}deg)` }}><Poster s={s} w="w92" /></span>)}</span>
@@ -73,11 +72,10 @@ export default async function ChartsHome({ lang, ctx }: { lang: Lang; ctx: Ctx }
       {row(c.bestMovies, <Film />, "#5B2BE0", "best-movies", movies)}
       {row(c.trending, <Flame />, "#E0452E", "trending", trend.slice(1))}
       <div className="chgrid">
-        {tile(c.thisWeek, c.thisWeekSub, <Calendar />, "#16A361", "this-week", week)}
-        {tile(d.home.newOnPlatforms, c.newSub, <Sparkle />, "#1399C6", "new", fresh)}
-        {tile(c.leaving, c.leavingSub, <Exit />, "#3A3A3C", "leaving", gone)}
+        {tile(c.thisWeek, c.thisWeekSub, "this-week", week)}
+        {tile(d.home.newOnPlatforms, c.newSub, "new", fresh)}
+        {tile(c.leaving, c.leavingSub, "leaving", gone)}
         <Link href={href(lang, "/platforms")} className="tile chtile">
-          <span className="chic" style={{ background: "#1399C6" }}><Star /></span>
           <b>{c.byPlatform}</b><small className="muted">{c.byPlatformSub}</small>
           <span className="chfan" aria-hidden="true">{provs.slice(0, 3).reverse().map((p, i) => {
             const st = platformStyle(p.name);

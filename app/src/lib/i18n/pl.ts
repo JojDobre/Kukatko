@@ -148,6 +148,7 @@ const pl: Dict = {
     metaDesc: "Jeśli podobał ci się {name}, sprawdź te propozycje. Razem z informacją, gdzie je obejrzeć.", more: "Więcej podobnych", back: "Wróć do {name}",
   },
   calendar: {
+    nextMine: "Najbliżej z twoich seriali", mySeries: "Moje seriale w tym tygodniu", noMine: "W tym tygodniu nic z twoich seriali nie wychodzi.", anticipated: "Najbardziej oczekiwane", heading: "Kalendarz", season: "Sezon {n}", filtersTitle: "Filtry kalendarza", premieresOnly: "Tylko premiery", show: "Pokaż", reset: "Wyczyść", genre: "Gatunek", anyGenre: "Wszystkie", tvs: "Seriale", movies: "Filmy", mine: "Moje platformy", newSeries: "Nowy sezon", movieRelease: "premiera filmu",
     title: "Kalendarz premier", metaDesc: "Kiedy wychodzą nowe odcinki seriali na Netflixie, Max, Disney+ i innych. Cały miesiąc w jednym miejscu.",
     prev: "Poprzedni miesiąc", next: "Następny miesiąc", empty: "W tym miesiącu nic jeszcze nie zaplanowano.", premiere: "premiera", onlyMine: "Tylko obserwowane", all: "Wszystko",
   },

@@ -148,6 +148,7 @@ const hu: Dict = {
     metaDesc: "Ha tetszett a(z) {name}, nézd meg ezeket is. Azzal együtt, hol nézhetők.", more: "Még több hasonló", back: "Vissza: {name}",
   },
   calendar: {
+    nextMine: "Következő a sorozataidból", mySeries: "Sorozataim ezen a héten", noMine: "Ezen a héten egyik sorozatodból sem jön új rész.", anticipated: "Legjobban várt", heading: "Naptár", season: "{n}. évad", filtersTitle: "Naptár szűrők", premieresOnly: "Csak premierek", show: "Mutasd", reset: "Törlés", genre: "Műfaj", anyGenre: "Mind", tvs: "Sorozatok", movies: "Filmek", mine: "Saját platformok", newSeries: "Új évad", movieRelease: "filmpremier",
     title: "Megjelenési naptár", metaDesc: "Mikor jelennek meg a sorozatok új epizódjai a Netflixen, a Max-on, a Disney+-on és máshol. Az egész hónap egy helyen.",
     prev: "Előző hónap", next: "Következő hónap", empty: "Ebben a hónapban még nincs semmi beütemezve.", premiere: "premier", onlyMine: "Csak a követettek", all: "Minden",
   },

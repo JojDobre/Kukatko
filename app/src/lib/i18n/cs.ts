@@ -148,6 +148,7 @@ const cs: Dict = {
     metaDesc: "Pokud se ti líbil {name}, podívej se na tyto tipy. I s tím, kde je sledovat.", more: "Více podobných", back: "Zpět na {name}",
   },
   calendar: {
+    nextMine: "Nejbližší z tvých seriálů", mySeries: "Moje seriály tento týden", noMine: "Tento týden z tvých seriálů nic nevychází.", anticipated: "Nejočekávanější", heading: "Kalendář", season: "{n}. řada", filtersTitle: "Filtry kalendáře", premieresOnly: "Jen premiéry", show: "Zobrazit", reset: "Zrušit", genre: "Žánr", anyGenre: "Všechny", tvs: "Seriály", movies: "Filmy", mine: "Moje platformy", newSeries: "Nová řada", movieRelease: "premiéra filmu",
     title: "Kalendář vydání", metaDesc: "Kdy vycházejí nové díly seriálů na Netflixu, HBO Max, Disney+ a dalších. Přehled na celý měsíc.",
     prev: "Předchozí měsíc", next: "Další měsíc", empty: "V tomto měsíci zatím nic nevychází.", premiere: "premiéra", onlyMine: "Jen sledované", all: "Vše",
   },
