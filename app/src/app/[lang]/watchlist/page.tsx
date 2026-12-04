@@ -93,7 +93,11 @@ export default async function Watchlist({ params, searchParams }: { params: Lang
 
   const [c0, ...queue] = cont;
   const hero = c0 ? img(c0.backdrop_path, "w1280") ?? img(c0.poster_path, "w780") : null;
-  const waiting = mine.filter((s) => s.kind === "tv" && (daysUntil(s.next_air_date) ?? -1) < 0 && !upIds.has(s.id));
+  // Čaká na novú sériu: najprv aktívne seriály; ukončené len vtedy, keď aktívnych je málo (v zozname zostávajú).
+  const isEnded = (s: Card) => /ended|cancel/i.test(s.status ?? "");
+  const waitAll = mine.filter((s) => s.kind === "tv" && (daysUntil(s.next_air_date) ?? -1) < 0 && !upIds.has(s.id));
+  const active = waitAll.filter((s) => !isEnded(s));
+  const waiting = active.length >= 6 ? active : [...active, ...waitAll.filter(isEnded)];
   const fan = [...want, ...rec].filter((s) => s.poster_path).slice(0, 3);
   const nowM = new Date().getMonth() + 1;
   const spark = Array.from({ length: 6 }, (_, i) => nowM - 5 + i).map((m) => (m > 0 ? st?.months.find((x) => x.month === m)?.n ?? 0 : 0));
@@ -167,7 +171,7 @@ export default async function Watchlist({ params, searchParams }: { params: Lang
         {waiting.length ? (
           <div className="wl-row">
             {waiting.map((s) => {
-              const ended = statusLabel(s) === w.stEnded;
+              const ended = isEnded(s);
               return (
                 <Link key={s.id} href={titleHref(lang, s)} className="wl-pc">
                   <span className="wl-pimg"><Thumb s={s} cls="" />{!ended && s.seasons ? <span className="wl-tag">S{String(s.seasons + 1).padStart(2, "0")}</span> : null}</span>
