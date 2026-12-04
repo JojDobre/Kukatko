@@ -824,3 +824,4 @@ details>summary::-webkit-details-marker{display:none}
 .calfull .rk-t small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .calr{display:flex;gap:6px;align-items:center}
 .calr .chipday{text-transform:uppercase;font-size:10.5px;font-family:var(--font-onest);font-weight:800;padding:4px 8px}
+.calep{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

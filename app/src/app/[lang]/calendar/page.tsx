@@ -109,7 +109,7 @@ export default async function CalendarPage({ params, searchParams }: { params: L
                   <span className="rk-t">
                     <em className={(daysUntil(m.date) ?? 9) <= 1 ? "hot" : ""}>{dayName(m.date)}</em>
                     <b>{m.name}</b>
-                    <small><span className="mono fg">{epCode(m.season, m.episode)}</span>{badge(m)}</small>
+                    <small><span className="mono fg">{epCode(m.season, m.episode)}</span>{m.ep_name && <span className="calep">{m.ep_name}</span>}{badge(m)}</small>
                   </span>
                 </Link>
               ))}
