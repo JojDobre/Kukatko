@@ -46,6 +46,7 @@ const cs: Dict = {
     sorts: { score: "Průměr", popular: "Populární", imdb: "IMDb", tmdb: "TMDB", rt: "Rotten Tomatoes", users: "Uživatelé", next: "Nejbližší díl", new: "Nejnovější" },
   },
   search: {
+    clear: "Smazat", recent: "Nedávné", clearRecent: "Smazat", trending: "Lidé právě sledují", byGenre: "Procházej podle žánru", bestMatch: "Nejlepší shoda", more: "Další výsledky", inMine: "ve tvém předplatném", notStreaming: "Teď není na streamovacích službách",
     title: "Hledat", placeholder: "Seriál, film, herec nebo žánr", resultsFor: "Výsledky pro „{q}“",
     nothing: "Nic se nenašlo. Zkus jiný název nebo jméno herce.", people: "Herci a tvůrci",
   },

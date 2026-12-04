@@ -46,6 +46,7 @@ const pl: Dict = {
     sorts: { score: "Średnia", popular: "Popularne", imdb: "IMDb", tmdb: "TMDB", rt: "Rotten Tomatoes", users: "Użytkownicy", next: "Najbliższy odcinek", new: "Najnowsze" },
   },
   search: {
+    clear: "Wyczyść", recent: "Ostatnie", clearRecent: "Wyczyść", trending: "Ludzie teraz oglądają", byGenre: "Przeglądaj według gatunku", bestMatch: "Najlepsze dopasowanie", more: "Więcej wyników", inMine: "w twojej subskrypcji", notStreaming: "Obecnie niedostępne w serwisach streamingowych",
     title: "Szukaj", placeholder: "Serial, film, aktor lub gatunek", resultsFor: "Wyniki dla „{q}”",
     nothing: "Nic nie znaleziono. Spróbuj innego tytułu lub nazwiska aktora.", people: "Obsada i twórcy",
   },

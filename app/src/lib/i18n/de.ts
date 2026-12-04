@@ -46,6 +46,7 @@ const de: Dict = {
     sorts: { score: "Durchschnitt", popular: "Beliebt", imdb: "IMDb", tmdb: "TMDB", rt: "Rotten Tomatoes", users: "Nutzer", next: "Nächste Folge", new: "Neueste" },
   },
   search: {
+    clear: "Löschen", recent: "Zuletzt gesucht", clearRecent: "Löschen", trending: "Gerade beliebt", byGenre: "Nach Genre stöbern", bestMatch: "Beste Übereinstimmung", more: "Weitere Ergebnisse", inMine: "in deinem Abo", notStreaming: "Derzeit bei keinem Streamingdienst",
     title: "Suche", placeholder: "Serie, Film, Schauspieler oder Genre", resultsFor: "Ergebnisse für „{q}“",
     nothing: "Nichts gefunden. Versuche einen anderen Titel oder Namen.", people: "Besetzung und Crew",
   },

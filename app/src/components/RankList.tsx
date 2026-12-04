@@ -9,11 +9,11 @@ import { Fallback, followHint } from "./Poster";
 import FollowButton from "./FollowButton";
 
 /** Rebríček ako zoznam cez celú šírku: poradie, plagát, názov, platformy, skóre. */
-export default function RankList({ rows, lang, type, followed, genres }: {
-  rows: ChartRow[]; lang: Lang; type: ChartType; followed: Set<number>; genres: Record<string, string>;
+export default function RankList({ rows, lang, type, followed, genres, ranked: rk }: {
+  rows: ChartRow[]; lang: Lang; type: ChartType; followed: Set<number>; genres: Record<string, string>; ranked?: boolean;
 }) {
   const d = dict(lang);
-  const ranked = !["this-week", "new", "leaving"].includes(type);
+  const ranked = rk ?? !["this-week", "new", "leaving"].includes(type);
   const iso = (x: Date) => x.toISOString().slice(0, 10);
   return (
     <ol className="rank">

@@ -45,6 +45,7 @@ const sk = {
     sorts: { score: "Priemer", popular: "Populárne", imdb: "IMDb", tmdb: "TMDB", rt: "Rotten Tomatoes", users: "Užívatelia", next: "Najbližšia epizóda", new: "Najnovšie" },
   },
   search: {
+    clear: "Vymazať", recent: "Nedávne", clearRecent: "Vymazať", trending: "Ľudia práve pozerajú", byGenre: "Prehľadávaj podľa žánru", bestMatch: "Najlepšia zhoda", more: "Ďalšie výsledky", inMine: "v tvojom predplatnom", notStreaming: "Teraz nie je na streamovacích službách",
     title: "Hľadať", placeholder: "Seriál, film, herec alebo žáner", resultsFor: "Výsledky pre „{q}“",
     nothing: "Nič sa nenašlo. Skús iný názov alebo meno herca.", people: "Herci a tvorcovia",
   },

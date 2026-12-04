@@ -289,3 +289,20 @@ export function cardsByIds(c: Ctx, ids: number[]) {
   if (!ids.length) return Promise.resolve([] as Card[]);
   return sql<Card[]>`SELECT ${card(c)} FROM titles t WHERE t.id = ANY(${ids}::int[])`;
 }
+
+/** Dlaždice žánrov pre prázdne hľadanie: najčastejšie žánre v regióne, každý s plagátom populárneho titulu. */
+export function genreTiles(c: Ctx, limit = 6) {
+  return cached(`gtiles:${c.lang}:${c.region}:${limit}`, TTL, async () => {
+    const gs = (await genreList(c, "all")).slice().sort((a, b) => b.count - a.count).slice(0, limit);
+    const used: number[] = [];
+    const out: { ids: number[]; name: string; poster_path: string | null }[] = [];
+    for (const g of gs) {
+      const [t] = await sql<{ id: number; poster_path: string | null }[]>`SELECT t.id, t.poster_path FROM titles t
+        WHERE t.genre_ids && ${g.ids}::int[] AND ${inRegion(c)} AND t.poster_path IS NOT NULL AND NOT (t.id = ANY(${used}::int[]))
+        ORDER BY t.popularity DESC LIMIT 1`;
+      if (t) used.push(t.id);
+      out.push({ ids: g.ids, name: g.name, poster_path: t?.poster_path ?? null });
+    }
+    return out;
+  });
+}

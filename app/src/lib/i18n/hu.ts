@@ -46,6 +46,7 @@ const hu: Dict = {
     sorts: { score: "Átlag", popular: "Népszerű", imdb: "IMDb", tmdb: "TMDB", rt: "Rotten Tomatoes", users: "Felhasználók", next: "Következő epizód", new: "Legújabb" },
   },
   search: {
+    clear: "Törlés", recent: "Legutóbbiak", clearRecent: "Törlés", trending: "Most ezt nézik", byGenre: "Böngéssz műfaj szerint", bestMatch: "Legjobb találat", more: "További találatok", inMine: "az előfizetésedben", notStreaming: "Jelenleg egyik streamingszolgáltatón sem elérhető",
     title: "Keresés", placeholder: "Sorozat, film, színész vagy műfaj", resultsFor: "Találatok: „{q}”",
     nothing: "Nincs találat. Próbálj másik címet vagy színésznevet.", people: "Szereplők és alkotók",
   },
