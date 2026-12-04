@@ -138,6 +138,7 @@ const hu: Dict = {
     reminderTitle: "Holnap: {name}", reminderBody: "A(z) {ep} holnap jelenik meg.",
   },
   platform: {
+    title: "Szolgáltatók", sub: "Elérhető itt: {r}", newN: "+{n} új", pickTitle: "Válaszd ki a szolgáltatóidat", pickSub: "Ezekhez igazítjuk a kezdőlapot, a katalógust és az értesítéseket.", pickCount: "Kiválasztva: {n}", save: "Mentés", mine: "Saját szolgáltató",
     metaTitle: "{p}: újdonságok, távozók és a legjobb címek", metaDesc: "Mi az újdonság itt: {p}, mi került le róla, és a legjobb sorozatok és filmek. Naponta frissítve.",
     inCatalog: "cím a katalógusban", newHere: "Újdonságok a szolgáltatáson", leaving: "Lekerült a szolgáltatásról", upcoming: "Új epizódok ezen a héten",
     all: "Összes szolgáltatás", allIntro: "Válassz szolgáltatást, és megnézheted, mi új és mit érdemes megnézni.",

@@ -138,6 +138,7 @@ const de: Dict = {
     reminderTitle: "Morgen: {name}", reminderBody: "{ep} erscheint morgen.",
   },
   platform: {
+    title: "Dienste", sub: "Verfügbar in {r}", newN: "+{n} neu", pickTitle: "Wähle deine Dienste", pickSub: "Danach richten wir Startseite, Katalog und Benachrichtigungen aus.", pickCount: "Ausgewählt: {n}", save: "Speichern", mine: "Mein Dienst",
     metaTitle: "{p}: neu, nicht mehr verfügbar und die besten Titel", metaDesc: "Was neu bei {p} ist, was verschwunden ist und die besten Serien und Filme. Täglich aktualisiert.",
     inCatalog: "Titel im Katalog", newHere: "Neu bei diesem Dienst", leaving: "Nicht mehr bei diesem Dienst", upcoming: "Neue Folgen diese Woche",
     all: "Alle Dienste", allIntro: "Wähle einen Dienst, um zu sehen, was neu ist und was sich lohnt.",

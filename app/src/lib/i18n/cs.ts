@@ -138,6 +138,7 @@ const cs: Dict = {
     reminderTitle: "Zítra: {name}", reminderBody: "{ep} vychází zítra.",
   },
   platform: {
+    title: "Platformy", sub: "Dostupné v zemi {r}", newN: "+{n} nové", pickTitle: "Vyber své platformy", pickSub: "Podle nich přizpůsobíme Úvod, Katalog i upozornění.", pickCount: "Vybráno: {n}", save: "Uložit", mine: "Moje platforma",
     metaTitle: "{p}: novinky, odchody a nejlepší tituly", metaDesc: "Co je nového na platformě {p}, co z ní zmizelo a nejlepší seriály a filmy. Aktualizováno každý den.",
     inCatalog: "titulů v katalogu", newHere: "Novinky na platformě", leaving: "Zmizelo z platformy", upcoming: "Nové díly tento týden",
     all: "Všechny platformy", allIntro: "Vyber platformu a uvidíš, co je na ní nového a co stojí za zhlédnutí.",

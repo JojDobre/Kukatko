@@ -137,6 +137,7 @@ const sk = {
     reminderTitle: "Zajtra: {name}", reminderBody: "{ep} vychádza zajtra.",
   },
   platform: {
+    title: "Platformy", sub: "Dostupné v krajine {r}", newN: "+{n} nové", pickTitle: "Vyber svoje platformy", pickSub: "Podľa nich prispôsobíme Domov, Katalóg aj upozornenia.", pickCount: "Vybraté: {n}", save: "Uložiť", mine: "Moja platforma",
     metaTitle: "{p}: novinky, odchody a najlepšie tituly", metaDesc: "Čo je nové na platforme {p}, čo z nej zmizlo a najlepšie seriály a filmy. Aktualizované každý deň.",
     inCatalog: "titulov v katalógu", newHere: "Nové na platforme", leaving: "Zmizlo z platformy", upcoming: "Nové epizódy tento týždeň",
     all: "Všetky platformy", allIntro: "Vyber platformu a uvidíš, čo je na nej nové a čo stojí za pozretie.",

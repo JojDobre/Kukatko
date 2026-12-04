@@ -138,6 +138,7 @@ const pl: Dict = {
     reminderTitle: "Jutro: {name}", reminderBody: "{ep} wychodzi jutro.",
   },
   platform: {
+    title: "Platformy", sub: "Dostępne w kraju {r}", newN: "+{n} nowe", pickTitle: "Wybierz swoje platformy", pickSub: "Dopasujemy do nich stronę główną, katalog i powiadomienia.", pickCount: "Wybrane: {n}", save: "Zapisz", mine: "Moja platforma",
     metaTitle: "{p}: nowości, odejścia i najlepsze tytuły", metaDesc: "Co nowego w serwisie {p}, co z niego zniknęło oraz najlepsze seriale i filmy. Aktualizowane codziennie.",
     inCatalog: "tytułów w katalogu", newHere: "Nowości w serwisie", leaving: "Zniknęło z serwisu", upcoming: "Nowe odcinki w tym tygodniu",
     all: "Wszystkie serwisy", allIntro: "Wybierz serwis, aby zobaczyć nowości i to, co warto obejrzeć.",
