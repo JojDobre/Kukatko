@@ -1062,9 +1062,9 @@ details>summary::-webkit-details-marker{display:none}
 .tg-av img{width:100%;height:100%;object-fit:cover}
 .tg-av.me{background:linear-gradient(150deg,#FF5A1F,#B8360C)}
 .tg-av.fr{background:linear-gradient(150deg,#5B2BE0,#341586)}
-.tg-av.empty{background:var(--tile2);color:var(--muted);box-shadow:inset 0 0 0 2px var(--line)}
+.tg-av.blank{background:var(--tile2);color:var(--muted);box-shadow:inset 0 0 0 2px var(--line)}
 .tg-pair .tg-av+.tg-av{margin-left:-13px;box-shadow:0 0 0 3px var(--tile)}
-.tg-pair .tg-av.empty{box-shadow:0 0 0 3px var(--tile),inset 0 0 0 2px var(--line)}
+.tg-pair .tg-av.blank{box-shadow:0 0 0 3px var(--tile),inset 0 0 0 2px var(--line)}
 .tg-av.sm{width:24px;height:24px;font-size:10px}
 .tg-who{display:flex;flex:none}
 .tg-who .tg-av+.tg-av{margin-left:-6px;box-shadow:0 0 0 2px var(--tile)}

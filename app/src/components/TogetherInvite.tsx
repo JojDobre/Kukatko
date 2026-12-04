@@ -38,7 +38,7 @@ export default function TogetherInvite({ waiting = false }: { waiting?: boolean 
     <>
       <div className="tile w4 tg-invite">
         <div className="tg-intro">
-          <span className="tg-pair" aria-hidden="true"><span className="tg-av me">{t.you}</span><span className="tg-av empty"><Users /></span></span>
+          <span className="tg-pair" aria-hidden="true"><span className="tg-av me">{t.you}</span><span className="tg-av blank"><Users /></span></span>
           <span><h1>{t.inviteTitle}</h1><p className="muted">{t.intro}</p></span>
         </div>
         <div className="tg-code" aria-label={t.codeLabel} aria-live="polite">

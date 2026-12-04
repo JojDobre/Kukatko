@@ -300,6 +300,8 @@ V **Profile** si každý vyberie krajinu a platformy, ktoré má predplatené. K
 
 Na výber je **Celý svet**, krajiny jazykov (SK, CZ, GB, PL, HU, DE), **USA** a **všetky krajiny EÚ**. „Celý svet“ ukazuje celý katalóg bez ohľadu na krajinu a pri titule platformy zo všetkých krajín spolu. Pre krajiny jazykov sa každú noc sťahuje `SYNC_PAGES` strán populárnych titulov, pre ostatné `SYNC_PAGES_EXTRA` (predvolene 3), lebo populárne tituly sa prekrývajú. Zoznam zmeníš cez `EXTRA_REGIONS` (napr. `AT,CH,US`, alebo `none`). Platformy pre nové krajiny sa objavia po najbližšej nočnej synchronizácii.
 
+Katalóg sa navyše **postupne dopĺňa**: každú noc pribudne `SYNC_BACKFILL_PAGES` ďalších strán (predvolene 20, t. j. až 400 titulov) pre každú krajinu jazyka a typ, až kým nemáme celú ponuku platforiem (TMDB vráti najviac 500 strán). Tituly mimo top zoznamu sa obnovujú raz za `SYNC_REFRESH_DAYS` dní (predvolene 3), pokračujúce a sledované seriály každú noc.
+
 ## TV program
 
 Sekcia **TV program** (`/tv-program`), dlaždica „Najlepšie filmy v TV dnes“ na domovskej stránke a riadok „V televízii“ pri titule. Je len pre **Slovensko a Česko**. V iných krajinách sa sekcia ani odkaz neukazujú.

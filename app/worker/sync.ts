@@ -56,10 +56,15 @@ export async function fullSync() {
     }
   }
   log(`TMDB discover (${COUNTRIES.length} krajín): ${want.size} titulov`);
+  const top = want.size;
+  await backfill(add, pages, moviePages);
+  log(`Dopĺňanie katalógu: +${want.size - top} titulov`);
 
+  // Tituly mimo dnešného výberu: pokračujúce a sledované každú noc, ostatné z platforiem raz za pár dní.
+  const refreshDays = Number(process.env.SYNC_REFRESH_DAYS ?? 3);
   const extra = await sql<{ kind: Kind; tmdb_id: number }[]>`
     SELECT kind, tmdb_id FROM titles
-    WHERE cardinality(regions) > 0
+    WHERE (cardinality(regions) > 0 AND synced_at < now() - make_interval(days => ${refreshDays}))
        OR status IN ('Returning Series', 'In Production', 'Planned', 'Post Production')
        OR id IN (SELECT DISTINCT title_id FROM follows)`;
   extra.forEach((r) => add(r.kind, r.tmdb_id));
@@ -70,6 +75,33 @@ export async function fullSync() {
   await syncRatings();
   await setState("last_full_sync", { at: new Date().toISOString(), ...res });
   return res;
+}
+
+/**
+ * Postupné dopĺňanie celého katalógu: každú noc ďalších SYNC_BACKFILL_PAGES strán
+ * (za tými najpopulárnejšími) pre každú krajinu jazyka. Kde sme skončili, si pamätáme
+ * v kv; po dosiahnutí konca zoznamu začneme odznova.
+ */
+async function backfill(add: (k: Kind, id: number) => void, pages: number, moviePages: number) {
+  const step = Number(process.env.SYNC_BACKFILL_PAGES ?? 20);
+  if (step <= 0) return;
+  const [st] = await sql<{ value: Record<string, number> }[]>`SELECT value FROM kv WHERE key = 'backfill'`;
+  const cur: Record<string, number> = { ...(st?.value ?? {}) };
+  for (const region of MAIN_REGIONS) {
+    for (const [kind, first] of [["tv", pages + 1], ["movie", moviePages + 1]] as const) {
+      const key = `${region}:${kind}`;
+      let p = Math.max(first, cur[key] ?? first);
+      for (let i = 0; i < step; i++, p++) {
+        // TMDB discover vráti najviac 500 strán.
+        const res = await discoverPage(kind, region, p).catch((e) => (log(`Dopĺňanie ${key} s.${p}:`, e.message), null));
+        if (!res) break;
+        res.results.forEach((r) => add(kind, r.id));
+        if (p >= Math.min(res.total_pages, 500)) { p = first; break; }
+      }
+      cur[key] = p; // ďalšia strana na stiahnutie (pri chybe tá istá znova)
+    }
+  }
+  await setState("backfill", cur);
 }
 
 /** Hodinová úloha: obnoví seriály, ktorým práve vychádza epizóda. */
