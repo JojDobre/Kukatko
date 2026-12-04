@@ -5,7 +5,7 @@ import { card, type Card, type Ctx, type KindOpt } from "./queries";
 
 export type TvRow = Card & {
   airing_id: number; starts_at: Date; ends_at: Date | null; channel: string; channel_icon: string | null;
-  season: number | null; episode: number | null; sub_title: string | null;
+  season: number | null; episode: number | null; sub_title: string | null; channel_id: string;
 };
 
 /** TV deň začína o 5:00 (nočné filmy po polnoci patria ešte k večeru). */
@@ -13,7 +13,7 @@ const tvDate = (col: ReturnType<typeof sql>, tz: string) => sql`((${col} AT TIME
 const kindCond = (k: KindOpt) => (k === "all" ? sql`` : sql`AND t.kind = ${k}`);
 
 const cols = (c: Ctx) => sql`${card(c)}, a.id AS airing_id, a.starts_at, a.ends_at, a.season, a.episode, a.sub_title,
-  ch.name AS channel, ch.icon AS channel_icon`;
+  ch.name AS channel, ch.icon AS channel_icon, a.channel_id`;
 const from = () => sql`FROM tv_airings a JOIN titles t ON t.id = a.title_id JOIN tv_channels ch ON ch.region = a.region AND ch.id = a.channel_id`;
 
 /** Celý TV deň (0 = dnes) pre krajinu: podľa času alebo podľa hodnotenia. */
@@ -56,4 +56,20 @@ export function tvHasData(region: string) {
 /** Čas vysielania v časovom pásme krajiny. */
 export function tvTime(d: Date, region: string, intl: string) {
   return d.toLocaleTimeString(intl, { hour: "2-digit", minute: "2-digit", timeZone: regionTz(region) });
+}
+
+/** Čo práve beží (filmy a seriály, ktoré poznáme), najlepšie hodnotené prvé. */
+export function tvNow(c: Ctx, limit = 10) {
+  return cached(`tvnow:${c.lang}:${c.region}`, 60, () => sql<TvRow[]>`SELECT ${cols(c)} ${from()}
+    WHERE a.region = ${c.region} AND a.starts_at <= now() AND coalesce(a.ends_at, a.starts_at + interval '90 minutes') > now()
+    ORDER BY t.score DESC NULLS LAST LIMIT ${limit}`);
+}
+
+/** Farba a skratka stanice (kým nemáme logá). */
+export function channelBadge(name: string) {
+  let h = 0;
+  for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) % 360;
+  const words = name.replace(/[^\p{L}\p{N} ]/gu, "").split(/\s+/).filter(Boolean);
+  const short = words.length > 1 ? words.slice(0, 2).map((w) => w[0]).join("") : name.slice(0, 3);
+  return { color: `hsl(${h} 55% 38%)`, short: short.toUpperCase() };
 }
