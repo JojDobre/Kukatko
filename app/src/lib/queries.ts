@@ -2,7 +2,7 @@ import { sql } from "./db";
 import { cached, TTL } from "./cache";
 import { addDaysISO, todayISO } from "./format";
 import type { Lang } from "./locales";
-import type { Ep, Kind, Provider, Texts } from "./tmdb";
+import type { Collection, CrewMember, Ep, ExtReview, Kind, Provider, Texts, Video } from "./tmdb";
 
 export type Ctx = { lang: Lang; region: string };
 
@@ -23,6 +23,8 @@ export type TitleFull = {
   next_ep: Ep | null; next_air_date: string | null; last_ep: Ep | null; tmdb_rating: number | null; tmdb_votes: number;
   imdb_id: string | null; imdb_rating: number | null; rt_rating: number | null; user_avg: number | null; user_count: number;
   score: number | null; seasons_synced_at: Date | null;
+  crew: CrewMember[]; videos: Video[]; collection: (Collection & { parts_at?: string }) | { id: number; name: string; parts?: undefined } | null;
+  ext_reviews: ExtReview[]; recs: number[]; popularity: number;
 };
 
 /** Texty titulu v jazyku (s náhradou angličtinou a originálom). */

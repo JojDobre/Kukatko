@@ -383,3 +383,20 @@ CREATE TABLE IF NOT EXISTS account_logins (
 ALTER TABLE devices ADD COLUMN IF NOT EXISTS play_token text;
 ALTER TABLE devices ADD COLUMN IF NOT EXISTS play_product text;
 CREATE UNIQUE INDEX IF NOT EXISTS devices_play_token_idx ON devices (play_token) WHERE play_token IS NOT NULL;
+
+-- v8: nové detaily titulov (karty Prehľad / Herci / Recenzie / Súvisiace), obľúbené.
+ALTER TABLE titles ADD COLUMN IF NOT EXISTS crew        jsonb NOT NULL DEFAULT '[]';  -- [{id, name, jobs: ["Director", "Writer"]}]
+ALTER TABLE titles ADD COLUMN IF NOT EXISTS videos      jsonb NOT NULL DEFAULT '[]';  -- [{key, name, type, lang}] z YouTube
+ALTER TABLE titles ADD COLUMN IF NOT EXISTS collection  jsonb;                        -- {id, name, parts: [{tmdb_id, name, release_date, poster_path}]}
+ALTER TABLE titles ADD COLUMN IF NOT EXISTS ext_reviews jsonb NOT NULL DEFAULT '[]';  -- recenzie z TMDB: [{author, rating, body, url, date, lang}]
+ALTER TABLE titles ADD COLUMN IF NOT EXISTS recs        integer[] NOT NULL DEFAULT '{}'; -- TMDB odporúčania (tmdb_id rovnakého druhu)
+CREATE INDEX IF NOT EXISTS titles_collection_idx ON titles (((collection->>'id')::int)) WHERE collection IS NOT NULL;
+CREATE INDEX IF NOT EXISTS titles_creators_idx ON titles USING gin (creators);
+
+-- Obľúbené tituly (srdiečko v detaile).
+CREATE TABLE IF NOT EXISTS favorites (
+  device_id  uuid    NOT NULL REFERENCES devices(id) ON DELETE CASCADE,
+  title_id   integer NOT NULL REFERENCES titles(id)  ON DELETE CASCADE,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (device_id, title_id)
+);

@@ -6,7 +6,7 @@ import { sql } from "./db";
 import { slugify } from "./format";
 import { LANGS, REGIONS } from "./locales";
 import {
-  genreList, mapPerson, mapTitle, mergeSeason, personDetails, seasonDetails, titleDetails,
+  collectionDetails, genreList, mapPerson, mapTitle, mergeSeason, personDetails, seasonDetails, titleDetails,
   type Kind, type TitleRow, type TmdbEpisode,
 } from "./tmdb";
 
@@ -26,12 +26,13 @@ export async function upsertTitle(r: TitleRow): Promise<number> {
   const [{ id }] = await sql<{ id: number }[]>`
     INSERT INTO titles (kind, tmdb_id, original_name, original_language, i18n, poster_path, backdrop_path, release_date, year,
       status, genre_ids, seasons, episodes, runtime, creators, "cast", providers, provider_keys, regions, watch_links, trailers,
-      next_ep, next_air_date, last_ep, popularity, tmdb_rating, tmdb_votes, imdb_id, synced_at)
+      next_ep, next_air_date, last_ep, popularity, tmdb_rating, tmdb_votes, imdb_id, crew, videos, collection, ext_reviews, recs, synced_at)
     VALUES (${r.kind}, ${r.tmdb_id}, ${r.original_name}, ${r.original_language}, ${sql.json(r.i18n as any)}, ${r.poster_path},
       ${r.backdrop_path}, ${r.release_date}, ${r.year}, ${r.status}, ${r.genre_ids}, ${r.seasons}, ${r.episodes}, ${r.runtime},
       ${r.creators}, ${sql.json(r.cast)}, ${sql.json(r.providers as any)}, ${r.provider_keys}, ${r.regions},
       ${sql.json(r.watch_links)}, ${sql.json(r.trailers as any)}, ${r.next_ep ? sql.json(r.next_ep) : null}, ${r.next_air_date},
-      ${r.last_ep ? sql.json(r.last_ep) : null}, ${r.popularity}, ${r.tmdb_rating}, ${r.tmdb_votes}, ${r.imdb_id}, now())
+      ${r.last_ep ? sql.json(r.last_ep) : null}, ${r.popularity}, ${r.tmdb_rating}, ${r.tmdb_votes}, ${r.imdb_id},
+      ${sql.json(r.crew)}, ${sql.json(r.videos)}, ${r.collection ? sql.json(r.collection) : null}, ${sql.json(r.ext_reviews)}, ${r.recs}, now())
     ON CONFLICT (kind, tmdb_id) DO UPDATE SET
       original_name = EXCLUDED.original_name, original_language = EXCLUDED.original_language,
       i18n = titles.i18n || EXCLUDED.i18n, poster_path = EXCLUDED.poster_path, backdrop_path = EXCLUDED.backdrop_path,
@@ -41,7 +42,11 @@ export async function upsertTitle(r: TitleRow): Promise<number> {
       watch_links = EXCLUDED.watch_links, trailers = EXCLUDED.trailers, next_ep = EXCLUDED.next_ep,
       next_air_date = EXCLUDED.next_air_date, last_ep = EXCLUDED.last_ep, popularity = EXCLUDED.popularity,
       tmdb_rating = EXCLUDED.tmdb_rating, tmdb_votes = EXCLUDED.tmdb_votes,
-      imdb_id = COALESCE(EXCLUDED.imdb_id, titles.imdb_id), synced_at = now()
+      imdb_id = COALESCE(EXCLUDED.imdb_id, titles.imdb_id), crew = EXCLUDED.crew, videos = EXCLUDED.videos,
+      -- Diely kolekcie (sťahujú sa zvlášť) ponecháme, kým sa kolekcia nezmení.
+      collection = CASE WHEN titles.collection->>'id' = EXCLUDED.collection->>'id' THEN titles.collection ELSE EXCLUDED.collection END,
+      ext_reviews = CASE WHEN jsonb_array_length(EXCLUDED.ext_reviews) > 0 THEN EXCLUDED.ext_reviews ELSE titles.ext_reviews END,
+      recs = EXCLUDED.recs, synced_at = now()
     RETURNING id`;
   await recordAvailability(id, r);
   return id;
@@ -104,11 +109,35 @@ export async function syncSeasons(titleId: number, tmdbId: number, seasons: numb
   }
 }
 
-/** Stiahne jeden titul z TMDB a uloží ho. Pri seriáloch aj aktuálnu sezónu. */
+const collectionMemo = new Map<number, Promise<unknown>>();
+/**
+ * Diely filmovej série (napr. všetky Duny vrátane ohlásených). Obnova raz za 7 dní;
+ * v rámci jednej synchronizácie sa tá istá kolekcia sťahuje len raz.
+ */
+export async function syncCollection(titleId: number) {
+  const [row] = await sql<{ c: { id: number; name: string; parts?: unknown[]; parts_at?: string } | null }[]>`SELECT collection AS c FROM titles WHERE id = ${titleId}`;
+  const c = row?.c;
+  if (!c?.id || (c.parts && c.parts_at && Date.now() - Date.parse(c.parts_at) < 7 * 864e5)) return;
+  let job = collectionMemo.get(c.id);
+  if (!job) {
+    job = collectionDetails(c.id).then((d) => ({
+      id: d.id, name: d.name || c.name, parts_at: new Date().toISOString(),
+      parts: (d.parts ?? []).map((p) => ({ tmdb_id: p.id, name: p.title, release_date: p.release_date || null, poster_path: p.poster_path ?? null }))
+        .sort((a, b) => (a.release_date ?? "9999").localeCompare(b.release_date ?? "9999")),
+    }));
+    collectionMemo.set(c.id, job);
+    if (collectionMemo.size > 2000) collectionMemo.clear();
+  }
+  const full = await job;
+  await sql`UPDATE titles SET collection = ${sql.json(full as any)} WHERE (collection->>'id')::int = ${c.id}`;
+}
+
+/** Stiahne jeden titul z TMDB a uloží ho. Pri seriáloch aj aktuálnu sezónu, pri filmoch diely série. */
 export async function syncTitle(kind: Kind, tmdbId: number) {
   const d = await titleDetails(kind, tmdbId);
   const r = mapTitle(kind, d);
   const id = await upsertTitle(r);
+  if (r.collection) await syncCollection(id).catch((e) => log(`Kolekcia ${r.collection!.id}:`, e.message));
   if (kind === "tv") {
     const season = r.next_ep?.season ?? (r.status === "Returning Series" ? r.last_ep?.season : null);
     if (season) await syncSeasons(id, tmdbId, [season]).catch((e) => log(`Sezóna ${season} (${tmdbId}):`, e.message));
@@ -147,8 +176,10 @@ export async function syncGenres() {
 
 /** Herec z cache, prípadne ho stiahne z TMDB (obnova raz za 14 dní). */
 export async function ensurePerson(id: number) {
-  const [row] = await sql<{ synced_at: Date }[]>`SELECT synced_at FROM people WHERE id = ${id}`;
-  if (row && Date.now() - row.synced_at.getTime() < 14 * 864e5) return true;
+  const [row] = await sql<{ synced_at: Date; fresh: boolean }[]>`SELECT synced_at,
+    (jsonb_array_length(credits) = 0 OR credits->0 ? 'job') AS fresh FROM people WHERE id = ${id}`;
+  // Starší formát filmografie (bez rozlíšenia herec/réžia) obnovíme hneď.
+  if (row && row.fresh && Date.now() - row.synced_at.getTime() < 14 * 864e5) return true;
   try {
     const p = mapPerson(await personDetails(id));
     await sql`INSERT INTO people (id, name, slug, profile_path, birthday, deathday, birthplace, known_for, bio, credits, popularity, synced_at)

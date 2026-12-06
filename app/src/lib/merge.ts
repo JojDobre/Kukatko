@@ -18,6 +18,7 @@ export async function mergeDevice(src: string, target: string) {
     await tx`INSERT INTO episode_ratings (device_id, title_id, season, episode, value, created_at)
       SELECT ${target}, title_id, season, episode, value, created_at FROM episode_ratings WHERE device_id = ${src} ON CONFLICT DO NOTHING`;
     await tx`INSERT INTO want (device_id, title_id, created_at) SELECT ${target}, title_id, created_at FROM want WHERE device_id = ${src} ON CONFLICT DO NOTHING`;
+    await tx`INSERT INTO favorites (device_id, title_id, created_at) SELECT ${target}, title_id, created_at FROM favorites WHERE device_id = ${src} ON CONFLICT DO NOTHING`;
     await tx`INSERT INTO hidden (device_id, title_id, created_at) SELECT ${target}, title_id, created_at FROM hidden WHERE device_id = ${src} ON CONFLICT DO NOTHING`;
     await tx`UPDATE push_subscriptions SET device_id = ${target} WHERE device_id = ${src}`;
     // Účet zariadenia ide s údajmi (ak cieľ ešte účet nemá).

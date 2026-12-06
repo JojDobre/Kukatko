@@ -80,7 +80,7 @@ export default function Filters({ state, sorts, providers, selected, region, gen
     fetch("/api/platforms", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ region, ids: next }) }).catch(() => {});
   }
   function go(s: FilterState, nextPlats = plats) {
-    if (nextPlats.join(".") !== selected.join(".")) savePlats(nextPlats);
+    if (nextPlats.join(".") !== selected.join(".")) { savePlats(nextPlats); s = { ...s, p: null }; }
     start(() => { router.push(`${href("/catalog")}${catalogQuery(s)}`, { scroll: false }); router.refresh(); });
   }
   function apply() { setOpen(null); go({ ...draft, all: draft.all && plats.length > 0 ? draft.all : false }, plats); }

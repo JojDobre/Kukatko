@@ -2,7 +2,7 @@
 export type FilterState = {
   kind: "all" | "tv" | "movie"; sort: string; genre: string | null; year: number | null;
   runtime: "short" | "medium" | "long" | null; score: number | null; lang: string | null;
-  all: boolean; view: "grid" | "list";
+  all: boolean; view: "grid" | "list"; p?: number | null;
 };
 
 export function catalogQuery(s: FilterState) {
@@ -14,7 +14,8 @@ export function catalogQuery(s: FilterState) {
   if (s.runtime) q.set("runtime", s.runtime);
   if (s.score) q.set("score", String(s.score));
   if (s.lang) q.set("lang", s.lang);
-  if (s.all) q.set("all", "1");
+  if (s.p) q.set("p", String(s.p));
+  else if (s.all) q.set("all", "1");
   if (s.view === "list") q.set("view", "list");
   return q.size ? `?${q}` : "";
 }

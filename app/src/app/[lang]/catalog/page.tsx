@@ -15,7 +15,7 @@ import { platformStyle } from "@/lib/platforms";
 import { titleHref } from "@/lib/page";
 
 export const dynamic = "force-dynamic";
-type SP = Promise<{ kind?: string; sort?: string; genre?: string; page?: string; year?: string; runtime?: string; score?: string; lang?: string; all?: string; view?: string }>;
+type SP = Promise<{ kind?: string; sort?: string; genre?: string; page?: string; year?: string; runtime?: string; score?: string; lang?: string; all?: string; view?: string; p?: string }>;
 
 export async function generateMetadata({ params, searchParams }: { params: LangParams; searchParams: SP }): Promise<Metadata> {
   const { lang, d } = await page(params);
@@ -25,7 +25,7 @@ export async function generateMetadata({ params, searchParams }: { params: LangP
     title: k === "movie" ? `${d.common.movies}: ${d.catalog.title}` : k === "tv" ? `${d.common.tvs}: ${d.catalog.title}` : d.catalog.metaTitle,
     description: d.catalog.metaDesc,
     alternates: alternates(lang, () => `/catalog${k !== "all" ? `?kind=${k}` : ""}`),
-    robots: sp.genre || sp.sort || sp.page || sp.year || sp.runtime || sp.score || sp.lang ? { index: false, follow: true } : undefined,
+    robots: sp.p || sp.genre || sp.sort || sp.page || sp.year || sp.runtime || sp.score || sp.lang ? { index: false, follow: true } : undefined,
   };
 }
 
@@ -43,7 +43,8 @@ export default async function Catalog({ params, searchParams }: { params: LangPa
   const dev = await deviceId();
   const mine = await selectedPlats(ctx.region);
   const all = sp.all === "1";
-  const plats = all ? [] : mine;
+  const only = /^\d{1,7}$/.test(sp.p ?? "") ? Number(sp.p) : null;
+  const plats = only ? [only] : all ? [] : mine;
   const view = sp.view === "list" || sp.view === "grid" ? sp.view : (await cookies()).get("catview")?.value === "list" ? "list" : "grid";
   const [{ rows, total }, provs, genres, langs, fol] = await Promise.all([
     catalog(ctx, { kind, sort, providers: plats, genre: genreIds, page: pg, decade, runtime, minScore, language }),
@@ -54,7 +55,7 @@ export default async function Catalog({ params, searchParams }: { params: LangPa
   ]);
   const metric: Metric = (["imdb", "tmdb", "rt", "users"] as const).includes(sort as any) ? (sort as Metric) : "score";
   const pages = Math.ceil(total / PAGE_SIZE);
-  const state: FilterState = { kind, sort, genre: genreIds.length ? genreIds.join(".") : null, year: decade, runtime, score: minScore, lang: language, all, view };
+  const state: FilterState = { kind, sort, genre: genreIds.length ? genreIds.join(".") : null, year: decade, runtime, score: minScore, lang: language, all, view, p: only };
   const link = (p: number) => {
     const q = catalogQuery(state);
     return h(`/catalog${p > 1 ? `${q ? `${q}&` : "?"}page=${p}` : q}`);

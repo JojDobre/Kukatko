@@ -76,10 +76,11 @@ export async function episodeNeighbors(titleId: number, season: number, episode:
 }
 
 export async function myEpisodeState(deviceId: string | null, titleId: number, season: number, episode: number) {
-  if (!deviceId) return { rating: null as number | null, watched: false };
-  const [r] = await sql<{ rating: number | null; watched: boolean }[]>`SELECT
+  if (!deviceId) return { rating: null as number | null, watched: false, watched_at: null as Date | null };
+  const [r] = await sql<{ rating: number | null; watched: boolean; watched_at: Date | null }[]>`SELECT
     (SELECT value FROM episode_ratings WHERE device_id = ${deviceId} AND title_id = ${titleId} AND season = ${season} AND episode = ${episode}) AS rating,
-    EXISTS (SELECT 1 FROM watched WHERE device_id = ${deviceId} AND title_id = ${titleId} AND season = ${season} AND episode = ${episode}) AS watched`;
+    EXISTS (SELECT 1 FROM watched WHERE device_id = ${deviceId} AND title_id = ${titleId} AND season = ${season} AND episode = ${episode}) AS watched,
+    (SELECT created_at FROM watched WHERE device_id = ${deviceId} AND title_id = ${titleId} AND season = ${season} AND episode = ${episode}) AS watched_at`;
   return r;
 }
 

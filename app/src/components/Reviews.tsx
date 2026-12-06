@@ -6,7 +6,7 @@ import { toast } from "./toast";
 
 export type ReviewRow = { id: number; nickname: string | null; body: string; date: string; rating: number | null; mine: boolean; status: string };
 
-export default function Reviews({ titleId, reviews, mine, season = 0, episode = 0 }: { titleId: number; reviews: ReviewRow[]; mine: ReviewRow | null; season?: number; episode?: number }) {
+export default function Reviews({ titleId, reviews, mine, season = 0, episode = 0, quietEmpty = false }: { titleId: number; reviews: ReviewRow[]; mine: ReviewRow | null; season?: number; episode?: number; quietEmpty?: boolean }) {
   const { d } = useI18n();
   const r = d.reviews;
   const [open, setOpen] = useState(false);
@@ -48,7 +48,7 @@ export default function Reviews({ titleId, reviews, mine, season = 0, episode = 
           <p>{mine.body}</p>
         </div>
       )}
-      {reviews.length === 0 && !mine && <p className="muted">{r.none}</p>}
+      {reviews.length === 0 && !mine && !quietEmpty && <p className="muted">{r.none}</p>}
       {reviews.map((x) => (
         <div key={x.id} className="review">
           <div className="rhead">

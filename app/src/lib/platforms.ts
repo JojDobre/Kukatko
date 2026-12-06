@@ -27,3 +27,20 @@ export function platformStyle(name: string) {
 export const AFFILIATE: Record<string, string> = {
   // "Netflix": "https://...",
 };
+
+/**
+ * Orientačné mesačné ceny najlacnejšieho predplatného (bez požičovne) podľa krajiny.
+ * Slúžia na výpočet „Oplatí sa ti?“ na stránke platformy. Ceny sa menia, preto ich
+ * treba občas skontrolovať; krajinu bez cien stránka jednoducho nezobrazí.
+ * `cinema` = cena jedného lístka do kina (hranica „neoplatí sa“ pri cene za hodinu).
+ */
+export const PRICES: Record<string, { currency: string; cinema: number; list: [RegExp, number][] }> = {
+  SK: { currency: "EUR", cinema: 8, list: [[/netflix/i, 7.99], [/hbo|^max$/i, 6.99], [/disney/i, 6.99], [/skyshowtime/i, 5.99], [/voyo/i, 6.99], [/amazon|prime/i, 5.99], [/apple/i, 9.99], [/oneplay/i, 7.99]] },
+  CZ: { currency: "CZK", cinema: 200, list: [[/netflix/i, 199], [/hbo|^max$/i, 159], [/disney/i, 199], [/skyshowtime/i, 149], [/voyo/i, 199], [/amazon|prime/i, 159], [/apple/i, 199], [/oneplay/i, 199]] },
+};
+
+export function platformPrice(region: string, name: string) {
+  const r = PRICES[region];
+  const hit = r?.list.find(([m]) => m.test(name));
+  return r && hit ? { price: hit[1], currency: r.currency, cinema: r.cinema } : null;
+}

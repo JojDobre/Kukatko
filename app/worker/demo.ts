@@ -38,6 +38,7 @@ const MOVIES: Mv[] = [
   ["Barbie", 2023, [35, 12], ["hbo"], 6.8, 7.0, 88, 114, "Barbie a Ken opustia Barbieland a objavia skutočný svet.", "Greta Gerwig", ["Margot Robbie", "Ryan Gosling"]],
   ["Inside Out 2", 2024, [16, 10751], ["disney"], 7.6, 7.6, 91, 96, "V hlave dospievajúcej Riley pribudnú nové emócie.", "Kelsey Mann", ["Amy Poehler", "Maya Hawke"]],
   ["Pelíšky", 1999, [35, 18], ["voyo"], 8.3, 8.0, null, 115, "Vianoce 1967 v dvoch rodinách, ktoré žijú v jednom dome.", "Jan Hřebejk", ["Jiří Kodet", "Miroslav Donutil"]],
+  ["Dune", 2021, [878, 12], ["hbo"], 8.0, 7.8, 83, 155, "Mladý Paul Atreides prichádza s rodinou na nebezpečnú púštnu planétu Arrakis.", "Denis Villeneuve", ["Timothée Chalamet", "Rebecca Ferguson"]],
   ["Poor Things", 2023, [878, 10749], ["disney"], 7.8, 7.7, 92, 141, "Mladá žena oživená výstredným vedcom spoznáva svet.", "Yorgos Lanthimos", ["Emma Stone", "Mark Ruffalo"]],
 ];
 
@@ -66,11 +67,14 @@ export async function seedDemo() {
     const row: TitleRow = {
       kind: "tv", tmdb_id: 900000 + n, original_name: name, original_language: "en", i18n: i18n(name, overview),
       poster_path: null, backdrop_path: null, release_date: `${year}-01-15`, year, status: next != null ? "Returning Series" : "Ended",
-      genre_ids: genres, seasons: nextSeason ?? seasons, episodes: seasons * 8, runtime: 50, creators: [],
+      genre_ids: genres, seasons: nextSeason ?? seasons, episodes: seasons * 8, runtime: 50, creators: [n % 2 ? "Demo Tvorca" : "Iný Tvorca"],
       cast: cast.map((c, i) => ({ id: 990000 + n * 10 + i, name: c, character: null, profile_path: null })),
       providers, provider_keys: Object.entries(providers).flatMap(([r, l]) => l.map((p) => `${r}:${p.id}`)), regions: Object.keys(providers),
       watch_links: {}, trailers: {}, next_ep: nextEp, next_air_date: nextEp?.air_date ?? null, last_ep: lastEp,
       popularity: 100 - n * 3, tmdb_rating: tmdb, tmdb_votes: 500, imdb_id: `tt${900000 + n}`,
+      crew: [{ id: 996000 + n, name: n % 2 ? "Demo Tvorca" : "Iný Tvorca", jobs: ["Creator", "Writer"] }],
+      videos: n === 2 ? [{ key: "uLtkt8BonwM", name: "Official Trailer", type: "Trailer", lang: "en" }, { key: "_zHPsmXCjB0", name: "Season 2 Teaser", type: "Teaser", lang: "en" }] : [],
+      collection: null, recs: [], ext_reviews: [{ author: "filmfan42", rating: 8, body: "A thoughtful, well-acted story that rewards patience. The second half is especially strong.", url: null, date: "2025-03-02", lang: "en" }],
     };
     const id = await upsertTitle(row);
     ids.push(id);
@@ -99,10 +103,44 @@ export async function seedDemo() {
       providers, provider_keys: Object.entries(providers).flatMap(([r, l]) => l.map((p) => `${r}:${p.id}`)), regions: Object.keys(providers),
       watch_links: {}, trailers: {}, next_ep: null, next_air_date: null, last_ep: null,
       popularity: 90 - n * 4, tmdb_rating: tmdb, tmdb_votes: 800, imdb_id: `tt${900100 + n}`,
+      crew: [{ id: 997000 + n, name: director, jobs: ["Director", "Screenplay"] }],
+      videos: [], recs: [], ext_reviews: [],
+      collection: /^Dune/.test(name) ? { id: 726871, name: "Dune Collection" } : null,
     };
     const id = await upsertTitle(row);
     ids.push(id);
     await sql`UPDATE titles SET imdb_rating = ${imdb}, rt_rating = ${rt}, user_avg = ${Math.min(10, imdb)}, user_count = 8 WHERE id = ${id}`;
+  }
+  // Filmová séria Duna s ohláseným tretím dielom (ten v katalógu nie je).
+  const [dune1] = await sql<{ tmdb_id: number }[]>`SELECT tmdb_id FROM titles WHERE original_name = 'Dune' AND kind = 'movie'`;
+  const [dune2] = await sql<{ tmdb_id: number }[]>`SELECT tmdb_id FROM titles WHERE original_name = 'Dune: Part Two' AND kind = 'movie'`;
+  if (dune1 && dune2) await sql`UPDATE titles SET collection = ${sql.json({ id: 726871, name: "Dune Collection", parts_at: new Date().toISOString(), parts: [
+    { tmdb_id: dune1.tmdb_id, name: "Dune", release_date: "2021-09-15", poster_path: null },
+    { tmdb_id: dune2.tmdb_id, name: "Dune: Part Two", release_date: "2024-02-27", poster_path: null },
+    { tmdb_id: 1170608, name: "Dune: Part Three", release_date: addDaysISO(today, 12), poster_path: null },
+  ] })} WHERE (collection->>'id')::int = 726871`;
+  // Ukážkoví ľudia: herec (s ohláseným titulom) a režisér (bez fotky).
+  const demoPeople = [
+    { id: 990020, name: "Pedro Pascal", known_for: "Acting", birthday: "1975-04-02", birthplace: "Santiago, Chile",
+      bio: "Čilsko-americký herec, známy z úloh v seriáloch The Last of Us a The Mandalorian.",
+      credits: [
+        { kind: "tv", tmdb_id: 900002, name: "The Last of Us", character: "Joel Miller", year: 2023, poster_path: null, popularity: 90, job: "Acting", date: "2023-01-15" },
+        { kind: "movie", tmdb_id: 990555, name: "The Fantastic Four: First Steps", character: "Reed Richards", year: 2025, poster_path: null, popularity: 80, job: "Acting", date: "2025-07-23" },
+        { kind: "movie", tmdb_id: 990556, name: "Ohlásený film", character: "Hlavná úloha", year: null, poster_path: null, popularity: 10, job: "Acting", date: null },
+      ] },
+    { id: 997002, name: "Denis Villeneuve", known_for: "Directing", birthday: "1967-10-03", birthplace: "Bécancour, Québec, Kanada",
+      bio: "Kanadský režisér a scenárista. Natočil Arrival, Blade Runner 2049 a filmy Duna.",
+      credits: [
+        { kind: "movie", tmdb_id: 900102, name: "Dune: Part Two", character: "Director, Screenplay", year: 2024, poster_path: null, popularity: 95, job: "Crew", date: "2024-02-27" },
+        { kind: "movie", tmdb_id: 900106, name: "Dune", character: "Director, Screenplay", year: 2021, poster_path: null, popularity: 85, job: "Crew", date: "2021-09-15" },
+        { kind: "movie", tmdb_id: 1170608, name: "Dune: Part Three", character: "Director", year: Number(addDaysISO(today, 12).slice(0, 4)), poster_path: null, popularity: 70, job: "Crew", date: addDaysISO(today, 12) },
+        { kind: "movie", tmdb_id: 990600, name: "Cameo", character: "Self", year: 2019, poster_path: null, popularity: 1, job: "Acting", date: "2019-01-01" },
+      ] },
+  ];
+  for (const p of demoPeople) {
+    await sql`INSERT INTO people (id, name, slug, profile_path, birthday, birthplace, known_for, bio, credits, popularity, synced_at)
+      VALUES (${p.id}, ${p.name}, ${slugify(p.name)}, null, ${p.birthday}, ${p.birthplace}, ${p.known_for}, ${sql.json({ sk: p.bio })}, ${sql.json(p.credits)}, 50, now())
+      ON CONFLICT (id) DO UPDATE SET credits = EXCLUDED.credits, bio = EXCLUDED.bio, synced_at = now()`;
   }
   // Simulované zmeny dostupnosti, aby rebríčky „Nové“ a „Zmizlo“ neboli prázdne.
   await sql`UPDATE availability SET initial = false, first_seen = now() - (random() * interval '10 days')

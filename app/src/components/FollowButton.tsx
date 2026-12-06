@@ -6,7 +6,7 @@ import { toast } from "./toast";
 import { useI18n } from "./I18n";
 import { currentSubscription, enablePush, pushSupported } from "./push-client";
 
-type Props = { titleId: number; name: string; initial: boolean; variant: "icon" | "ghost" | "full"; hint: string; kind?: "tv" | "movie" };
+type Props = { titleId: number; name: string; initial: boolean; variant: "icon" | "ghost" | "full" | "glass"; hint: string; kind?: "tv" | "movie" };
 
 export default function FollowButton({ titleId, name, initial, variant, hint, kind = "tv" }: Props) {
   const [on, setOn] = useState(initial);
@@ -34,6 +34,8 @@ export default function FollowButton({ titleId, name, initial, variant, hint, ki
   const label = fmt(d.follow.aria, { name });
   if (variant === "icon")
     return <button className="bl" aria-pressed={on} aria-label={label} onClick={click}><Bell on={on} /></button>;
+  if (variant === "glass")
+    return <button className="gbtn" aria-pressed={on} aria-label={label} title={d.dt.notify} onClick={click}><Bell on={on} /></button>;
   if (variant === "ghost")
     return <button className="btn ghost" aria-pressed={on} onClick={click}><Bell on={on} />{on ? d.follow.following : d.follow.short}</button>;
   return (

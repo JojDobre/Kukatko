@@ -48,7 +48,7 @@ export function titleDetails(kind: Kind, id: number) {
   const vidLangs = [...new Set([...LANGS, "en"])].join(",");
   return tmdb(`/${kind}/${id}`, {
     language: "en-US",
-    append_to_response: "credits,watch/providers,external_ids,videos,translations",
+    append_to_response: "credits,watch/providers,external_ids,videos,translations,reviews,recommendations",
     include_video_language: `${vidLangs},null`,
   });
 }
@@ -66,6 +66,11 @@ export function seasonDetails(id: number, season: number, lang: Lang) {
   );
 }
 
+export function collectionDetails(id: number) {
+  return tmdb<{ id: number; name: string; parts: { id: number; title: string; release_date?: string; poster_path?: string | null }[] }>(
+    `/collection/${id}`, { language: "en-US" });
+}
+
 export function genreList(kind: Kind, lang: Lang) {
   return tmdb<{ genres: { id: number; name: string }[] }>(`/genre/${kind}/list`, { language: ALL_LOCALES[lang].tmdb });
 }
@@ -76,6 +81,10 @@ export function personDetails(id: number) {
 
 export type Ep = { season: number; episode: number; name: string; air_date: string | null };
 export type Provider = { id: number; name: string; logo_path: string | null; type: string };
+export type CrewMember = { id: number; name: string; jobs: string[] };
+export type Video = { key: string; name: string; type: string; lang: string | null };
+export type Collection = { id: number; name: string; parts: { tmdb_id: number; name: string; release_date: string | null; poster_path: string | null }[] };
+export type ExtReview = { author: string; rating: number | null; body: string; url: string | null; date: string | null; lang: string };
 export type Texts = { name: string; overview: string | null; tagline: string | null; slug: string };
 
 export type TitleRow = {
@@ -88,7 +97,56 @@ export type TitleRow = {
   watch_links: Record<string, string>; trailers: Partial<Record<Lang, string>>;
   next_ep: Ep | null; next_air_date: string | null; last_ep: Ep | null;
   popularity: number; tmdb_rating: number | null; tmdb_votes: number; imdb_id: string | null;
+  crew: CrewMember[]; videos: Video[]; collection: { id: number; name: string } | null; ext_reviews: ExtReview[]; recs: number[];
 };
+
+/** Profesie, ktoré ukazujeme v sekcii Tvorcovia (v tomto poradí). */
+export const CREW_JOBS = ["Creator", "Director", "Screenplay", "Writer", "Teleplay", "Story", "Novel", "Characters", "Original Music Composer", "Director of Photography", "Producer"] as const;
+
+/** Tvorcovia s TMDB id a zlúčenými profesiami. Čistá funkcia. */
+export function mapCrew(kind: Kind, d: any): CrewMember[] {
+  const out = new Map<number, CrewMember>();
+  const add = (id: number, name: string, job: string) => {
+    if (!id || !name) return;
+    const m = out.get(id) ?? { id, name, jobs: [] };
+    if (!m.jobs.includes(job)) m.jobs.push(job);
+    out.set(id, m);
+  };
+  if (kind === "tv") for (const c of d.created_by ?? []) add(c.id, c.name, "Creator");
+  const rank = (j: string) => { const i = (CREW_JOBS as readonly string[]).indexOf(j); return i < 0 ? 99 : i; };
+  const crew = [...(d.credits?.crew ?? [])].filter((c: any) => rank(c.job) < 99 && (c.job !== "Producer" || kind === "movie"));
+  crew.sort((a: any, b: any) => rank(a.job) - rank(b.job));
+  for (const c of crew) add(c.id, c.name, c.job);
+  for (const m of out.values()) m.jobs.sort((a, b) => rank(a) - rank(b));
+  return [...out.values()].sort((a, b) => rank(a.jobs[0]) - rank(b.jobs[0])).slice(0, 10);
+}
+
+/** Videá z YouTube: najprv trailery, potom ostatné; vlastné jazyky aj angličtina. Čistá funkcia. */
+export function mapVideos(d: any, langs: string[]): Video[] {
+  const order: Record<string, number> = { Trailer: 0, Teaser: 1, Clip: 2, Featurette: 3, "Behind the Scenes": 4 };
+  const ok = new Set([...langs, "en"]);
+  return (d.videos?.results ?? [])
+    .filter((v: any) => v.site === "YouTube" && v.key && v.type in order && (!v.iso_639_1 || ok.has(v.iso_639_1)))
+    .sort((a: any, b: any) => order[a.type] - order[b.type] || Number(!!b.official) - Number(!!a.official) || String(b.published_at ?? "").localeCompare(String(a.published_at ?? "")))
+    .filter((v: any, i: number, all: any[]) => all.findIndex((x) => x.key === v.key) === i)
+    .slice(0, 12)
+    .map((v: any) => ({ key: v.key, name: String(v.name ?? "").slice(0, 120), type: v.type, lang: v.iso_639_1 ?? null }));
+}
+
+/** Recenzie z TMDB (krátené na 1500 znakov). Čistá funkcia. */
+export function mapReviews(d: any): ExtReview[] {
+  return (d.reviews?.results ?? []).slice(0, 8).map((r: any) => {
+    const body = String(r.content ?? "").replace(/\r/g, "").trim();
+    return {
+      author: String(r.author_details?.username || r.author || "TMDB").slice(0, 60),
+      rating: typeof r.author_details?.rating === "number" ? r.author_details.rating : null,
+      body: body.length > 1500 ? body.slice(0, 1500).replace(/\s+\S*$/, "") + "…" : body,
+      url: typeof r.url === "string" && r.url.startsWith("https://") ? r.url : null,
+      date: (r.created_at ?? "").slice(0, 10) || null,
+      lang: "en",
+    };
+  }).filter((r: ExtReview) => r.body.length >= 20);
+}
 
 const ep = (e: any): Ep | null =>
   e ? { season: e.season_number, episode: e.episode_number, name: e.name ?? "", air_date: e.air_date || null } : null;
@@ -197,13 +255,18 @@ export function mapTitle(kind: Kind, d: any, langs: Lang[] = LANGS, regions: str
     tmdb_rating: d.vote_count ? Number(d.vote_average) : null,
     tmdb_votes: d.vote_count ?? 0,
     imdb_id: (kind === "movie" ? d.imdb_id : null) || d.external_ids?.imdb_id || null,
+    crew: mapCrew(kind, d),
+    videos: mapVideos(d, langs),
+    collection: kind === "movie" && d.belongs_to_collection?.id ? { id: d.belongs_to_collection.id, name: d.belongs_to_collection.name ?? "" } : null,
+    ext_reviews: mapReviews(d),
+    recs: (d.recommendations?.results ?? []).map((r: any) => r.id).filter((x: any) => Number.isInteger(x)).slice(0, 20),
   };
 }
 
 export type PersonRow = {
   id: number; name: string; slug: string; profile_path: string | null; birthday: string | null; deathday: string | null;
   birthplace: string | null; known_for: string | null; bio: Partial<Record<Lang, string>>; popularity: number;
-  credits: { kind: Kind; tmdb_id: number; name: string; character: string | null; year: number | null; poster_path: string | null; popularity: number }[];
+  credits: { kind: Kind; tmdb_id: number; name: string; character: string | null; year: number | null; poster_path: string | null; popularity: number; job: string; date: string | null }[];
 };
 
 export function mapPerson(d: any, langs: Lang[] = LANGS): PersonRow {
@@ -214,23 +277,29 @@ export function mapPerson(d: any, langs: Lang[] = LANGS): PersonRow {
   }
   const seen = new Set<string>();
   const credits: PersonRow["credits"] = [];
-  for (const c of [...(d.combined_credits?.cast ?? []), ...(d.combined_credits?.crew ?? []).filter((c: any) => c.job === "Director" || c.job === "Creator")]) {
+  const CREW = ["Director", "Creator", "Screenplay", "Writer"];
+  const crew = (d.combined_credits?.crew ?? []).filter((c: any) => CREW.includes(c.job));
+  for (const c of [...(d.combined_credits?.cast ?? []).map((x: any) => ({ ...x, job: "Acting" })), ...crew]) {
     if (c.media_type !== "tv" && c.media_type !== "movie") continue;
-    const key = `${c.media_type}:${c.id}`;
+    // Talkshow a podobné „vystúpenia ako on sám“ sú šum.
+    if (c.job === "Acting" && /^(self|himself|herself|themselves)\b/i.test(c.character ?? "")) continue;
+    const key = `${c.media_type}:${c.id}:${c.job === "Acting" ? "a" : "c"}`;
+    const date = (c.media_type === "movie" ? c.release_date : c.first_air_date) || null;
+    const prev = credits.find((x) => `${x.kind}:${x.tmdb_id}:${x.job === "Acting" ? "a" : "c"}` === key);
+    if (prev) { if (c.job !== "Acting" && !prev.character?.includes(c.job)) prev.character = `${prev.character}, ${c.job}`; continue; }
     if (seen.has(key)) continue;
     seen.add(key);
-    const date = c.media_type === "movie" ? c.release_date : c.first_air_date;
     credits.push({
       kind: c.media_type, tmdb_id: c.id, name: c.media_type === "movie" ? c.title : c.name,
-      character: c.character || c.job || null, year: date ? Number(date.slice(0, 4)) : null,
-      poster_path: c.poster_path ?? null, popularity: Number(c.popularity ?? 0),
+      character: c.job === "Acting" ? c.character || null : c.job, year: date ? Number(date.slice(0, 4)) : null,
+      poster_path: c.poster_path ?? null, popularity: Number(c.popularity ?? 0), job: c.job === "Acting" ? "Acting" : "Crew", date,
     });
   }
   credits.sort((a, b) => b.popularity - a.popularity);
   return {
     id: d.id, name: d.name, slug: slugify(d.name ?? String(d.id)), profile_path: d.profile_path ?? null,
     birthday: d.birthday || null, deathday: d.deathday || null, birthplace: d.place_of_birth || null,
-    known_for: d.known_for_department || null, bio, popularity: Number(d.popularity ?? 0), credits: credits.slice(0, 80),
+    known_for: d.known_for_department || null, bio, popularity: Number(d.popularity ?? 0), credits: credits.slice(0, 120),
   };
 }
 

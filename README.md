@@ -18,21 +18,21 @@ app/
 
 ## Čo stránka vie
 
-- **Seriály aj filmy** s popisom, plagátmi, hercami, trailerom a hodnoteniami z viacerých zdrojov.
+- **Seriály aj filmy** s popisom, plagátmi, hercami, trailerom a hodnoteniami z viacerých zdrojov. Detail má karty (`?tab=episodes|cast|reviews|related`): prehľad s „Kde pozerať“ (najprv tvoje platformy) a rozložením hodnotení, epizódy s „Označiť všetko ako pozreté“, herci a štáb s tým, kde ich ešte poznáš, recenzie (vlastné + anglické z TMDB) a súvisiace (videá, filmová séria, podobné, od rovnakých tvorcov). V hlavičke sú tlačidlá Videné, Nemám záujem, Obľúbené a Upozornenia. Karty okrem prehľadu majú `noindex`.
 - **Jazykové verzie:** slovenčina (predvolená, bez predpony v adrese), čeština (`/cs`), angličtina (`/en`), poľština (`/pl`), maďarčina (`/hu`), nemčina (`/de`). Názvy titulov sú lokálne (napr. *Odloučení* v češtine). Platformy sa ukazujú podľa krajiny, ktorú si užívateľ zvolí v profile (predvolene podľa jazyka: SK, CZ, GB, PL, HU, DE, ďalšie cez `EXTRA_REGIONS`). Prepínač ukazuje jazyky ich vlastným názvom. Pri prvej návšteve sa jazyk zvolí podľa prehliadača. Zapnuté jazyky určuje `LOCALES` v `.env`.
 - **Katalóg** so zoradením (priemer, IMDb, TMDB, RT, užívatelia, najbližšia epizóda, najnovšie) a filtrami (seriály/filmy, platformy, žáner).
 - **Rebríčky** (`/charts`): vychádza tento týždeň, nové na platformách, najlepšie seriály a filmy, zmizlo z platforiem, plus rebríčky pre každú väčšiu platformu. Obnovujú sa každý deň.
-- **Stránky hercov a tvorcov** so životopisom a tým, čo sa od nich dá pozrieť.
+- **Stránky hercov a tvorcov** so životopisom, vekom, čím sú známi, čo sa od nich dá pozrieť teraz a filmografiou (ako herec / ako tvorca a režisér, vrátane ohlásených titulov).
 - **Zvonček a upozornenia:** nová epizóda, ohlásená sezóna, titul pribudol na platformu alebo z nej zmizol (v krajine užívateľa). Prémiové zariadenia dostanú aj pripomienku večer pred vydaním epizódy.
 - **Pozreté epizódy:** odškrtávanie po epizódach aj celých sezónach (netreba seriál sledovať) a sekcia „Pozerám“ s tým, čo je na rade.
-- **Stránky epizód** (`/tv/…/season/3/episode/9`): obrázok zo scény, popis vo všetkých jazykoch, réžia, scenár, hosťujúce hviezdy, hodnotenie z TMDB aj od užívateľov, vlastné hodnotenie 1–10, recenzie epizódy, tlačidlo „Pozreté“, predchádzajúca a ďalšia epizóda a obrázok na zdieľanie. Zoznam epizód v detaile seriálu ukazuje obrázky a skóre každej epizódy.
+- **Stránky epizód** (`/tv/…/season/3/episode/9`) v troch stavoch (nepozretá, pozretá s dátumom a hodnotením, ešte nevyšla s odpočtom a pridaním do kalendára). Recenzie nepozretej epizódy sú skryté za upozornením na spoilery. Obsahuje obrázok zo scény, popis vo všetkých jazykoch, réžia, scenár, hosťujúce hviezdy, hodnotenie z TMDB aj od užívateľov, vlastné hodnotenie 1–10, recenzie epizódy, tlačidlo „Pozreté“, predchádzajúca a ďalšia epizóda a obrázok na zdieľanie. Zoznam epizód v detaile seriálu ukazuje obrázky a skóre každej epizódy.
 - **Prenos na iné zariadenie** QR kódom alebo 6-miestnym kódom. Bez registrácie.
 - **Recenzie** s moderovaním: texty s odkazmi alebo hrubými slovami čakajú na schválenie, po 3 nahláseniach sa recenzia skryje. Na deň max. 5 recenzií z jedného zariadenia.
 - **Administrácia** (`/admin`): schvaľovanie recenzií, štatistika klikov na platformy, stav robota.
 - **Prihlásenie cez Google** (voliteľné): zoznam na všetkých zariadeniach.
 - **Prémium bez reklám** cez Google Play v Android appke. Predvolene **vypnuté** (`PREMIUM_ENABLED=false`).
-- **Stránky platforiem** (`/platforms`, `/platform/netflix`): novinky, čo zmizlo, nové epizódy tento týždeň a najlepšie tituly.
-- **„Podobné ako…“** (`/tv/…/similar`, `/movie/…/similar`): samostatné stránky pre vyhľadávanie typu „seriály podobné ako Dark“.
+- **Stránky platforiem** (`/platforms`, `/platform/netflix`): čísla (titulov, nové, odišlé, priemer), tituly z tvojho zoznamu, Pokračuj v pozeraní, „Oplatí sa ti?“ (cena za hodinu tvojich nepozretých titulov), novinky, nové epizódy tento týždeň, nedávno odišlo, najpopulárnejšie a žánre s odkazom do katalógu len tejto platformy (`/catalog?p=8`).
+- **„Podobné ako…“** (`/tv/…/similar`, `/movie/…/similar`): samostatné stránky pre vyhľadávanie typu „seriály podobné ako Dark“. Najprv odporúčania z TMDB, potom podľa spoločných žánrov (aj naprieč seriálmi a filmami), filtre Všetko / Seriály / Filmy / Na mojich platformách a pri každom titule dôvod (spoločné žánre).
 - **Kalendár vydaní** (`/calendar`) na celý mesiac, s filtrom platforiem a prepínačom „Len sledované“.
 - **Obrázky na zdieľanie:** pri zdieľaní odkazu na titul sa ukáže karta s plagátom, hodnotením a platformami.
 - **Čo dnes pozrieť?** (`/pick`): tri otázky (nálada, film alebo seriál, čas) a tri tipy z tvojich platforiem.
@@ -326,4 +326,8 @@ Výsledok posledného behu je v tabuľke `kv` pod kľúčom `last_tv_import`. Mo
 - **JustWatch:** dostupnosť na platformách pochádza od JustWatch cez TMDB a treba ich uviesť (je to v pätičke aj pri tlačidlách).
 - **OMDb:** bezplatný kľúč, limit 1 000 dopytov denne. Robot ho dodržiava a hodnotenia obnovuje postupne, každý titul raz za 7 dní.
 - **TV program:** pochádza z verejného tvprogram.cz. Pri komerčnom využití (reklama, prémium) si over ich podmienky alebo prejdi na licencovaný zdroj XMLTV.
-- **Odchody z platforiem:** TMDB ani JustWatch zadarmo neposkytujú dátum, kedy titul z platformy odíde. Kukátko preto hlási odchod až vtedy, keď titul na platforme už nie je (po dvoch synchronizáciách, aby nechodili falošné upozornenia).
+- **Ceny platforiem** pre „Oplatí sa ti?“ sú orientačné konštanty v `app/src/lib/platforms.ts` (`PRICES`, zatiaľ len SK a CZ, aj s cenou lístka do kina). Ceny sa menia, občas ich skontroluj. Pre krajinu bez cien sa sekcia neukáže.
+- **Recenzie z TMDB** sú len v angličtine (TMDB iné jazyky takmer nemá) a neprekladajú sa. Rotten Tomatoes ani IMDb verejné API na recenzie nemajú.
+- **Najpopulárnejšie na platforme** je podľa popularity z TMDB, nie oficiálne Top 10 platformy (to verejne dostupné nie je).
+- **Filmové série** (diely, aj ohlásené) sú len pre filmy, TMDB „kolekcie“ pre seriály a spin-offy nemá.
+- **Odchody z platforiem:** TMDB ani JustWatch zadarmo neposkytujú dátum, kedy titul z platformy odíde. Kukátko preto hlási odchod až vtedy, keď titul na platforme už nie je (po dvoch synchronizáciách, aby nechodili falošné upozornenia). Preto má stránka platformy sekciu „Nedávno odišlo“, nie „Čoskoro odchádza“.

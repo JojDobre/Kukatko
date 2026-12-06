@@ -11,7 +11,7 @@ async function post(path: string, body: object) {
 }
 
 /** Chcem vidieť, Nezaujíma ma a (pri filme) Videl som. */
-export default function TitleActions({ titleId, kind, want, hidden, seen }: { titleId: number; kind: "tv" | "movie"; want: boolean; hidden: boolean; seen: boolean }) {
+export default function TitleActions({ titleId, kind, want, hidden, seen, only }: { titleId: number; kind: "tv" | "movie"; want: boolean; hidden: boolean; seen: boolean; only?: "want" }) {
   const { d } = useI18n();
   const [w, setW] = useState(want);
   const [h, setH] = useState(hidden);
@@ -36,6 +36,8 @@ export default function TitleActions({ titleId, kind, want, hidden, seen }: { ti
     refresh();
   }
 
+  if (only === "want")
+    return <div className="actions"><button className={`btn soft${w ? " on" : ""}`} aria-pressed={w} onClick={toggleWant}><Bookmark on={w} />{w ? d.want.on : d.want.add}</button></div>;
   return (
     <div className="actions">
       <button className={`btn soft${w ? " on" : ""}`} aria-pressed={w} onClick={toggleWant}><Bookmark on={w} />{w ? d.want.on : d.want.add}</button>
