@@ -4,7 +4,7 @@ import { cached, TTL } from "./cache";
 import { addDaysISO, todayISO } from "./format";
 import { card, type Card, type Ctx } from "./queries";
 
-const onP = (c: Ctx, pid: number) => sql`${`${c.region}:${pid}`} = ANY(t.provider_keys)`;
+const onP = (c: Ctx, pid: number) => sql`t.provider_keys @> ARRAY[${`${c.region}:${pid}`}]::text[]`;
 
 /** Čísla pod hlavičkou: titulov, nové a odišlé za 7 dní, priemerné skóre. */
 export function providerStats(c: Ctx, pid: number) {

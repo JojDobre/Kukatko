@@ -65,7 +65,7 @@ export default async function PlatformPage({ params }: P) {
   const catalogHref = (q = "") => h(`/catalog?p=${p.id}${q}`);
 
   return (
-    <div className="bento plat">
+    <div className="bento platpg">
       <section className="tile w4 plhero" style={{ "--pc": st.color } as React.CSSProperties}>
         <div className="plhero-top">
           {p.logo_path ? <img src={img(p.logo_path, "w92")!} alt="" className="phlogo" /> : <span className="phlogo phlogo-f">{st.short}</span>}

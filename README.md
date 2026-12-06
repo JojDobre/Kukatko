@@ -163,6 +163,9 @@ Kým `VPS_HOST` nie je nastavený, nasadenie sa preskočí a beží len CI. Ruč
 ## Rýchlosť a ochrana
 
 - Dopyty, ktoré sú rovnaké pre všetkých (rebríčky, zoznamy platforiem, najlepšie hodnotené, katalóg), si web pamätá 5 minút (`CACHE_TTL`).
+- Pri detaile titulu si pamätá aj podobné tituly, tituly od rovnakých tvorcov, „Kde ich ešte poznáš“ a diely filmovej série.
+- Indexy pre veľký katalóg (migrácia v9): dátum epizód (kalendár), herci (GIN na `cast`), trigramové vyhľadávanie v názvoch vo všetkých jazykoch a v menách hercov (`pg_trgm`). Na testovacej databáze s 30 000 titulmi klesla karta Herci z ~1 s na 0,05 s a vyhľadávanie z 0,33 s na 0,03 s.
+- Prechody: hlavné záložky menu sa sťahujú vopred celé, takže ich prepnutie je okamžité. Ostatné stránky ukážu hneď po ťuknutí kostru (`loading.tsx`). Navštívené stránky drží prehliadač 30 s (vopred stiahnuté 2 min) v pamäti (`staleTimes` v `next.config.ts`). Po každej akcii (Sledovať, Videné…) sa pamäť vyčistí.
 - API má obmedzenie počtu požiadaviek z jednej IP adresy (napríklad 120 za minútu, import 6 za 10 minút). Pri prekročení vráti chybu 429.
 
 ## Monitoring (zadarmo)

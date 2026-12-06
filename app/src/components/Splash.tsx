@@ -17,8 +17,8 @@ export function SplashGate() {
     ["/", "/catalog", "/charts", "/watchlist", "/profile"].forEach((p) => router.prefetch(href(p)));
     const loaded = new Promise<void>((r) => (document.readyState === "complete" ? r() : addEventListener("load", () => r(), { once: true })));
     const fonts = document.fonts?.ready ?? Promise.resolve();
-    const min = new Promise((r) => setTimeout(r, 1100));
-    const max = new Promise((r) => setTimeout(r, 3500));
+    const min = new Promise((r) => setTimeout(r, 600));
+    const max = new Promise((r) => setTimeout(r, 2500));
     let done = false;
     Promise.race([Promise.all([loaded, fonts, min]), max]).then(() => {
       if (done) return;

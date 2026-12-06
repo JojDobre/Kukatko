@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { toast } from "./toast";
 import { useI18n } from "./I18n";
 import { currentSubscription, disablePush, enablePush, pushSupported } from "./push-client";
@@ -10,6 +11,7 @@ export default function Settings({ initial, premium, premiumEnabled, part = "all
   const { d } = useI18n();
   const p = d.profile;
   const [prefs, setPrefs] = useState(initial);
+  const router = useRouter();
   const [push, setPush] = useState<boolean | null>(null);
   const [supported, setSupported] = useState(true);
   const [denied, setDenied] = useState(false);
@@ -41,6 +43,7 @@ export default function Settings({ initial, premium, premiumEnabled, part = "all
     setPrefs(next);
     const res = await fetch("/api/prefs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(next) }).catch(() => null);
     toast(res?.ok ? p.saved : d.follow.saveError);
+    if (res?.ok) router.refresh();
   }
 
   function saveTheme(t: typeof theme) {

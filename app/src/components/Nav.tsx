@@ -34,7 +34,7 @@ export function TopNav({ badge, tv }: { badge: number; tv: boolean }) {
   return (
     <>
       <nav className="nav" aria-label={d.nav.home}>
-        {items.map((i) => <Link key={i.key} href={i.href} aria-current={isActive(path, i.href, items[0].href) ? "page" : undefined}>{i.label}</Link>)}
+        {items.map((i) => <Link key={i.key} href={i.href} prefetch aria-current={isActive(path, i.href, items[0].href) ? "page" : undefined}>{i.label}</Link>)}
       </nav>
       <LangSwitch />
       <Link className="round" href={href("/search")} aria-label={d.nav.search}><Search size={19} /></Link>
@@ -60,7 +60,6 @@ export function TabBar() {
   useLayoutEffect(() => {
     const n = nav.current, p = pill.current;
     if (!n || !p) return;
-    let raf = 0;
     const place = () => {
       const a = n.querySelector<HTMLElement>('a[data-on="true"]');
       if (!a) { p.style.opacity = "0"; return; }
@@ -68,12 +67,14 @@ export function TabBar() {
       p.style.width = `${a.offsetWidth}px`;
       p.style.transform = `translateX(${a.offsetLeft}px)`;
     };
-    const until = performance.now() + 450;
-    const loop = () => { place(); if (performance.now() < until) raf = requestAnimationFrame(loop); };
-    loop();
+    place();
+    // ResizeObserver hlási zmenu šírky položiek počas ich rozbaľovania až po výpočte rozloženia,
+    // takže bublina ide plynulo bez vynúteného prepočtu celej stránky v každom snímku
+    // (to predtým brzdilo vykreslenie novej stránky po ťuknutí).
     const ro = new ResizeObserver(place);
     ro.observe(n);
-    return () => { cancelAnimationFrame(raf); ro.disconnect(); };
+    n.querySelectorAll("a").forEach((a) => ro.observe(a));
+    return () => ro.disconnect();
   }, [active]);
   return (
     <nav className="tabbar" aria-label="Menu" ref={nav}>
@@ -81,7 +82,7 @@ export function TabBar() {
       {items.map((i) => {
         const on = i.href === active;
         return (
-          <Link key={i.key} href={i.href} aria-label={i.label} data-on={on} aria-current={isActive(path, i.href, home) ? "page" : undefined}
+          <Link key={i.key} href={i.href} prefetch aria-label={i.label} data-on={on} aria-current={isActive(path, i.href, home) ? "page" : undefined}
             onClick={() => { if (!on) setPending(i.href); }}>
             {i.icon}<span>{i.label}</span>
           </Link>

@@ -400,3 +400,19 @@ CREATE TABLE IF NOT EXISTS favorites (
   created_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (device_id, title_id)
 );
+
+-- v9: rýchlosť pri veľkom katalógu.
+-- Epizódy podľa dátumu (kalendár, „tento týždeň“, nové epizódy na platforme).
+CREATE INDEX IF NOT EXISTS episodes_air_idx ON episodes (air_date) WHERE season > 0;
+-- Hľadanie titulov podľa herca (karta Herci: „Kde ich ešte poznáš“).
+CREATE INDEX IF NOT EXISTS titles_cast_idx ON titles USING gin ("cast" jsonb_path_ops);
+-- Fulltextové hľadanie: názvy vo všetkých jazykoch + herci v jednom stĺpci s trigramovým indexom.
+CREATE EXTENSION IF NOT EXISTS pg_trgm;
+ALTER TABLE titles ADD COLUMN IF NOT EXISTS search_names text GENERATED ALWAYS AS (
+  lower(original_name || ' ' || jsonb_path_query_array(i18n, '$.*.name')::text)
+) STORED;
+ALTER TABLE titles ADD COLUMN IF NOT EXISTS search_cast text GENERATED ALWAYS AS (
+  lower(jsonb_path_query_array("cast", '$[*].name')::text)
+) STORED;
+CREATE INDEX IF NOT EXISTS titles_search_names_idx ON titles USING gin (search_names gin_trgm_ops);
+CREATE INDEX IF NOT EXISTS titles_search_cast_idx ON titles USING gin (search_cast gin_trgm_ops);

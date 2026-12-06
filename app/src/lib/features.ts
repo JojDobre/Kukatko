@@ -58,7 +58,7 @@ export async function pick(c: Ctx, o: { mood: string; kind: Kind | "any"; time: 
   const dev = o.deviceId;
   return sql<(Card & { runtime: number | null })[]>`
     SELECT ${card(c)}, t.runtime FROM titles t
-    WHERE ${c.region} = ANY(t.regions) AND (${conds}) AND t.score >= 65 AND (t.tmdb_votes >= 100 OR t.imdb_votes >= 5000)
+    WHERE t.regions @> ARRAY[${c.region}]::text[] AND (${conds}) AND t.score >= 65 AND (t.tmdb_votes >= 100 OR t.imdb_votes >= 5000)
       ${o.providers.length ? sql`AND t.provider_keys && ${o.providers.map((p) => `${c.region}:${p}`)}::text[]` : sql``}
       ${dev ? sql`AND t.id NOT IN (SELECT title_id FROM hidden WHERE device_id = ${dev})
         AND t.id NOT IN (SELECT title_id FROM ratings WHERE device_id = ${dev})
@@ -88,7 +88,7 @@ const followedCol = (deviceId: string | null) =>
 
 /** Kalendár: epizódy seriálov a premiéry filmov v danom období. */
 export function calendar(c: Ctx, from: string, to: string, deviceId: string | null, o: CalOpts) {
-  const common = sql`${c.region} = ANY(t.regions)
+  const common = sql`t.regions @> ARRAY[${c.region}]::text[]
     ${o.providers.length ? sql`AND t.provider_keys && ${o.providers.map((p) => `${c.region}:${p}`)}::text[]` : sql``}
     ${o.genre.length ? sql`AND t.genre_ids && ${o.genre}::int[]` : sql``}
     ${o.onlyMine ? (deviceId ? sql`AND t.id IN (SELECT title_id FROM follows WHERE device_id = ${deviceId})` : sql`AND false`) : sql``}`;
@@ -128,12 +128,12 @@ export function anticipated(c: Ctx, from: string, to: string, providers: number[
     SELECT * FROM (
       SELECT DISTINCT ON (t.id) e.air_date::text AS date, ${calCols(c)}, e.season, e.episode, NULL AS ep_name, false AS followed, t.popularity
       FROM episodes e JOIN titles t ON t.id = e.title_id
-      WHERE e.air_date BETWEEN ${from} AND ${to} AND e.season > 0 AND e.episode = 1 AND ${c.region} = ANY(t.regions) ${pf}
+      WHERE e.air_date BETWEEN ${from} AND ${to} AND e.season > 0 AND e.episode = 1 AND t.regions @> ARRAY[${c.region}]::text[] ${pf}
       ORDER BY t.id, e.air_date
     ) x
     UNION ALL
     SELECT t.release_date::text, ${calCols(c)}, 0, 0, NULL, false, t.popularity
-    FROM titles t WHERE t.kind = 'movie' AND t.release_date BETWEEN ${from} AND ${to} AND ${c.region} = ANY(t.regions) ${pf}
+    FROM titles t WHERE t.kind = 'movie' AND t.release_date BETWEEN ${from} AND ${to} AND t.regions @> ARRAY[${c.region}]::text[] ${pf}
     ORDER BY popularity DESC NULLS LAST LIMIT ${limit}`);
 }
 
@@ -239,7 +239,7 @@ export async function togetherMatches(c: Ctx, a: string, b: string, kind: Kind |
       EXISTS (SELECT 1 FROM want w WHERE w.title_id = t.id AND w.device_id = ${a}) AS wa,
       EXISTS (SELECT 1 FROM want w WHERE w.title_id = t.id AND w.device_id = ${b}) AS wb
     FROM titles t
-    WHERE ${c.region} = ANY(t.regions) AND t.id NOT IN (${pairSeen(a, b)})
+    WHERE t.regions @> ARRAY[${c.region}]::text[] AND t.id NOT IN (${pairSeen(a, b)})
       ${kind ? sql`AND t.kind = ${kind}` : sql``}
       ${provs.length ? sql`AND t.provider_keys && ${provs.map((p) => `${c.region}:${p}`)}::text[]` : sql``}
       AND (t.id IN (SELECT title_id FROM want WHERE device_id IN (${a}, ${b}))
@@ -263,7 +263,7 @@ export async function togetherForYou(c: Ctx, a: string, b: string, kind: Kind | 
         ) x GROUP BY 1
       )
       SELECT ${card(c)} FROM titles t
-      WHERE ${c.region} = ANY(t.regions) AND t.id NOT IN (${pairSeen(a, b)})
+      WHERE t.regions @> ARRAY[${c.region}]::text[] AND t.id NOT IN (${pairSeen(a, b)})
         AND t.id NOT IN (SELECT title_id FROM follows WHERE device_id IN (${a}, ${b}))
         ${exclude.length ? sql`AND t.id <> ALL(${exclude}::int[])` : sql``}
         ${kind ? sql`AND t.kind = ${kind}` : sql``}

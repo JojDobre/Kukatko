@@ -23,7 +23,7 @@ const fixedKind = (type: ChartType, k: ChartOpts["kind"]) => (type === "best-tv"
 function conds(c: Ctx, o: ChartOpts, kind: "tv" | "movie" | null) {
   const y = new Date().getFullYear();
   const p = o.period;
-  return sql`${c.region} = ANY(t.regions)
+  return sql`t.regions @> ARRAY[${c.region}]::text[]
     ${kind ? sql`AND t.kind = ${kind}` : sql``}
     ${o.providers.length ? sql`AND t.provider_keys && ${o.providers.map((x) => `${c.region}:${x}`)}::text[]` : sql``}
     ${o.genre?.length ? sql`AND t.genre_ids && ${o.genre}::int[]` : sql``}
@@ -40,7 +40,7 @@ export function chartList(c: Ctx, type: ChartType, o: ChartOpts): Promise<ChartI
       case "best": case "best-tv": case "best-movies":
         return sql<ChartItem[]>`SELECT ${card(c)} FROM titles t
           WHERE t.score IS NOT NULL AND (t.tmdb_votes >= 50 OR t.imdb_votes >= 1000) AND ${conds(c, o, kind)}
-          ORDER BY t.score DESC, t.popularity DESC LIMIT ${o.limit}`;
+          ORDER BY t.score DESC NULLS LAST, t.popularity DESC LIMIT ${o.limit}`;
       case "trending":
         // Rast popularity za 7 dní; kým história nie je, zoradí sa podľa popularity.
         return sql<ChartItem[]>`

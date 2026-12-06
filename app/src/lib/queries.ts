@@ -42,7 +42,7 @@ export const card = (c: Ctx) => sql`t.id, t.kind, t.tmdb_id,
   (SELECT e.names->>${c.lang} FROM episodes e WHERE e.title_id = t.id
      AND e.season = (t.next_ep->>'season')::int AND e.episode = (t.next_ep->>'episode')::int) AS next_ep_name`;
 
-const inRegion = (c: Ctx) => sql`${c.region} = ANY(t.regions)`;
+const inRegion = (c: Ctx) => sql`t.regions @> ARRAY[${c.region}]::text[]`;
 const onProviders = (c: Ctx, providers: number[]) =>
   providers.length ? sql`AND t.provider_keys && ${providers.map((p) => `${c.region}:${p}`)}::text[]` : sql``;
 
@@ -113,7 +113,7 @@ async function catalogRaw(c: Ctx, o: CatalogOpts) {
 export function upcoming(c: Ctx, limit: number, providers: number[] = [], ids?: number[], days?: number) {
   const today = todayISO();
   const q = () => sql<Card[]>`SELECT ${card(c)} FROM titles t
-    WHERE t.kind = 'tv' AND t.next_air_date >= ${today} AND ${inRegion(c)} ${onProviders(c, providers)}
+    WHERE t.kind = 'tv' AND t.next_ep IS NOT NULL AND t.next_air_date >= ${today} AND ${inRegion(c)} ${onProviders(c, providers)}
       ${days != null ? sql`AND t.next_air_date <= ${addDaysISO(today, days)}` : sql``}
       ${ids ? sql`AND t.id = ANY(${ids}::int[])` : sql``}
     ORDER BY t.next_air_date, t.popularity DESC LIMIT ${limit}`;
@@ -124,7 +124,7 @@ export function topRated(c: Ctx, kind: Kind | null, limit: number, providers: nu
   return cached(`top:${c.lang}:${kind}:${limit}:${providers}`, TTL, () => sql<Card[]>`SELECT ${card(c)} FROM titles t
     WHERE t.score IS NOT NULL AND ${inRegion(c)} ${kind ? sql`AND t.kind = ${kind}` : sql``} ${onProviders(c, providers)}
       AND (t.tmdb_votes >= 50 OR t.imdb_votes >= 1000)
-    ORDER BY t.score DESC, t.popularity DESC LIMIT ${limit}`);
+    ORDER BY t.score DESC NULLS LAST, t.popularity DESC LIMIT ${limit}`);
 }
 
 /** Najpopulárnejšie práve teraz (podľa popularity v TMDB). */
@@ -220,9 +220,7 @@ const likeOf = (q: string) => `%${q.replace(/[%_\\]/g, (m) => "\\" + m)}%`;
 export function search(c: Ctx, q: string, limit = 40) {
   const like = likeOf(q);
   return sql<Card[]>`SELECT ${card(c)} FROM titles t
-    WHERE t.original_name ILIKE ${like}
-       OR EXISTS (SELECT 1 FROM jsonb_each(t.i18n) x WHERE x.value->>'name' ILIKE ${like})
-       OR EXISTS (SELECT 1 FROM jsonb_array_elements(t."cast") cc WHERE cc->>'name' ILIKE ${like})
+    WHERE t.search_names LIKE lower(${like}) OR t.search_cast LIKE lower(${like})
     ORDER BY (coalesce(t.i18n->${c.lang}->>'name', t.original_name) ILIKE ${q + "%"}) DESC,
              (${c.region} = ANY(t.regions)) DESC, t.popularity DESC LIMIT ${limit}`;
 }
@@ -232,7 +230,7 @@ export function searchPeople(q: string, limit = 12) {
     SELECT x.id, x.name, x.profile_path, p.slug FROM (
       SELECT DISTINCT ON ((cc->>'id')::int) (cc->>'id')::int AS id, cc->>'name' AS name, cc->>'profile_path' AS profile_path, t.popularity
       FROM titles t, jsonb_array_elements(t."cast") cc
-      WHERE cc->>'name' ILIKE ${likeOf(q)} AND cc ? 'id'
+      WHERE t.search_cast LIKE lower(${likeOf(q)}) AND cc->>'name' ILIKE ${likeOf(q)} AND cc ? 'id'
       ORDER BY (cc->>'id')::int, t.popularity DESC
     ) x LEFT JOIN people p ON p.id = x.id ORDER BY x.popularity DESC LIMIT ${limit}`;
 }

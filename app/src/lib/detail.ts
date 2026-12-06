@@ -1,5 +1,6 @@
 /** Dopyty pre nové stránky detailu (titul, epizóda, podobné). */
 import { sql } from "./db";
+import { cached, TTL } from "./cache";
 import { card, type Card, type Ctx, type TitleFull } from "./queries";
 import type { Kind } from "./tmdb";
 
@@ -40,7 +41,7 @@ export async function collectionParts(t: TitleFull, c: Ctx): Promise<{ name: str
   const col = t.collection;
   if (!col?.parts || col.parts.length < 2) return null;
   const ids = col.parts.map((p) => p.tmdb_id);
-  const cards = await sql<Card[]>`SELECT ${card(c)} FROM titles t WHERE t.kind = 'movie' AND t.tmdb_id = ANY(${ids}::int[])`;
+  const cards = await cached(`col:${c.lang}:${c.region}:${ids}`, TTL, () => sql<Card[]>`SELECT ${card(c)} FROM titles t WHERE t.kind = 'movie' AND t.tmdb_id = ANY(${ids}::int[])`);
   const by = new Map(cards.map((x) => [x.tmdb_id, x]));
   return {
     name: col.name,
@@ -51,23 +52,25 @@ export async function collectionParts(t: TitleFull, c: Ctx): Promise<{ name: str
 /** Ďalšie tituly od rovnakých tvorcov (tvorca seriálu / režisér filmu). */
 export function sameCreators(t: TitleFull, c: Ctx, limit = 8) {
   if (!t.creators.length) return Promise.resolve([] as (Card & { by: string })[]);
-  return sql<(Card & { by: string })[]>`SELECT ${card(c)},
+  return cached(`same:${c.lang}:${c.region}:${t.id}:${limit}`, TTL, () => sql<(Card & { by: string })[]>`SELECT ${card(c)},
       (SELECT x FROM unnest(t.creators) x WHERE x = ANY(${t.creators}::text[]) LIMIT 1) AS by
     FROM titles t WHERE t.id <> ${t.id} AND t.creators && ${t.creators}::text[]
-    ORDER BY (${c.region} = ANY(t.regions)) DESC, t.popularity DESC LIMIT ${limit}`;
+    ORDER BY (${c.region} = ANY(t.regions)) DESC, t.popularity DESC LIMIT ${limit}`);
 }
 
 /** „Kde ich ešte poznáš“: pre prvých hercov ďalšie tituly z katalógu, v ktorých hrali. */
 export async function castElsewhere(t: TitleFull, c: Ctx, people = 4, per = 4) {
   const top = t.cast.slice(0, people);
   if (!top.length) return [];
-  const rows = await sql<(Card & { pid: number; character: string | null })[]>`
-    SELECT * FROM (
-      SELECT ${card(c)}, (cc->>'id')::int AS pid, cc->>'character' AS character,
-        row_number() OVER (PARTITION BY (cc->>'id')::int ORDER BY (${c.region} = ANY(t.regions)) DESC, t.popularity DESC) AS rn
-      FROM titles t, jsonb_array_elements(t."cast") cc
-      WHERE t.id <> ${t.id} AND (cc->>'id')::int = ANY(${top.map((p) => p.id)}::int[])
-    ) x WHERE rn <= ${per}`;
+  // Pre každého herca zvlášť cez GIN index na "cast" (@>), nie prechodom celej tabuľky.
+  const rows = await cached(`else:${c.lang}:${c.region}:${t.id}:${people}:${per}`, TTL, () => sql<(Card & { pid: number; character: string | null })[]>`
+    SELECT x.* FROM unnest(${top.map((p) => p.id)}::int[]) AS p(pid), LATERAL (
+      SELECT ${card(c)}, p.pid,
+        (SELECT cc->>'character' FROM jsonb_array_elements(t."cast") cc WHERE (cc->>'id')::int = p.pid LIMIT 1) AS character
+      FROM titles t
+      WHERE t.id <> ${t.id} AND t."cast" @> jsonb_build_array(jsonb_build_object('id', p.pid))
+      ORDER BY (${c.region} = ANY(t.regions)) DESC, t.popularity DESC LIMIT ${per}
+    ) x`);
   return top
     .map((p) => ({ person: p, titles: rows.filter((r) => r.pid === p.id) }))
     .filter((x) => x.titles.length > 0);
@@ -99,10 +102,10 @@ export function similarTo(t: TitleFull, c: Ctx, o: { limit?: number; kind?: Kind
   const recs = t.recs ?? [];
   const kind = o.kind ?? t.kind;
   const provs = o.providers ?? [];
-  return sql<SimilarCard[]>`SELECT ${card(c)},
+  return cached(`sim:${c.lang}:${c.region}:${t.id}:${kind}:${provs}:${o.exclude ?? ""}:${o.limit ?? 6}`, TTL, () => sql<SimilarCard[]>`SELECT ${card(c)},
       ARRAY(SELECT unnest(t.genre_ids) INTERSECT SELECT unnest(${g}::int[])) AS shared
     FROM titles t
-    WHERE t.id <> ${t.id} AND ${c.region} = ANY(t.regions)
+    WHERE t.id <> ${t.id} AND t.regions @> ARRAY[${c.region}]::text[]
       ${kind === "all" ? sql`` : sql`AND t.kind = ${kind}`}
       AND (t.genre_ids && ${g}::int[] OR (t.kind = ${t.kind} AND t.tmdb_id = ANY(${recs}::int[])))
       ${provs.length ? sql`AND t.provider_keys && ${provs.map((p) => `${c.region}:${p}`)}::text[]` : sql``}
@@ -110,7 +113,7 @@ export function similarTo(t: TitleFull, c: Ctx, o: { limit?: number; kind?: Kind
     ORDER BY (t.kind = ${t.kind} AND t.tmdb_id = ANY(${recs}::int[])) DESC,
       cardinality(ARRAY(SELECT unnest(t.genre_ids) INTERSECT SELECT unnest(${g}::int[]))) DESC,
       t.score DESC NULLS LAST, t.popularity DESC
-    LIMIT ${o.limit ?? 6}`;
+    LIMIT ${o.limit ?? 6}`);
 }
 
 /** Karty detailu titulu (?tab=…). */
