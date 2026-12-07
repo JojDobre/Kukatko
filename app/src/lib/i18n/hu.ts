@@ -106,6 +106,9 @@ const hu: Dict = {
     synced: { one: "Szinkronizálva {n} eszközön", few: "Szinkronizálva {n} eszközön", many: "Szinkronizálva {n} eszközön", other: "Szinkronizálva {n} eszközön" },
     loginOk: "Bejelentkeztél. A listád most már a fiókodban van.", loginError: "A bejelentkezés nem sikerült. Próbáld újra.",
     logout: "Kijelentkezés", logoutText: "Az adataid a fiókodban maradnak. Ez az eszköz üres listával indul, amíg újra be nem jelentkezel.",
+    deleteTitle: "Fiók és adatok törlése", deleteText: "Véglegesen törli a fiókodat (név, e-mail, fotó) és minden adatodat: követett címek, megnézett epizódok, értékelések, kritikák és beállítások. Nem vonható vissza.",
+    deleteConfirm: "Biztosan véglegesen törlöd a fiókot és minden adatot?", deleteBtn: "Végleges törlés", deleteDone: "Az adataid törölve.",
+    deletePremium: "Ez nem mondja le a Prémium előfizetést. Mondd le a Google Playen (Fizetések és előfizetések).",
     gContent: "Tartalom", gApp: "Alkalmazás", gData: "Adatok", on: "Be", off: "Ki", allPlatforms: "Mind",
   },
   premium: {
@@ -162,7 +165,7 @@ const hu: Dict = {
       },
       {
         q: "Hogyan törölhetem az adataimat?",
-        a: "Írj nekünk (ha be vagy jelentkezve, a fiókod e-mail-címéről), és töröljük az eszközt, a fiókot, valamint minden értékelést és véleményt. A csak a böngészőben tárolt adatokat az oldal adatainak törlésével távolíthatod el.",
+        a: "A Profilban koppints a „Fiók és adatok törlése” gombra, és minden azonnal véglegesen törlődik. Vagy írj nekünk (ha be vagy jelentkezve, a fiókod e-mail-címéről), és töröljük az eszközt, a fiókot, valamint minden értékelést és véleményt. A csak a böngészőben tárolt adatokat az oldal adatainak törlésével távolíthatod el.",
       },
     ],
     legal: [

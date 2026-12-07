@@ -4,9 +4,9 @@ import { SITE } from "@/lib/site";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: `${SITE}: kde pozerať seriály`,
+    name: `${SITE}: kde pozerať seriály a filmy`,
     short_name: SITE,
-    description: "Kde pozerať seriály, hodnotenia a upozornenia na nové epizódy.",
+    description: "Kde pozerať seriály a filmy, hodnotenia a upozornenia na nové epizódy.",
     lang: "sk",
     start_url: "/?zdroj=app",
     scope: "/",
@@ -21,8 +21,8 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/icons/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
     shortcuts: [
-      { name: "Sledujem", url: "/sledujem", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
-      { name: "Hľadať", url: "/hladat", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+      { name: "Sledujem", url: "/watchlist", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+      { name: "Hľadať", url: "/search", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
     ],
   };
 }

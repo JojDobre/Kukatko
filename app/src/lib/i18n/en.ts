@@ -106,6 +106,9 @@ const en: Dict = {
     synced: { one: "Synced on {n} device", few: "Synced on {n} devices", many: "Synced on {n} devices", other: "Synced on {n} devices" },
     loginOk: "You're signed in. Your list is now saved to your account.", loginError: "Sign-in failed. Please try again.",
     logout: "Sign out", logoutText: "Your data stays in your account. This device will start with an empty list until you sign in again.",
+    deleteTitle: "Delete account and data", deleteText: "Permanently deletes your account (name, email, photo) and all your data: followed titles, watched episodes, ratings, reviews and settings. This cannot be undone.",
+    deleteConfirm: "Permanently delete your account and all data?", deleteBtn: "Delete permanently", deleteDone: "Your data has been deleted.",
+    deletePremium: "This does not cancel your Premium subscription. Cancel it in Google Play (Payments & subscriptions).",
     gContent: "Content", gApp: "App", gData: "Data", on: "On", off: "Off", allPlatforms: "All",
   },
   premium: {
@@ -165,7 +168,7 @@ const en: Dict = {
       },
       {
         q: "How do I delete my data?",
-        a: "Write to us (if you're signed in, from your account's email) and we'll delete your device, account and all ratings and reviews. Data stored only in your browser is removed by clearing the site's data.",
+        a: "In Profile, tap “Delete account and data” and everything is deleted permanently right away. Or write to us (if you're signed in, from your account's email) and we'll delete your device, account and all ratings and reviews. Data stored only in your browser is removed by clearing the site's data.",
       },
     ],
     legal: [

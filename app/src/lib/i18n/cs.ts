@@ -106,6 +106,9 @@ const cs: Dict = {
     synced: { one: "Synchronizováno na {n} zařízení", few: "Synchronizováno na {n} zařízeních", many: "Synchronizováno na {n} zařízeních", other: "Synchronizováno na {n} zařízeních" },
     loginOk: "Přihlášení proběhlo. Tvůj seznam je teď uložený v účtu.", loginError: "Přihlášení se nepodařilo. Zkus to znovu.",
     logout: "Odhlásit se", logoutText: "Tvoje údaje zůstanou v účtu. Toto zařízení začne s prázdným seznamem, dokud se znovu nepřihlásíš.",
+    deleteTitle: "Smazat účet a údaje", deleteText: "Trvale smaže tvůj účet (jméno, e-mail, fotku) a všechny údaje: sledované, zhlédnuté epizody, hodnocení, recenze a nastavení. Nelze to vrátit.",
+    deleteConfirm: "Opravdu trvale smazat účet a všechny údaje?", deleteBtn: "Smazat trvale", deleteDone: "Údaje byly smazány.",
+    deletePremium: "Předplatné Prémium se tím nezruší. Zruš ho v Google Play (Platby a předplatná).",
     gContent: "Obsah", gApp: "Aplikace", gData: "Údaje", on: "Zapnuto", off: "Vypnuto", allPlatforms: "Všechny",
   },
   premium: {
@@ -165,7 +168,7 @@ const cs: Dict = {
       },
       {
         q: "Jak smažu svoje údaje?",
-        a: "Napiš nám (pokud jsi přihlášený, z e-mailu svého účtu) a smažeme zařízení, účet i všechna hodnocení a recenze. Údaje uložené jen v prohlížeči smažeš vymazáním dat stránky.",
+        a: "V Profilu klikni na „Smazat účet a údaje“ a vše se trvale smaže hned. Nebo nám napiš (pokud jsi přihlášený, z e-mailu svého účtu) a smažeme zařízení, účet i všechna hodnocení a recenze. Údaje uložené jen v prohlížeči smažeš vymazáním dat stránky.",
       },
     ],
     legal: [

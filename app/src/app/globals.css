@@ -1522,3 +1522,10 @@ a.kf:hover b{color:var(--accent)}
 .skel .sk-list i{height:48px}
 @keyframes skShine{to{background-position:-200% 0}}
 @media (prefers-reduced-motion:reduce){.skel i,.skel .sk-hero{animation:none}}
+/* Pruh načítania pri prechode na inú stránku (NavProgress). */
+.navprog{position:fixed;top:0;left:0;right:0;height:3px;z-index:200;pointer-events:none;opacity:0;transition:opacity .2s .1s}
+.navprog i{display:block;height:100%;width:100%;background:var(--accent);transform:scaleX(0);transform-origin:0 50%;box-shadow:0 0 8px var(--accent)}
+.navprog.on{opacity:1;transition:opacity .1s}
+.navprog.on i{animation:navprog 8s cubic-bezier(.1,.7,.2,1) forwards}
+@keyframes navprog{0%{transform:scaleX(0)}10%{transform:scaleX(.35)}100%{transform:scaleX(.92)}}
+@media (prefers-reduced-motion:reduce){.navprog.on i{animation:none;transform:scaleX(.6)}}

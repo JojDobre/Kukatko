@@ -106,6 +106,9 @@ const pl: Dict = {
     synced: { one: "Zsynchronizowano na {n} urządzeniu", few: "Zsynchronizowano na {n} urządzeniach", many: "Zsynchronizowano na {n} urządzeniach", other: "Zsynchronizowano na {n} urządzeniach" },
     loginOk: "Zalogowano. Twoja lista jest teraz zapisana na koncie.", loginError: "Logowanie nie powiodło się. Spróbuj ponownie.",
     logout: "Wyloguj się", logoutText: "Twoje dane zostaną na koncie. To urządzenie zacznie z pustą listą, dopóki się ponownie nie zalogujesz.",
+    deleteTitle: "Usuń konto i dane", deleteText: "Trwale usuwa twoje konto (imię, e-mail, zdjęcie) i wszystkie dane: obserwowane tytuły, obejrzane odcinki, oceny, recenzje i ustawienia. Tego nie można cofnąć.",
+    deleteConfirm: "Na pewno trwale usunąć konto i wszystkie dane?", deleteBtn: "Usuń trwale", deleteDone: "Dane zostały usunięte.",
+    deletePremium: "To nie anuluje subskrypcji Premium. Anuluj ją w Google Play (Płatności i subskrypcje).",
     gContent: "Treści", gApp: "Aplikacja", gData: "Dane", on: "Włączone", off: "Wyłączone", allPlatforms: "Wszystkie",
   },
   premium: {
@@ -165,7 +168,7 @@ const pl: Dict = {
       },
       {
         q: "Jak usunąć moje dane?",
-        a: "Napisz do nas (jeśli jesteś zalogowany, z e-maila konta), a usuniemy urządzenie, konto i wszystkie oceny i recenzje. Dane zapisane tylko w przeglądarce usuniesz, czyszcząc dane strony.",
+        a: "W Profilu kliknij „Usuń konto i dane”, a wszystko zostanie od razu trwale usunięte. Albo napisz do nas (jeśli jesteś zalogowany, z e-maila konta), a usuniemy urządzenie, konto i wszystkie oceny i recenzje. Dane zapisane tylko w przeglądarce usuniesz, czyszcząc dane strony.",
       },
     ],
     legal: [

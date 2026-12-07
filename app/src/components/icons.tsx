@@ -73,6 +73,7 @@ export const GoogleG = () => (
 export const Share = () => <I d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 13v6h14v-6" />;
 export const Refresh = () => <I d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5" />;
 export const Home = () => <I d="M4 11l8-7 8 7v9h-5v-6h-6v6H4z" />;
+export const Trash = () => <I d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" />;
 export const Shield = () => <I d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" />;
 export const Mail = () => <I d="M3 5h18v14H3zM4 7l8 6 8-6" />;
 export const Msg = () => <I d="M4 5h16v11H9l-5 4z" />;
