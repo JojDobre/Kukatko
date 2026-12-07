@@ -60,6 +60,9 @@ jobs:
           SDKM="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
           yes | "$SDKM" --licenses > /dev/null || true
           "$SDKM" "build-tools;${BUILD_TOOLS}" "platforms;${PLATFORM}" "platform-tools" > /dev/null
+          # Bubblewrap hľadá nástroje v <SDK>/bin, runner ich má v cmdline-tools/latest/bin.
+          [ -e "${ANDROID_HOME}/bin" ] || sudo ln -s "${ANDROID_HOME}/cmdline-tools/latest/bin" "${ANDROID_HOME}/bin"
+          ls "${ANDROID_HOME}/build-tools/${BUILD_TOOLS}/apksigner" > /dev/null
 
       - name: Bubblewrap
         run: |
