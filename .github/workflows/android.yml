@@ -73,7 +73,7 @@ jobs:
       - name: Verzia
         working-directory: android
         env:
-          NAME: ${{ inputs.version_name || '0.0.0-test' }}
+          NAME: ${{ inputs.version_name || '0.0.0' }}
           CODE: ${{ inputs.version_code || github.run_number }}
           ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
