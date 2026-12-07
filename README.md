@@ -1,4 +1,4 @@
-# Kukátko
+# Seeno
 
 Katalóg seriálov a filmov: kde ich pozerať, hodnotenia z IMDb, TMDB a Rotten Tomatoes, upozornenia na nové epizódy a na príchody a odchody z platforiem. Šesť jazykových verzií. Všetko sa plní automaticky.
 
@@ -103,9 +103,9 @@ docker compose run --rm --no-deps worker node node_modules/tsx/dist/cli.mjs work
 
 ### 3b. VPS, na ktorom už bežia iné projekty
 
-Kukátko beží v samostatných kontajneroch (názvy začínajú `kukatko-`) a s vlastnou databázou, takže sa s inými projektmi nebije. Treba len vyriešiť, kto bude obsluhovať porty 80 a 443:
+Seeno beží v samostatných kontajneroch (názvy začínajú `kukatko-`) a s vlastnou databázou, takže sa s inými projektmi nebije. Treba len vyriešiť, kto bude obsluhovať porty 80 a 443:
 
-- **Na VPS ešte nebeží web server:** nechaj v `.env` `COMPOSE_PROFILES=caddy`. Kukátko si spustí Caddy a samo vybaví HTTPS.
+- **Na VPS ešte nebeží web server:** nechaj v `.env` `COMPOSE_PROFILES=caddy`. Seeno si spustí Caddy a samo vybaví HTTPS.
 - **Už máš nginx, Caddy alebo Traefik:** nastav `COMPOSE_PROFILES=` (prázdne). Web bude počúvať len na `127.0.0.1:3010` (zmeníš cez `WEB_PORT`) a v tvojom web serveri pridáš doménu, ktorá naň presmeruje. Ukážka pre nginx:
 
   ```nginx
@@ -212,7 +212,7 @@ Vlastné cookies webu sú len funkčné (id zariadenia, jazyk, vybrané platform
 ### Prihlásenie cez Google (voliteľné)
 Podrobný návod krok po kroku (aj pre Prémium cez Google Play): [docs/google-prihlasenie-a-platby.md](docs/google-prihlasenie-a-platby.md).
 
-Bez prihlásenia funguje Kukátko ako doteraz: všetko sa ukladá k zariadeniu. Prihlásenie cez Google pridá účet, takže zoznam je na všetkých zariadeniach.
+Bez prihlásenia funguje Seeno ako doteraz: všetko sa ukladá k zariadeniu. Prihlásenie cez Google pridá účet, takže zoznam je na všetkých zariadeniach.
 
 1. V [Google Cloud Console](https://console.cloud.google.com) vytvor projekt a v *APIs & Services → OAuth consent screen* vyplň názov appky, logo a odkaz na `/about` (zásady ochrany súkromia). Rozsahy stačia `openid`, `email`, `profile`.
 2. V *Credentials → Create credentials → OAuth client ID* zvoľ *Web application* a ako *Authorized redirect URI* zadaj `https://tvojadomena.sk/api/auth/google/callback`.
@@ -263,7 +263,7 @@ Web je PWA, takže appka je len obal okolo webu (Trusted Web Activity). Zmeny na
    ```bash
    bubblewrap init --manifest https://tvojadomena.sk/manifest.webmanifest
    ```
-   Ako *package name* zadaj napr. `sk.kukatko.app`. Bubblewrap vytvorí aj podpisový kľúč. **Kľúč a heslo si zálohuj.** Bez nich appku už neaktualizuješ.
+   Ako *package name* zadaj napr. `eu.renak.seeno`. Bubblewrap vytvorí aj podpisový kľúč. **Kľúč a heslo si zálohuj.** Bez nich appku už neaktualizuješ.
 3. Zostav appku:
    ```bash
    bubblewrap build
@@ -335,4 +335,4 @@ Výsledok posledného behu je v tabuľke `kv` pod kľúčom `last_tv_import`. Mo
 - **Recenzie z TMDB** sú len v angličtine (TMDB iné jazyky takmer nemá) a neprekladajú sa. Rotten Tomatoes ani IMDb verejné API na recenzie nemajú.
 - **Najpopulárnejšie na platforme** je podľa popularity z TMDB, nie oficiálne Top 10 platformy (to verejne dostupné nie je).
 - **Filmové série** (diely, aj ohlásené) sú len pre filmy, TMDB „kolekcie“ pre seriály a spin-offy nemá.
-- **Odchody z platforiem:** TMDB ani JustWatch zadarmo neposkytujú dátum, kedy titul z platformy odíde. Kukátko preto hlási odchod až vtedy, keď titul na platforme už nie je (po dvoch synchronizáciách, aby nechodili falošné upozornenia). Preto má stránka platformy sekciu „Nedávno odišlo“, nie „Čoskoro odchádza“.
+- **Odchody z platforiem:** TMDB ani JustWatch zadarmo neposkytujú dátum, kedy titul z platformy odíde. Seeno preto hlási odchod až vtedy, keď titul na platforme už nie je (po dvoch synchronizáciách, aby nechodili falošné upozornenia). Preto má stránka platformy sekciu „Nedávno odišlo“, nie „Čoskoro odchádza“.

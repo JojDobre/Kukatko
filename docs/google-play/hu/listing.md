@@ -2,10 +2,10 @@
 
 Skopíruj obsah blokov do Play Console. Dĺžky sú overené (limit v zátvorke).
 
-## Názov aplikácie (28/30)
+## Názov aplikácie (26/30)
 
 ```
-Kukátko: sorozatok és filmek
+Seeno: sorozatok és filmek
 ```
 
 ## Krátky popis (75/80)
@@ -14,14 +14,14 @@ Kukátko: sorozatok és filmek
 Megmutatja, hol nézheted a sorozatokat és filmeket. Epizódnaptár és tippek.
 ```
 
-## Úplný popis (1640/4000)
+## Úplný popis (1634/4000)
 
 ```
-A Kukátko megmutatja, melyik streamingszolgáltatón találod meg a sorozatot vagy filmet, amit látni szeretnél. És gondoskodik róla, hogy egy új epizódról se maradj le.
+A Seeno megmutatja, melyik streamingszolgáltatón találod meg a sorozatot vagy filmet, amit látni szeretnél. És gondoskodik róla, hogy egy új epizódról se maradj le.
 
 HOL NÉZHETED
 • Minden címnél látod, mely szolgáltatókon érhető el az országodban
-• Válaszd ki, mire fizetsz elő, és a Kukátko főleg azt mutatja, amit tényleg megnézhetsz
+• Válaszd ki, mire fizetsz elő, és a Seeno főleg azt mutatja, amit tényleg megnézhetsz
 • IMDb, Rotten Tomatoes és TMDB értékelések egy helyen
 
 KÖVESD A SOROZATAIDAT
@@ -46,21 +46,21 @@ TOVÁBBI
 • Regisztráció nélkül is működik. A Google-bejelentkezés opcionális, és az eszközök közötti szinkronizálásra szolgál
 • Magyar, szlovák, cseh, angol, lengyel és német nyelven
 
-A Kukátko nem kapcsolódik egyetlen streamingszolgáltatóhoz sem, és semmit nem játszik le. Csak megmutatja, hol találod a címet.
+A Seeno nem kapcsolódik egyetlen streamingszolgáltatóhoz sem, és semmit nem játszik le. Csak megmutatja, hol találod a címet.
 
 A filmek és sorozatok adatait a TMDB biztosítja. Ez a termék a TMDB API-t használja, de a TMDB nem hagyta jóvá és nem tanúsította. Az elérhetőségi adatok a JustWatch-tól származnak.
 ```
 
-## Poznámky k vydaniu (145/500)
+## Poznámky k vydaniu (143/500)
 
 ```
 <hu>
-A Kukátko első kiadása a Google Playen. Nézd meg, hol érhetők el a sorozatok és filmek, pipáld ki a részeket, és ne maradj le egy premierről sem.
+A Seeno első kiadása a Google Playen. Nézd meg, hol érhetők el a sorozatok és filmek, pipáld ki a részeket, és ne maradj le egy premierről sem.
 </hu>
 ```
 
 ## Grafika v tomto priečinku
 
-- `1-home.jpg` až `8-stats.jpg`: snímky telefónu 1080×1920 (nahraj v tomto poradí)
-- `feature-graphic.jpg`: hlavný obrázok 1024×500
+- `1-home.png` až `8-stats.png`: snímky telefónu 1080×1920 (nahraj v tomto poradí)
+- `feature-graphic.png`: hlavný obrázok 1024×500
 - ikona je spoločná: `../icon-512.png`

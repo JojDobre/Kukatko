@@ -5,7 +5,7 @@ Návod, ako zapnúť dve veci, ktoré sú v kóde hotové, ale potrebujú tvoje 
 1. **Prihlásenie cez Google:** užívateľ má účet a jeho zoznam je na všetkých zariadeniach.
 2. **Prémium cez Google Play:** mesačné predplatné 1,99 € bez reklám, ktoré sa platí v Android appke cez Google Play.
 
-Obe veci sú voliteľné. Kým ich nezapneš, Kukátko funguje ako doteraz: bez účtov a bez platieb.
+Obe veci sú voliteľné. Kým ich nezapneš, Seeno funguje ako doteraz: bez účtov a bez platieb.
 
 V návode používam doménu `kukatko.renak.eu`. Ak web presunieš na inú doménu, zmeň ju všade, kde sa v návode vyskytuje.
 
@@ -29,9 +29,9 @@ Odporúčané poradie: najprv **časť A (prihlásenie)**, lebo sa dá vyskúša
 
 ### A1. Projekt v Google Cloud
 
-1. Otvor <https://console.cloud.google.com> a prihlás sa Google účtom, pod ktorým chceš Kukátko spravovať. Ideálne ten istý účet, ktorý máš v Play Console.
+1. Otvor <https://console.cloud.google.com> a prihlás sa Google účtom, pod ktorým chceš Seeno spravovať. Ideálne ten istý účet, ktorý máš v Play Console.
 2. Hore vľavo klikni na výber projektu, potom **New project**.
-3. Názov napr. `Kukatko` a klikni **Create**.
+3. Názov napr. `Seeno` a klikni **Create**.
 4. Skontroluj, že máš tento projekt hore vybratý. Všetky ďalšie kroky robíš v ňom.
 
 ### A2. Prihlasovacia obrazovka (OAuth consent screen)
@@ -41,7 +41,7 @@ Toto je okno, ktoré užívateľ uvidí pri „Prihlásiť sa cez Google“.
 1. V menu otvor **APIs & Services → OAuth consent screen**. V novšom rozhraní sa to volá **Google Auth Platform → Branding**.
 2. Klikni **Get started**, prípadne **Configure**.
 3. Vyplň:
-   - **App name:** `Kukátko`
+   - **App name:** `Seeno`
    - **User support email:** tvoj e-mail
    - **Audience / User type:** **External**
    - **Contact information:** tvoj e-mail
@@ -50,7 +50,7 @@ Toto je okno, ktoré užívateľ uvidí pri „Prihlásiť sa cez Google“.
    - **Application home page:** `https://kukatko.renak.eu`
    - **Privacy policy link:** `https://kukatko.renak.eu/about`
    - **Authorized domains:** `renak.eu`
-5. V časti **Data access / Scopes** pridaj len tieto tri rozsahy. Viac netreba, Kukátko nič iné nečíta.
+5. V časti **Data access / Scopes** pridaj len tieto tri rozsahy. Viac netreba, Seeno nič iné nečíta.
    - `openid`
    - `.../auth/userinfo.email`
    - `.../auth/userinfo.profile`
@@ -63,7 +63,7 @@ Toto je okno, ktoré užívateľ uvidí pri „Prihlásiť sa cez Google“.
 1. Otvor **APIs & Services → Credentials**, v novšom rozhraní **Google Auth Platform → Clients**.
 2. Klikni **Create credentials → OAuth client ID**, prípadne **Create client**.
 3. **Application type:** **Web application**.
-4. **Name:** `Kukatko web`.
+4. **Name:** `Seeno web`.
 5. **Authorized JavaScript origins:** netreba nič.
 6. **Authorized redirect URIs:** pridaj presne túto adresu:
    ```
@@ -75,7 +75,7 @@ Toto je okno, ktoré užívateľ uvidí pri „Prihlásiť sa cez Google“.
 
 ### A4. Nastavenie na serveri
 
-1. Na VPS otvor `.env` v priečinku Kukátka a doplň:
+1. Na VPS otvor `.env` v priečinku appky a doplň:
    ```env
    GOOGLE_CLIENT_ID=123456789-abc...apps.googleusercontent.com
    GOOGLE_CLIENT_SECRET=GOCSPX-...
@@ -161,16 +161,16 @@ Overenie: `twa-manifest.json` musí mať `"startUrl": "/?zdroj=app"` (Bubblewrap
 2. **Monetize with Play → Products → Subscriptions**, potom **Create subscription**.
 3. Vyplň:
    - **Product ID:** `premium`. Nedá sa neskôr zmeniť. Ak zvolíš iné, napíš ho do `PLAY_PRODUCT_ID` v `.env`.
-   - **Name:** `Kukátko bez reklám`
+   - **Name:** `Seeno bez reklám`
 4. Ulož a v predplatnom pridaj **Base plan**:
    - **Base plan ID:** napr. `mesacne`
    - **Type:** **Auto-renewing**
    - **Billing period:** **Monthly** (1 mesiac)
-   - **Grace period** nechaj predvolené. Počas neho Kukátko prémium nevypne.
+   - **Grace period** nechaj predvolené. Počas neho Seeno prémium nevypne.
    - **Price:** klikni **Set prices**, zadaj **1,99 EUR** a nechaj Google prepočítať ceny pre ostatné krajiny.
 5. Base plan **Activate**, potom aj celé predplatné **Activate**.
 
-Voliteľné: v base plane môžeš pridať **Offer**, napr. 7 dní zadarmo na vyskúšanie. Kukátko to zvládne bez zmeny kódu.
+Voliteľné: v base plane môžeš pridať **Offer**, napr. 7 dní zadarmo na vyskúšanie. Seeno to zvládne bez zmeny kódu.
 
 ### B3. Servisný účet (aby web vedel overiť platbu)
 
@@ -191,7 +191,7 @@ Web sa musí vedieť opýtať Google, či je nákup pravý. Na to slúži servis
 
 5. **Users and permissions → Invite new users**.
 6. Zadaj **e-mail servisného účtu** z kroku 4.
-7. V **App permissions** pridaj appku Kukátko a zaškrtni:
+7. V **App permissions** pridaj appku Seeno a zaškrtni:
    - **View app information and download bulk reports (read-only)**
    - **View financial data, orders, and cancellation survey responses**
    - **Manage orders and subscriptions**
@@ -215,7 +215,7 @@ Pozor: nové oprávnenia servisného účtu môžu začať fungovať až **po ni
    PREMIUM_PRICE_LABEL=1,99 €
    PLAY_PRODUCT_ID=premium
    GOOGLE_PLAY_SERVICE_ACCOUNT=ewogICJ0eXBlIjogInNlcnZpY2VfYWNjb3VudCIs...
-   TWA_PACKAGE=sk.kukatko.app
+   TWA_PACKAGE=eu.renak.seeno
    ```
    `TWA_PACKAGE` je *package name* appky z Bubblewrap. Pravdepodobne ho už máš kvôli `assetlinks.json`.
 3. Súbor JSON potom zo servera zmaž (`rm kukatko-play-xxxx.json`). V `.env` už je.
@@ -239,7 +239,7 @@ Pozor: nové oprávnenia servisného účtu môžu začať fungovať až **po ni
 5. Po nákupe sa v profile objaví **„Prémium je aktívne“** a reklamy zmiznú.
 6. Testovacie predplatné sa obnovuje zrýchlene: mesiac trvá **5 minút** a po 6 obnoveniach skončí. Dá sa tak overiť aj ranná kontrola vo workeri.
 7. Vyskúšaj aj:
-   - **Zrušenie:** Google Play, potom Platby a predplatné, Predplatné, Kukátko, Zrušiť. Prémium platí do konca zaplateného obdobia, potom ho worker ukončí.
+   - **Zrušenie:** Google Play, potom Platby a predplatné, Predplatné, Seeno, Zrušiť. Prémium platí do konca zaplateného obdobia, potom ho worker ukončí.
    - **Preinštalovanie appky:** po otvorení profilu sa prémium obnoví samo („Prémium obnovené z Google Play“).
    - **Web:** prihlás sa cez Google v appke aj na počítači. Prémium musí byť aktívne aj na webe.
 
@@ -267,14 +267,14 @@ PREMIUM_ENABLED=true
 PREMIUM_PRICE_LABEL=1,99 €
 PLAY_PRODUCT_ID=premium
 GOOGLE_PLAY_SERVICE_ACCOUNT=   # JSON kľúč servisného účtu v base64
-TWA_PACKAGE=sk.kukatko.app     # package name Android appky
+TWA_PACKAGE=eu.renak.seeno     # package name Android appky
 TWA_SHA256=                    # odtlačok podpisového kľúča (assetlinks.json)
 SITE_URL=https://kukatko.renak.eu
 ```
 
 ## Pravidlá Google, na ktoré treba myslieť
 
-- **Digitálne predplatné v Android appke sa musí platiť cez Google Play.** Preto Kukátko nemá žiadny iný platobný systém. Odkaz na nákup mimo Play by mohol viesť k stiahnutiu appky z obchodu.
+- **Digitálne predplatné v Android appke sa musí platiť cez Google Play.** Preto Seeno nemá žiadny iný platobný systém. Odkaz na nákup mimo Play by mohol viesť k stiahnutiu appky z obchodu.
 - **Poplatok Google:** z predplatného si Google berie **15 %** (pri predplatnom od prvého dňa). Z 1,99 € ti teda ostane približne 1,69 € (pred DPH, ktorú odvádza Google za teba).
 - **Zásady ochrany súkromia** (`/about`) musia spomínať prihlásenie cez Google a platby. Text je už doplnený vo všetkých 6 jazykoch.
 - V Play Console v časti **App content → Data safety** uveď, že appka zbiera **e-mail a meno** (pri prihlásení, na funkčnosť účtu) a **históriu nákupov** (spracúva Google Play).

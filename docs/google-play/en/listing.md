@@ -2,10 +2,10 @@
 
 Skopíruj obsah blokov do Play Console. Dĺžky sú overené (limit v zátvorke).
 
-## Názov aplikácie (26/30)
+## Názov aplikácie (24/30)
 
 ```
-Kukátko: Where to Watch TV
+Seeno: Where to Watch TV
 ```
 
 ## Krátky popis (76/80)
@@ -14,14 +14,14 @@ Kukátko: Where to Watch TV
 Find where to stream any show or movie. Episode calendar, tracking and tips.
 ```
 
-## Úplný popis (1510/4000)
+## Úplný popis (1504/4000)
 
 ```
-Kukátko tells you which streaming service has the show or movie you want to watch, and makes sure you never miss a new episode.
+Seeno tells you which streaming service has the show or movie you want to watch, and makes sure you never miss a new episode.
 
 WHERE TO WATCH
 • See which services carry each title in your country
-• Pick the services you pay for and Kukátko focuses on what you can actually watch
+• Pick the services you pay for and Seeno focuses on what you can actually watch
 • IMDb, Rotten Tomatoes and TMDB ratings in one place
 
 TRACK YOUR SHOWS
@@ -46,21 +46,21 @@ MORE
 • Works without an account. Google sign-in is optional and lets you sync between devices
 • English, Slovak, Czech, Polish, Hungarian and German
 
-Kukátko is not affiliated with any streaming service and does not play any video. It only shows you where to find a title.
+Seeno is not affiliated with any streaming service and does not play any video. It only shows you where to find a title.
 
 Movie and TV data is provided by TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming availability data is provided by JustWatch.
 ```
 
-## Poznámky k vydaniu (120/500)
+## Poznámky k vydaniu (118/500)
 
 ```
 <en>
-First release of Kukátko on Google Play. Find where to watch shows and movies, track episodes and never miss a premiere.
+First release of Seeno on Google Play. Find where to watch shows and movies, track episodes and never miss a premiere.
 </en>
 ```
 
 ## Grafika v tomto priečinku
 
-- `1-home.jpg` až `8-stats.jpg`: snímky telefónu 1080×1920 (nahraj v tomto poradí)
-- `feature-graphic.jpg`: hlavný obrázok 1024×500
+- `1-home.png` až `8-stats.png`: snímky telefónu 1080×1920 (nahraj v tomto poradí)
+- `feature-graphic.png`: hlavný obrázok 1024×500
 - ikona je spoločná: `../icon-512.png`

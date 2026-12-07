@@ -44,7 +44,7 @@ test("Import: neznámy formát vyhodí chybu", () => {
 });
 
 test("iCal: celodenné udalosti, escapovanie a zalamovanie riadkov", () => {
-  const ics = buildIcal("Kukátko", [{ uid: "tv-1-2-3@k", date: "2026-12-31", summary: "Dark S01E01, Geheimnisse; časť 1", url: "https://x.sk/a", description: "Netflix, HBO Max ".repeat(8) }],
+  const ics = buildIcal("Seeno", [{ uid: "tv-1-2-3@k", date: "2026-12-31", summary: "Dark S01E01, Geheimnisse; časť 1", url: "https://x.sk/a", description: "Netflix, HBO Max ".repeat(8) }],
     new Date("2026-11-22T10:00:00Z"));
   assert.match(ics, /^BEGIN:VCALENDAR\r\n/);
   assert.match(ics, /DTSTART;VALUE=DATE:20261231\r\nDTEND;VALUE=DATE:20270101/);

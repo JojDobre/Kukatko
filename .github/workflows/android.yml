@@ -1,0 +1,133 @@
+# Zostavenie Android appky (Trusted Web Activity cez Bubblewrap).
+# Spustenie: GitHub → Actions → Android → Run workflow. Výsledok (.aab pre Google Play a .apk na skúšku)
+# je v behu dole pod „Artifacts“.
+#
+# Podpisový kľúč je LEN v tajomstvách (Settings → Secrets and variables → Actions), nikdy v repozitári:
+#   ANDROID_KEYSTORE_B64       súbor android.keystore zakódovaný v base64
+#   ANDROID_KEYSTORE_PASSWORD  heslo ku keystore
+#   ANDROID_KEY_PASSWORD       heslo ku kľúču (ak je rovnaké, môže chýbať)
+#   ANDROID_KEY_ALIAS          alias kľúča (predvolene „upload“)
+# Bez nich sa appka podpíše dočasným kľúčom: dá sa nainštalovať na skúšku, ale NEDÁ sa nahrať do Google Play.
+name: Android
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: "Verzia appky, ktorú uvidia ľudia (napr. 1.0.1)"
+        required: true
+        default: "1.0.0"
+      version_code:
+        description: "Číslo zostavenia (musí stále rásť; prázdne = číslo behu)"
+        required: false
+        default: ""
+  push:
+    paths:
+      - "android/**"
+      - ".github/workflows/android.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  BUBBLEWRAP_VERSION: "1.27.0"
+  BUILD_TOOLS: "36.1.0"
+  PLATFORM: "android-36"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Android SDK (build-tools, platforma, licencie)
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "build-tools;${BUILD_TOOLS}" "platforms;${PLATFORM}" "platform-tools" > /dev/null
+
+      - name: Bubblewrap
+        run: |
+          npm install -g "@bubblewrap/cli@${BUBBLEWRAP_VERSION}"
+          mkdir -p ~/.bubblewrap
+          echo "{\"jdkPath\":\"${JAVA_HOME}\",\"androidSdkPath\":\"${ANDROID_HOME}\"}" > ~/.bubblewrap/config.json
+
+      - name: Verzia
+        working-directory: android
+        env:
+          NAME: ${{ inputs.version_name || '0.0.0-test' }}
+          CODE: ${{ inputs.version_code || github.run_number }}
+          ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          case "$CODE" in (*[!0-9]*|"") echo "::error::Číslo zostavenia musí byť celé číslo"; exit 1;; esac
+          jq --arg n "$NAME" --argjson c "$CODE" --arg a "${ALIAS:-upload}" \
+            '.appVersionName=$n | .appVersion=$n | .appVersionCode=$c | .signingKey.alias=$a' \
+            twa-manifest.json > m.json && mv m.json twa-manifest.json
+          echo "Verzia $NAME ($CODE)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Podpisový kľúč
+        id: key
+        working-directory: android
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            if [ -z "$KS_PASS" ]; then echo "::error::Chýba tajomstvo ANDROID_KEYSTORE_PASSWORD"; exit 1; fi
+            printf '%s' "$KS_B64" | base64 -d > android.keystore
+            echo "BUBBLEWRAP_KEYSTORE_PASSWORD=$KS_PASS" >> "$GITHUB_ENV"
+            echo "BUBBLEWRAP_KEY_PASSWORD=${KEY_PASS:-$KS_PASS}" >> "$GITHUB_ENV"
+            echo "kind=release" >> "$GITHUB_OUTPUT"
+            echo "Podpísané **tvojím kľúčom**, súbor .aab môžeš nahrať do Google Play." >> "$GITHUB_STEP_SUMMARY"
+          else
+            P=$(openssl rand -hex 16)
+            echo "::add-mask::$P"
+            keytool -genkeypair -keystore android.keystore -alias "${ALIAS:-upload}" -keyalg RSA -keysize 2048 \
+              -validity 30 -storepass "$P" -keypass "$P" -dname "CN=Seeno test" > /dev/null
+            echo "BUBBLEWRAP_KEYSTORE_PASSWORD=$P" >> "$GITHUB_ENV"
+            echo "BUBBLEWRAP_KEY_PASSWORD=$P" >> "$GITHUB_ENV"
+            echo "kind=test" >> "$GITHUB_OUTPUT"
+            echo "::warning::Tajomstvo ANDROID_KEYSTORE_B64 nie je nastavené. Appka je podpísaná dočasným kľúčom, len na skúšku, NIE pre Google Play."
+            echo "⚠️ Podpísané **dočasným kľúčom**: APK sa dá nainštalovať na skúšku, AAB **nenahrávaj** do Google Play." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Zostavenie
+        working-directory: android
+        run: |
+          bubblewrap update --skipVersionUpgrade
+          bubblewrap build --skipPwaValidation
+          mkdir -p ../out
+          V=$(jq -r .appVersionName twa-manifest.json)
+          mv app-release-bundle.aab "../out/seeno-${V}-${{ steps.key.outputs.kind }}.aab"
+          mv app-release-signed.apk "../out/seeno-${V}-${{ steps.key.outputs.kind }}.apk"
+
+      - name: Odtlačok kľúča (pre TWA_SHA256)
+        working-directory: android
+        run: |
+          ALIAS=$(jq -r .signingKey.alias twa-manifest.json)
+          FP=$(keytool -list -v -keystore android.keystore -alias "$ALIAS" -storepass "$BUBBLEWRAP_KEYSTORE_PASSWORD" | awk '/SHA256:/{print $2; exit}')
+          echo "SHA-256 kľúča, ktorým je appka podpísaná: \`$FP\`" >> "$GITHUB_STEP_SUMMARY"
+          rm -f android.keystore
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: seeno-android-${{ steps.key.outputs.kind }}
+          path: out/
+          retention-days: 30

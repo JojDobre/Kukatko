@@ -1,4 +1,4 @@
--- Kukátko: databázová schéma (verzia 2: filmy + seriály, viac jazykov a regiónov).
+-- Seeno: databázová schéma (verzia 2: filmy + seriály, viac jazykov a regiónov).
 -- Dá sa spustiť opakovane, všetko je IF NOT EXISTS.
 
 CREATE TABLE IF NOT EXISTS titles (

@@ -26,7 +26,7 @@ const tmdbLang = (region: string) => {
 async function load(src: string): Promise<string> {
   let buf: Buffer;
   if (/^https?:\/\//i.test(src)) {
-    const res = await fetch(src, { headers: { "User-Agent": "Kukatko-TV/1.0" }, signal: AbortSignal.timeout(120_000) });
+    const res = await fetch(src, { headers: { "User-Agent": "Seeno-TV/1.0" }, signal: AbortSignal.timeout(120_000) });
     if (!res.ok) throw new Error(`${src}: HTTP ${res.status}`);
     buf = Buffer.from(await res.arrayBuffer());
   } else buf = await readFile(src);
