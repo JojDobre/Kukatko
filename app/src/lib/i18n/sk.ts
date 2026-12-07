@@ -105,6 +105,9 @@ const sk = {
     synced: { one: "Synchronizované na {n} zariadení", few: "Synchronizované na {n} zariadeniach", many: "Synchronizované na {n} zariadeniach", other: "Synchronizované na {n} zariadeniach" },
     loginOk: "Prihlásenie prebehlo. Tvoj zoznam je teraz uložený v účte.", loginError: "Prihlásenie sa nepodarilo. Skús to znova.",
     logout: "Odhlásiť sa", logoutText: "Tvoje údaje ostanú v účte. Toto zariadenie začne s prázdnym zoznamom, kým sa znova neprihlásiš.",
+    deleteTitle: "Zmazať účet a údaje", deleteText: "Natrvalo zmaže tvoj účet (meno, e-mail, fotku) a všetky údaje: sledované, pozreté epizódy, hodnotenia, recenzie a nastavenia. Nedá sa to vrátiť.",
+    deleteConfirm: "Naozaj natrvalo zmazať účet a všetky údaje?", deleteBtn: "Zmazať natrvalo", deleteDone: "Údaje boli zmazané.",
+    deletePremium: "Predplatné Prémium sa tým nezruší. Zruš ho v Google Play (Platby a predplatné).",
     gContent: "Obsah", gApp: "Aplikácia", gData: "Údaje", on: "Zapnuté", off: "Vypnuté", allPlatforms: "Všetky",
   },
   premium: {
@@ -164,7 +167,7 @@ const sk = {
       },
       {
         q: "Ako zmažem svoje údaje?",
-        a: "Napíš nám (ak si prihlásený, z e-mailu svojho účtu) a zmažeme zariadenie, účet aj všetky hodnotenia a recenzie. Údaje uložené len v prehliadači zmažeš vymazaním údajov stránky.",
+        a: "V Profile klikni na „Zmazať účet a údaje“ a všetko sa natrvalo zmaže hneď. Alebo nám napíš (ak si prihlásený, z e-mailu svojho účtu) a zmažeme zariadenie, účet aj všetky hodnotenia a recenzie. Údaje uložené len v prehliadači zmažeš vymazaním údajov stránky.",
       },
     ],
     legal: [

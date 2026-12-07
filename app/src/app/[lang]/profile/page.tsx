@@ -18,7 +18,8 @@ import RegionPlatforms from "@/components/RegionPlatforms";
 import ProfileRow, { ThemeValue } from "@/components/profile/ProfileRow";
 import PlayPremium from "@/components/profile/PlayPremium";
 import Logout from "@/components/profile/Logout";
-import { Bell, Calendar, Download, Globe, GoogleG, Info, Langs, Logout as LogoutIc, Moon, Qr, Sync, Tv, User } from "@/components/icons";
+import DeleteData from "@/components/profile/DeleteData";
+import { Bell, Calendar, Download, Globe, GoogleG, Info, Langs, Logout as LogoutIc, Moon, Trash, Qr, Sync, Tv, User } from "@/components/icons";
 
 export const dynamic = "force-dynamic";
 
@@ -29,7 +30,7 @@ export async function generateMetadata({ params }: { params: LangParams }): Prom
 
 const initials = (s: string) => s.split(/\s+/).map((w) => w[0]).filter(Boolean).slice(0, 2).join("").toUpperCase();
 
-export default async function Profile({ params, searchParams }: { params: LangParams; searchParams: Promise<{ code?: string; login?: string }> }) {
+export default async function Profile({ params, searchParams }: { params: LangParams; searchParams: Promise<{ code?: string; login?: string; del?: string }> }) {
   const { lang, d, ctx, h } = await page(params);
   const p = d.profile, a = d.account;
   const sp = await searchParams;
@@ -120,6 +121,7 @@ export default async function Profile({ params, searchParams }: { params: LangPa
       <section className="tile w4 pf-list">
         <ProfileRow icon={<Info />} color="#8E8E93" title={d.footer.about} href={h("/about")} />
         {account && <ProfileRow icon={<LogoutIc />} color="#D81F26" title={a.logout} danger><Logout /></ProfileRow>}
+        <ProfileRow icon={<Trash />} color="#D81F26" title={a.deleteTitle} danger initialOpen={sp.del === "1"}><DeleteData premium={active} /></ProfileRow>
       </section>
     </div>
   );

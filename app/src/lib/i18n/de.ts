@@ -106,6 +106,9 @@ const de: Dict = {
     synced: { one: "Auf {n} Gerät synchronisiert", few: "Auf {n} Geräten synchronisiert", many: "Auf {n} Geräten synchronisiert", other: "Auf {n} Geräten synchronisiert" },
     loginOk: "Du bist angemeldet. Deine Liste ist jetzt im Konto gespeichert.", loginError: "Anmeldung fehlgeschlagen. Bitte versuche es erneut.",
     logout: "Abmelden", logoutText: "Deine Daten bleiben im Konto. Dieses Gerät startet mit einer leeren Liste, bis du dich wieder anmeldest.",
+    deleteTitle: "Konto und Daten löschen", deleteText: "Löscht dein Konto (Name, E-Mail, Foto) und alle Daten dauerhaft: gefolgte Titel, gesehene Folgen, Bewertungen, Rezensionen und Einstellungen. Das kann nicht rückgängig gemacht werden.",
+    deleteConfirm: "Konto und alle Daten wirklich dauerhaft löschen?", deleteBtn: "Dauerhaft löschen", deleteDone: "Deine Daten wurden gelöscht.",
+    deletePremium: "Dein Premium-Abo wird dadurch nicht gekündigt. Kündige es in Google Play (Zahlungen und Abos).",
     gContent: "Inhalte", gApp: "App", gData: "Daten", on: "An", off: "Aus", allPlatforms: "Alle",
   },
   premium: {
@@ -165,7 +168,7 @@ const de: Dict = {
       },
       {
         q: "Wie lösche ich meine Daten?",
-        a: "Schreib uns (wenn du angemeldet bist, von der E-Mail-Adresse deines Kontos) und wir löschen Gerät, Konto sowie alle Bewertungen und Rezensionen. Daten, die nur im Browser gespeichert sind, entfernst du, indem du die Websitedaten löschst.",
+        a: "Tippe im Profil auf „Konto und Daten löschen“ und alles wird sofort dauerhaft gelöscht. Oder schreib uns (wenn du angemeldet bist, von der E-Mail-Adresse deines Kontos) und wir löschen Gerät, Konto sowie alle Bewertungen und Rezensionen. Daten, die nur im Browser gespeichert sind, entfernst du, indem du die Websitedaten löschst.",
       },
     ],
     legal: [

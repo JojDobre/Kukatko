@@ -251,6 +251,8 @@ Potom v `Caddyfile` odkomentuj blok `stats.{$DOMAIN}`, nasmeruj subdoménu na VP
 
 ## Android appka na Google Play
 
+Podrobný návod na zverejnenie (texty v 6 jazykoch, obrázky, Data safety, testeri) je v [`docs/google-play/NAVOD.md`](docs/google-play/NAVOD.md).
+
 Web je PWA, takže appka je len obal okolo webu (Trusted Web Activity). Zmeny na webe sa v appke prejavia hneď, bez nového vydania.
 
 1. Na svojom PC nainštaluj Node.js a Bubblewrap:
