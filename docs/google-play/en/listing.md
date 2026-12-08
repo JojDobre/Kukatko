@@ -53,10 +53,15 @@ Movie and TV data is provided by TMDB. This product uses the TMDB API but is not
 
 ## Poznámky k vydaniu (118/500)
 
+Vlož do poľa *Release notes* (Play Console podľa značiek priradí text jazyku):
+
 ```
-<en>
+<en-US>
 First release of Seeno on Google Play. Find where to watch shows and movies, track episodes and never miss a premiere.
-</en>
+</en-US>
+<en-GB>
+First release of Seeno on Google Play. Find where to watch shows and movies, track episodes and never miss a premiere.
+</en-GB>
 ```
 
 ## Grafika v tomto priečinku

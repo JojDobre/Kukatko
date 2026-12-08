@@ -2,6 +2,8 @@
 
 Appka v obchode je obal okolo webu (Trusted Web Activity, TWA). Zostavuje ju GitHub nástrojom **Bubblewrap** (krok 3). Web beží ďalej na serveri a appka ho len otvorí na celú obrazovku. Každá zmena webu sa teda v appke prejaví hneď a novú verziu do Play nahrávaš len pri zmene ikony, názvu alebo nastavení appky.
 
+**Podrobný postup v Play Console obrazovku po obrazovke je v [`PLAY-CONSOLE.md`](PLAY-CONSOLE.md).** Tento súbor je prehľad a zostavenie appky.
+
 V tomto priečinku máš všetko pripravené:
 
 | Čo | Kde |

@@ -53,10 +53,12 @@ Dane o filmach i serialach pochodzą z TMDB. Ten produkt korzysta z API TMDB, al
 
 ## Poznámky k vydaniu (136/500)
 
+Vlož do poľa *Release notes* (Play Console podľa značiek priradí text jazyku):
+
 ```
-<pl>
+<pl-PL>
 Pierwsze wydanie aplikacji Seeno w Google Play. Sprawdź, gdzie obejrzeć seriale i filmy, odhaczaj odcinki i nie przegap żadnej premiery.
-</pl>
+</pl-PL>
 ```
 
 ## Grafika v tomto priečinku

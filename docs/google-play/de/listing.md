@@ -53,10 +53,12 @@ Film- und Seriendaten stammen von TMDB. Dieses Produkt nutzt die TMDB-API, ist a
 
 ## Poznámky k vydaniu (126/500)
 
+Vlož do poľa *Release notes* (Play Console podľa značiek priradí text jazyku):
+
 ```
-<de>
+<de-DE>
 Erste Version von Seeno bei Google Play. Finde heraus, wo Serien und Filme laufen, hake Folgen ab und verpasse keine Premiere.
-</de>
+</de-DE>
 ```
 
 ## Grafika v tomto priečinku

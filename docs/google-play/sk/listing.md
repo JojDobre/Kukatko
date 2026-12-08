@@ -53,10 +53,12 @@ Seeno nie je prepojené so žiadnou streamovacou službou a nič neprehráva. Ib
 
 ## Poznámky k vydaniu (130/500)
 
+Vlož do poľa *Release notes* (Play Console podľa značiek priradí text jazyku):
+
 ```
-<sk>
+<sk-SK>
 Prvé vydanie appky Seeno v Google Play. Zisti, kde pozerať seriály a filmy, odškrtávaj epizódy a nenechaj si ujsť žiadnu premiéru.
-</sk>
+</sk-SK>
 ```
 
 ## Grafika v tomto priečinku
