@@ -1,4 +1,4 @@
-# Kukátko na VPS: databáza + web + robot + zálohy (+ voliteľne HTTPS cez Caddy a štatistiky Umami).
+# Seeno na VPS: databáza + web + robot + zálohy (+ voliteľne HTTPS cez Caddy a štatistiky Umami).
 # Spustenie: docker compose up -d --build
 # Voliteľné časti zapneš v .env premennou COMPOSE_PROFILES:
 #   caddy      = vlastný Caddy na portoch 80/443 (len ak na VPS ešte nebeží iný web server)

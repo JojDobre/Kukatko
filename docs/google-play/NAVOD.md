@@ -1,6 +1,6 @@
-# Kukátko na Google Play: návod krok za krokom
+# Seeno na Google Play: návod krok za krokom
 
-Appka v obchode je obal okolo webu (Trusted Web Activity, TWA). Zostavíš ju nástrojom **Bubblewrap**. Web beží ďalej na serveri a appka ho len otvorí na celú obrazovku. Každá zmena webu sa teda v appke prejaví hneď a novú verziu do Play nahrávaš len pri zmene ikony, názvu alebo nastavení appky.
+Appka v obchode je obal okolo webu (Trusted Web Activity, TWA). Zostavuje ju GitHub nástrojom **Bubblewrap** (krok 3). Web beží ďalej na serveri a appka ho len otvorí na celú obrazovku. Každá zmena webu sa teda v appke prejaví hneď a novú verziu do Play nahrávaš len pri zmene ikony, názvu alebo nastavení appky.
 
 V tomto priečinku máš všetko pripravené:
 
@@ -17,25 +17,27 @@ Odhad času: 1 deň práce, potom čakanie na overenie účtu (pár dní) a pri 
 
 ## 0. Názov appky a krajiny
 
-**Áno, názov v obchode môžeš meniť podľa jazyka aj podľa krajiny:**
+Appka sa volá **Seeno** (predtým Seeno). Meno je krátke, dobre sa vyslovuje vo všetkých šiestich jazykoch a appku s rovnakým menom som pri vyhľadávaní nenašiel. Pred vydaním si ho ešte over v Google Play a v registri ochranných známok EUIPO (TMview).
 
-- **Podľa jazyka:** *Store presence → Main store listing → Manage translations*. Každý jazyk má vlastný názov, popisy aj obrázky. Človek s telefónom v nemčine uvidí nemecký zápis.
-- **Podľa krajiny:** *Store presence → Custom store listings → Create*. Vyberieš krajiny (napr. Maďarsko) a dáš im úplne iný zápis. Hodí sa, ak chceš v jednej krajine iný názov bez ohľadu na jazyk telefónu.
+**Názov v obchode môžeš meniť podľa jazyka aj podľa krajiny:**
 
-**Názov pod ikonou na telefóne** (launcher name) je len jeden pre všetkých. Bubblewrap ho neprekladá.
+- **Podľa jazyka:** *Store presence → Main store listing → Manage translations*. Každý jazyk má vlastný názov, popisy aj obrázky.
+- **Podľa krajiny:** *Store presence → Custom store listings → Create*. Vybraným krajinám dáš iný zápis bez ohľadu na jazyk telefónu.
 
-**Odporúčanie:** nechaj značku **Kukátko** všade a pridaj preložený dovetok. Ľudia si zapamätajú jedno meno a dovetok povie, čo appka robí, a pomôže vo vyhľadávaní:
+**Názov pod ikonou na telefóne** je len jeden pre všetkých: **Seeno**.
 
 | Jazyk | Názov v obchode |
 |---|---|
-| sk | Kukátko: kde pozerať seriály |
-| cs | Kukátko: kde sledovat seriály |
-| en | Kukátko: Where to Watch TV |
-| pl | Kukátko: gdzie oglądać seriale |
-| hu | Kukátko: sorozatok és filmek |
-| de | Kukátko: Wo läuft meine Serie |
+| sk | Seeno: kde pozerať seriály |
+| cs | Seeno: kde sledovat seriály |
+| en | Seeno: Where to Watch TV |
+| pl | Seeno: gdzie oglądać seriale |
+| hu | Seeno: sorozatok és filmek |
+| de | Seeno: Wo läuft meine Serie |
 
-Pod ikonou nech je len **Kukátko**. Ak by si predsa chcel úplne nové medzinárodné meno, treba zmeniť aj doménu, `SITE` v kóde a ikonu. To sa oplatí urobiť **pred** prvým vydaním, lebo *package name* (`sk.kukatko.app`) sa po vydaní už nedá zmeniť nikdy.
+**Package name** appky: `dobree.seeno`. Po prvom vydaní sa už nedá zmeniť nikdy.
+
+**Názov webu:** na serveri v `.env` nastav `SITE_NAME=Seeno` a reštartuj web (inak sa bude zobrazovať starý názov). Doménu `kukatko.renak.eu` môžeš zatiaľ nechať, appka funguje s akoukoľvek. Ak ju chceš zmeniť na novú (napr. `seeno.renak.eu`), urob to **pred** zostavením appky, lebo doména je zapísaná v appke aj v `assetlinks.json`. Potom stačí v tomto návode nahradiť `kukatko.renak.eu` novou doménou.
 
 ---
 
@@ -58,7 +60,7 @@ Na serveri v `.env` musí byť:
 
 ```env
 CONTACT_EMAIL=tvoj@email          # ukáže sa v O stránke a pri ochrane súkromia
-TWA_PACKAGE=sk.kukatko.app        # package name appky
+TWA_PACKAGE=dobree.seeno        # package name appky
 TWA_SHA256=                       # doplníš v kroku 6
 ```
 
@@ -69,60 +71,69 @@ Over v prehliadači:
 
 ---
 
-## 3. Zostav appku (na svojom PC)
+## 3. Zostav appku na GitHube
 
-Potrebuješ Node.js 18+. Bubblewrap si pri prvom spustení sám stiahne Javu (JDK 17) a Android SDK, stačí odpovedať *Yes*.
+Appku zostavuje GitHub sám (workflow **Android** v `.github/workflows/android.yml`). Nastavenie appky je v `android/twa-manifest.json`: package `dobree.seeno`, názov, farby, ikony z webu, upozornenia a Play Billing. Na PC nepotrebuješ Android Studio ani Bubblewrap.
 
-```bash
-npm install -g @bubblewrap/cli
-```
+### 3.1 Vytvor podpisový kľúč (raz)
 
-```bash
-mkdir kukatko-android && cd kukatko-android
-```
+Kľúč potrebuješ, aby si mohol do Play nahrávať aktualizácie. Repozitár je **verejný**, preto kľúč patrí **len** do GitHub Secrets a do tvojej zálohy, nikdy do repozitára.
+
+Potrebuješ Javu (napr. *Eclipse Temurin JDK 17* z adoptium.net). Potom v termináli (alebo PowerShelli vo Windows):
 
 ```bash
-bubblewrap init --manifest=https://kukatko.renak.eu/manifest.webmanifest
+keytool -genkeypair -v -keystore seeno-upload.keystore -alias upload -keyalg RSA -keysize 2048 -validity 10000
 ```
 
-Odpovede na otázky:
+Spýta sa na heslo (vymysli dlhé, aspoň 16 znakov) a na meno a krajinu (stačí meno a `SK`). Heslo kľúča nechaj rovnaké.
 
-| Otázka | Odpoveď |
+Súbor preveď na text (base64):
+
+- **Windows (PowerShell):**
+  ```powershell
+  [Convert]::ToBase64String([IO.File]::ReadAllBytes("seeno-upload.keystore")) | Set-Clipboard
+  ```
+- **Mac:**
+  ```bash
+  base64 -i seeno-upload.keystore | pbcopy
+  ```
+- **Linux:**
+  ```bash
+  base64 -w0 seeno-upload.keystore
+  ```
+
+**Zálohuj** `seeno-upload.keystore` a heslo na dve bezpečné miesta (správca hesiel + šifrovaný disk). Bez neho nevydáš aktualizáciu (dá sa to zachrániť len žiadosťou o nový kľúč na podpore Google, trvá to dni).
+
+### 3.2 Vlož kľúč do GitHubu
+
+GitHub → repozitár → *Settings → Secrets and variables → Actions → New repository secret*:
+
+| Name | Value |
 |---|---|
-| Domain | `kukatko.renak.eu` |
-| Application name | `Kukátko: kde pozerať seriály a filmy` |
-| Short name (pod ikonou) | `Kukátko` |
-| Application ID (package) | `sk.kukatko.app` (**navždy**, rovnaké ako `TWA_PACKAGE`) |
-| Starting version | `1` / `1.0.0` |
-| Display mode | `standalone` |
-| Orientation | `portrait` |
-| Status bar / navigation color | `#0C0C10` |
-| Splash color | `#0C0C10` |
-| Icon / maskable icon | ponúkne z manifestu, potvrď |
-| Monochrome icon | preskoč |
-| Play Billing | **áno**, ak budeš predávať Prémium, inak nie |
-| Notifications (notification delegation) | **áno** (upozornenia na epizódy) |
-| Location delegation | nie |
-| Key store | vytvorí nový `android.keystore`, zadaj heslá |
+| `ANDROID_KEYSTORE_B64` | text z predchádzajúceho kroku |
+| `ANDROID_KEYSTORE_PASSWORD` | heslo |
+| `ANDROID_KEY_ALIAS` | `upload` (nepovinné) |
 
-Potom:
+### 3.3 Spusti zostavenie
 
-```bash
-bubblewrap build
-```
+1. GitHub → *Actions → Android → Run workflow* (tlačidlo sa objaví, keď je workflow vo vetve `main`).
+2. **Verzia appky:** `1.0.0` (pri ďalších vydaniach `1.0.1`, `1.1.0`…).
+3. **Číslo zostavenia:** nechaj prázdne, použije sa číslo behu a samo rastie.
+4. Po 5–10 minútach otvor beh, dole v **Artifacts** stiahni `seeno-android-release`. V ZIP je:
+   - `seeno-1.0.0-release.aab`: toto nahrávaš do Google Play,
+   - `seeno-1.0.0-release.apk`: na skúšku priamo do telefónu.
+5. V súhrne behu je **SHA-256** tvojho kľúča (hodí sa v kroku 6).
 
-Vzniknú `app-release-bundle.aab` (nahrávaš do Play) a `app-release-signed.apk` (na skúšku do telefónu).
+Bez tajomstiev z 3.2 sa appka podpíše **dočasným kľúčom** (artefakt `seeno-android-test`). Taká sa dá nainštalovať na skúšku, ale do Google Play ju **nenahrávaj**, lebo by si si zamkol appku na kľúč, ktorý nikto nemá.
 
-### Zálohuj kľúč!
-
-Súbor `android.keystore` a jeho heslá ulož na dve bezpečné miesta (napr. správca hesiel + šifrovaný disk). Bez neho nevydáš aktualizáciu. Nikdy ho nedávaj do Gitu.
+Workflow sa spustí aj sám pri každej zmene v priečinku `android/`.
 
 ---
 
 ## 4. Vytvor appku v Play Console
 
 *All apps → Create app*:
-- App name: `Kukátko: kde pozerať seriály`
+- App name: `Seeno: kde pozerať seriály`
 - Default language: **Slovak – sk-SK**
 - App or game: **App**
 - Free or paid: **Free** (Prémium je predplatné vnútri, appka je zadarmo)
@@ -134,7 +145,7 @@ Súbor `android.keystore` a jeho heslá ulož na dve bezpečné miesta (napr. sp
 
 1. *Test and release → Testing → Internal testing → Create new release*.
 2. Zapni **Play App Signing** (predvolené, nechaj tak).
-3. Nahraj `app-release-bundle.aab`.
+3. Nahraj `seeno-1.0.0-release.aab` z kroku 3.3.
 4. Poznámky k vydaniu skopíruj z `listing.md` (sekcia *Poznámky k vydaniu*) pre každý jazyk.
 5. *Testers*: pridaj svoj e-mail, ulož, *Review and roll out*.
 
@@ -151,7 +162,7 @@ Play podpisuje appku vlastným kľúčom, preto treba do webu dať jeho odtlačo
    ```env
    TWA_SHA256=AA:BB:…(app signing),CC:DD:…(upload)
    ```
-5. Reštartuj web a over: `https://kukatko.renak.eu/.well-known/assetlinks.json` vráti oba odtlačky a `sk.kukatko.app`.
+5. Reštartuj web a over: `https://kukatko.renak.eu/.well-known/assetlinks.json` vráti oba odtlačky a `dobree.seeno`.
 6. Nainštaluj appku z interného testu. Hore nesmie byť lišta s adresou. Ak je, odtlačok nesedí alebo telefón ešte drží starú kópiu (odinštaluj, počkaj pár minút, nainštaluj znova).
 
 ---
@@ -261,18 +272,9 @@ Postup je v `docs/google-prihlasenie-a-platby.md`, časť B (predplatné `premiu
 
 ## 11. Aktualizácie
 
-- Zmena webu: nič nenahrávaš, appka ukazuje web.
-- Zmena ikony, farieb, názvu, Bubblewrap alebo požadovanej verzie Androidu (Google ju zvyšuje raz za rok, vždy v auguste):
-  ```bash
-  npm update -g @bubblewrap/cli
-  ```
-  ```bash
-  bubblewrap update --appVersionName=1.0.1
-  ```
-  ```bash
-  bubblewrap build
-  ```
-  Nový `.aab` nahraj do Production (a opíš zmenu v poznámkach k vydaniu).
+- **Zmena webu:** nič nenahrávaš, appka ukazuje web.
+- **Zmena ikony, farieb alebo názvu appky:** uprav `android/twa-manifest.json` (ikony sa berú z webu, takže najprv nasaď web), potom *Actions → Android → Run workflow* s vyššou verziou a nový `.aab` nahraj do Production.
+- **Nová požadovaná verzia Androidu** (Google ju zvyšuje raz za rok, v auguste): v `.github/workflows/android.yml` zvýš `BUBBLEWRAP_VERSION`, `BUILD_TOOLS` a `PLATFORM` na hodnoty novej verzie Bubblewrap a zostav znova.
 
 ---
 
@@ -281,6 +283,6 @@ Postup je v `docs/google-prihlasenie-a-platby.md`, časť B (predplatné `premiu
 - **Chránený obsah na obrázkoch.** Snímky ukazujú appku s farebnými zástupnými plagátmi, nie skutočné plagáty filmov. Je to zámer: skutočné plagáty a logá služieb na obrázkoch v obchode môžu viesť k zamietnutiu za porušenie duševného vlastníctva. Ak budeš robiť nové snímky, drž sa toho.
 - **Mená služieb v popise.** Netflix, HBO Max a ďalšie spomíname len ako informáciu, kde titul nájdeš, a popis obsahuje vetu, že appka s nimi nie je prepojená. Nedávaj ich do názvu appky ani do ikony.
 - **Uvedenie TMDB.** Podmienky TMDB API vyžadujú vetu o TMDB, je na konci popisu aj v pätičke webu. Nemaž ju.
-- **Appka len ako web.** Google občas zamietne appky, ktoré sú „len web“. Kukátko má upozornenia, offline stránku a režim celej obrazovky, čo stačí. V odpovedi na zamietnutie to spomeň.
+- **Appka len ako web.** Google občas zamietne appky, ktoré sú „len web“. Seeno má upozornenia, offline stránku a režim celej obrazovky, čo stačí. V odpovedi na zamietnutie to spomeň.
 - **Zmazanie účtu** musí fungovať v appke aj cez odkaz z webu. Obe sú hotové (`/profile?del=1`).
-- **Package name** sa po vydaní nedá zmeniť a stratený `android.keystore` znamená, že appku už neaktualizuješ (dá sa len cez žiadosť o reset upload kľúča na podporu Google).
+- **Package name** sa po vydaní nedá zmeniť a stratený `seeno-upload.keystore` znamená, že aktualizáciu vydáš až po žiadosti o nový kľúč na podpore Google.

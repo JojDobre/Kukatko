@@ -2,10 +2,10 @@
 
 Skopíruj obsah blokov do Play Console. Dĺžky sú overené (limit v zátvorke).
 
-## Názov aplikácie (29/30)
+## Názov aplikácie (27/30)
 
 ```
-Kukátko: Wo läuft meine Serie
+Seeno: Wo läuft meine Serie
 ```
 
 ## Krátky popis (79/80)
@@ -14,14 +14,14 @@ Kukátko: Wo läuft meine Serie
 Finde heraus, wo Serien und Filme laufen. Episodenkalender, Tracking und Tipps.
 ```
 
-## Úplný popis (1721/4000)
+## Úplný popis (1715/4000)
 
 ```
-Kukátko zeigt dir, bei welchem Streamingdienst du die Serie oder den Film findest, den du sehen willst. Und sorgt dafür, dass du keine neue Folge verpasst.
+Seeno zeigt dir, bei welchem Streamingdienst du die Serie oder den Film findest, den du sehen willst. Und sorgt dafür, dass du keine neue Folge verpasst.
 
 WO LÄUFT DAS?
 • Bei jedem Titel siehst du, bei welchen Diensten er in deinem Land verfügbar ist
-• Wähle die Dienste, die du abonniert hast, und Kukátko zeigt dir vor allem, was du wirklich schauen kannst
+• Wähle die Dienste, die du abonniert hast, und Seeno zeigt dir vor allem, was du wirklich schauen kannst
 • Bewertungen von IMDb, Rotten Tomatoes und TMDB an einem Ort
 
 SERIEN VERFOLGEN
@@ -46,21 +46,21 @@ MEHR
 • Funktioniert ohne Konto. Die Google-Anmeldung ist optional und dient zur Synchronisierung zwischen Geräten
 • Deutsch, Slowakisch, Tschechisch, Englisch, Polnisch und Ungarisch
 
-Kukátko ist mit keinem Streamingdienst verbunden und spielt keine Videos ab. Es zeigt dir nur, wo du einen Titel findest.
+Seeno ist mit keinem Streamingdienst verbunden und spielt keine Videos ab. Es zeigt dir nur, wo du einen Titel findest.
 
 Film- und Seriendaten stammen von TMDB. Dieses Produkt nutzt die TMDB-API, ist aber nicht von TMDB unterstützt oder zertifiziert. Verfügbarkeitsdaten stammen von JustWatch.
 ```
 
-## Poznámky k vydaniu (128/500)
+## Poznámky k vydaniu (126/500)
 
 ```
 <de>
-Erste Version von Kukátko bei Google Play. Finde heraus, wo Serien und Filme laufen, hake Folgen ab und verpasse keine Premiere.
+Erste Version von Seeno bei Google Play. Finde heraus, wo Serien und Filme laufen, hake Folgen ab und verpasse keine Premiere.
 </de>
 ```
 
 ## Grafika v tomto priečinku
 
-- `1-home.jpg` až `8-stats.jpg`: snímky telefónu 1080×1920 (nahraj v tomto poradí)
-- `feature-graphic.jpg`: hlavný obrázok 1024×500
+- `1-home.png` až `8-stats.png`: snímky telefónu 1080×1920 (nahraj v tomto poradí)
+- `feature-graphic.png`: hlavný obrázok 1024×500
 - ikona je spoločná: `../icon-512.png`

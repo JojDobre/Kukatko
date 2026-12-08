@@ -2,10 +2,10 @@
 
 Skopíruj obsah blokov do Play Console. Dĺžky sú overené (limit v zátvorke).
 
-## Názov aplikácie (28/30)
+## Názov aplikácie (26/30)
 
 ```
-Kukátko: kde pozerať seriály
+Seeno: kde pozerať seriály
 ```
 
 ## Krátky popis (73/80)
@@ -14,14 +14,14 @@ Kukátko: kde pozerať seriály
 Zisti, kde pozerať seriály a filmy. Kalendár epizód, odškrtávanie a tipy.
 ```
 
-## Úplný popis (1563/4000)
+## Úplný popis (1557/4000)
 
 ```
-Kukátko ti povie, na ktorej streamovacej službe nájdeš seriál alebo film, ktorý chceš vidieť. A postará sa, aby ti neušla žiadna nová epizóda.
+Seeno ti povie, na ktorej streamovacej službe nájdeš seriál alebo film, ktorý chceš vidieť. A postará sa, aby ti neušla žiadna nová epizóda.
 
 KDE TO POZERAŤ
 • Pri každom titule vidíš, na ktorých službách je dostupný vo tvojej krajine
-• Vyber si služby, ktoré platíš, a Kukátko ti bude ukazovať hlavne to, čo naozaj môžeš pozerať
+• Vyber si služby, ktoré platíš, a Seeno ti bude ukazovať hlavne to, čo naozaj môžeš pozerať
 • Hodnotenia IMDb, Rotten Tomatoes a TMDB na jednom mieste
 
 SLEDUJ SERIÁLY
@@ -46,21 +46,21 @@ TVOJE ŠTATISTIKY
 • Funguje bez registrácie. Prihlásenie cez Google je voliteľné a slúži na prenos dát medzi zariadeniami
 • Slovenčina, čeština, angličtina, poľština, maďarčina a nemčina
 
-Kukátko nie je prepojené so žiadnou streamovacou službou a nič neprehráva. Iba ti ukáže, kde titul nájdeš.
+Seeno nie je prepojené so žiadnou streamovacou službou a nič neprehráva. Iba ti ukáže, kde titul nájdeš.
 
 Údaje o filmoch a seriáloch poskytuje TMDB. Tento produkt používa TMDB API, ale nie je schválený ani certifikovaný TMDB. Údaje o dostupnosti na službách pochádzajú od JustWatch.
 ```
 
-## Poznámky k vydaniu (126/500)
+## Poznámky k vydaniu (130/500)
 
 ```
 <sk>
-Prvé vydanie Kukátka v Google Play. Zisti, kde pozerať seriály a filmy, odškrtávaj epizódy a nenechaj si ujsť žiadnu premiéru.
+Prvé vydanie appky Seeno v Google Play. Zisti, kde pozerať seriály a filmy, odškrtávaj epizódy a nenechaj si ujsť žiadnu premiéru.
 </sk>
 ```
 
 ## Grafika v tomto priečinku
 
-- `1-home.jpg` až `8-stats.jpg`: snímky telefónu 1080×1920 (nahraj v tomto poradí)
-- `feature-graphic.jpg`: hlavný obrázok 1024×500
+- `1-home.png` až `8-stats.png`: snímky telefónu 1080×1920 (nahraj v tomto poradí)
+- `feature-graphic.png`: hlavný obrázok 1024×500
 - ikona je spoločná: `../icon-512.png`

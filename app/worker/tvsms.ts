@@ -63,7 +63,7 @@ export const SMS_CHANNELS: Ch[] = [
 
 // Web beží na staršom nastavení TLS: bez SECLEVEL=0 Node spojenie odmietne.
 const CIPHERS = "DEFAULT@SECLEVEL=0";
-const UA = "Kukatko-TV/1.0";
+const UA = "Seeno-TV/1.0";
 
 function viaNode(url: string): Promise<Buffer> {
   return new Promise((resolve, reject) => {

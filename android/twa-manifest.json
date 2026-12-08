@@ -1,0 +1,46 @@
+{
+  "packageId": "dobree.seeno",
+  "host": "kukatko.renak.eu",
+  "name": "Seeno: kde pozerať seriály a filmy",
+  "launcherName": "Seeno",
+  "display": "standalone",
+  "orientation": "portrait",
+  "themeColor": "#0C0C10",
+  "themeColorDark": "#0C0C10",
+  "navigationColor": "#0C0C10",
+  "navigationColorDark": "#0C0C10",
+  "navigationDividerColor": "#0C0C10",
+  "navigationDividerColorDark": "#0C0C10",
+  "backgroundColor": "#0C0C10",
+  "enableNotifications": true,
+  "startUrl": "/?zdroj=app",
+  "iconUrl": "https://kukatko.renak.eu/icons/icon-512.png",
+  "maskableIconUrl": "https://kukatko.renak.eu/icons/maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "upload"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [
+    { "name": "Sledujem", "shortName": "Sledujem", "url": "/watchlist", "chosenIconUrl": "https://kukatko.renak.eu/icons/icon-192.png" },
+    { "name": "Hľadať", "shortName": "Hľadať", "url": "/search", "chosenIconUrl": "https://kukatko.renak.eu/icons/icon-192.png" }
+  ],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://kukatko.renak.eu/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {
+    "playBilling": { "enabled": true }
+  },
+  "alphaDependencies": { "enabled": false },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://kukatko.renak.eu/",
+  "minSdkVersion": 24,
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "appVersion": "1.0.0"
+}

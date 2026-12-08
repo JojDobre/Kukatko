@@ -2,10 +2,10 @@
 
 Skopíruj obsah blokov do Play Console. Dĺžky sú overené (limit v zátvorke).
 
-## Názov aplikácie (29/30)
+## Názov aplikácie (27/30)
 
 ```
-Kukátko: kde sledovat seriály
+Seeno: kde sledovat seriály
 ```
 
 ## Krátky popis (74/80)
@@ -14,14 +14,14 @@ Kukátko: kde sledovat seriály
 Zjisti, kde sledovat seriály a filmy. Kalendář epizod, odškrtávání a tipy.
 ```
 
-## Úplný popis (1528/4000)
+## Úplný popis (1522/4000)
 
 ```
-Kukátko ti řekne, na které streamovací službě najdeš seriál nebo film, který chceš vidět. A postará se, aby ti neutekla žádná nová epizoda.
+Seeno ti řekne, na které streamovací službě najdeš seriál nebo film, který chceš vidět. A postará se, aby ti neutekla žádná nová epizoda.
 
 KDE TO SLEDOVAT
 • U každého titulu vidíš, na kterých službách je dostupný ve tvé zemi
-• Vyber si služby, které platíš, a Kukátko ti bude ukazovat hlavně to, co opravdu můžeš sledovat
+• Vyber si služby, které platíš, a Seeno ti bude ukazovat hlavně to, co opravdu můžeš sledovat
 • Hodnocení IMDb, Rotten Tomatoes a TMDB na jednom místě
 
 SLEDUJ SERIÁLY
@@ -46,21 +46,21 @@ DALŠÍ
 • Funguje bez registrace. Přihlášení přes Google je volitelné a slouží k přenosu dat mezi zařízeními
 • Čeština, slovenština, angličtina, polština, maďarština a němčina
 
-Kukátko není propojené s žádnou streamovací službou a nic nepřehrává. Jen ti ukáže, kde titul najdeš.
+Seeno není propojené s žádnou streamovací službou a nic nepřehrává. Jen ti ukáže, kde titul najdeš.
 
 Údaje o filmech a seriálech poskytuje TMDB. Tento produkt používá TMDB API, ale není schválen ani certifikován TMDB. Údaje o dostupnosti na službách pocházejí od JustWatch.
 ```
 
-## Poznámky k vydaniu (127/500)
+## Poznámky k vydaniu (134/500)
 
 ```
 <cs>
-První vydání Kukátka v Google Play. Zjisti, kde sledovat seriály a filmy, odškrtávej epizody a nenech si utéct žádnou premiéru.
+První vydání aplikace Seeno v Google Play. Zjisti, kde sledovat seriály a filmy, odškrtávej epizody a nenech si utéct žádnou premiéru.
 </cs>
 ```
 
 ## Grafika v tomto priečinku
 
-- `1-home.jpg` až `8-stats.jpg`: snímky telefónu 1080×1920 (nahraj v tomto poradí)
-- `feature-graphic.jpg`: hlavný obrázok 1024×500
+- `1-home.png` až `8-stats.png`: snímky telefónu 1080×1920 (nahraj v tomto poradí)
+- `feature-graphic.png`: hlavný obrázok 1024×500
 - ikona je spoločná: `../icon-512.png`

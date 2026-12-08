@@ -2,10 +2,10 @@
 
 Skopíruj obsah blokov do Play Console. Dĺžky sú overené (limit v zátvorke).
 
-## Názov aplikácie (30/30)
+## Názov aplikácie (28/30)
 
 ```
-Kukátko: gdzie oglądać seriale
+Seeno: gdzie oglądać seriale
 ```
 
 ## Krátky popis (78/80)
@@ -14,14 +14,14 @@ Kukátko: gdzie oglądać seriale
 Sprawdź, gdzie obejrzeć serial lub film. Kalendarz odcinków, śledzenie i tipy.
 ```
 
-## Úplný popis (1640/4000)
+## Úplný popis (1634/4000)
 
 ```
-Kukátko podpowie ci, w którym serwisie streamingowym znajdziesz serial lub film, który chcesz obejrzeć. I zadba o to, żeby nie ominął cię żaden nowy odcinek.
+Seeno podpowie ci, w którym serwisie streamingowym znajdziesz serial lub film, który chcesz obejrzeć. I zadba o to, żeby nie ominął cię żaden nowy odcinek.
 
 GDZIE OBEJRZEĆ
 • Przy każdym tytule widzisz, w których serwisach jest dostępny w twoim kraju
-• Wybierz serwisy, za które płacisz, a Kukátko pokaże przede wszystkim to, co naprawdę możesz obejrzeć
+• Wybierz serwisy, za które płacisz, a Seeno pokaże przede wszystkim to, co naprawdę możesz obejrzeć
 • Oceny IMDb, Rotten Tomatoes i TMDB w jednym miejscu
 
 ŚLEDŹ SERIALE
@@ -46,21 +46,21 @@ WIĘCEJ
 • Działa bez rejestracji. Logowanie przez Google jest opcjonalne i służy do synchronizacji między urządzeniami
 • Polski, słowacki, czeski, angielski, węgierski i niemiecki
 
-Kukátko nie jest powiązane z żadnym serwisem streamingowym i niczego nie odtwarza. Pokazuje tylko, gdzie znajdziesz tytuł.
+Seeno nie jest powiązane z żadnym serwisem streamingowym i niczego nie odtwarza. Pokazuje tylko, gdzie znajdziesz tytuł.
 
 Dane o filmach i serialach pochodzą z TMDB. Ten produkt korzysta z API TMDB, ale nie jest zatwierdzony ani certyfikowany przez TMDB. Dane o dostępności w serwisach pochodzą z JustWatch.
 ```
 
-## Poznámky k vydaniu (128/500)
+## Poznámky k vydaniu (136/500)
 
 ```
 <pl>
-Pierwsze wydanie Kukátka w Google Play. Sprawdź, gdzie obejrzeć seriale i filmy, odhaczaj odcinki i nie przegap żadnej premiery.
+Pierwsze wydanie aplikacji Seeno w Google Play. Sprawdź, gdzie obejrzeć seriale i filmy, odhaczaj odcinki i nie przegap żadnej premiery.
 </pl>
 ```
 
 ## Grafika v tomto priečinku
 
-- `1-home.jpg` až `8-stats.jpg`: snímky telefónu 1080×1920 (nahraj v tomto poradí)
-- `feature-graphic.jpg`: hlavný obrázok 1024×500
+- `1-home.png` až `8-stats.png`: snímky telefónu 1080×1920 (nahraj v tomto poradí)
+- `feature-graphic.png`: hlavný obrázok 1024×500
 - ikona je spoločná: `../icon-512.png`

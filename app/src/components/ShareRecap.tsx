@@ -10,7 +10,7 @@ export default function ShareRecap({ year, title }: { year: number; title: strin
     setBusy(true);
     try {
       const blob = await fetch(`/api/stats/image?year=${year}`).then((r) => r.blob());
-      const file = new File([blob], `kukatko-${year}.png`, { type: "image/png" });
+      const file = new File([blob], `seeno-${year}.png`, { type: "image/png" });
       if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title });
       else {
         const a = document.createElement("a");

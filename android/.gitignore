@@ -1,0 +1,5 @@
+# Android projekt sa generuje v GitHub Actions z twa-manifest.json.
+# Kľúč (android.keystore) sem nikdy nepatrí, je len v GitHub Secrets.
+*
+!.gitignore
+!twa-manifest.json

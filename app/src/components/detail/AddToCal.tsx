@@ -9,7 +9,7 @@ export default function AddToCal({ title, date, url }: { title: string; date: st
     const day = date.replace(/-/g, "");
     const next = new Date(date + "T12:00:00Z"); next.setUTCDate(next.getUTCDate() + 1);
     const esc = (s: string) => s.replace(/[\;,]/g, (m) => "\\" + m).replace(/\n/g, "\\n");
-    const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//kukatko//sk", "BEGIN:VEVENT",
+    const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//seeno//sk", "BEGIN:VEVENT",
       `UID:${day}-${Math.abs([...url].reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 7))}@kukatko`,
       `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").slice(0, 15)}Z`,
       `DTSTART;VALUE=DATE:${day}`, `DTEND;VALUE=DATE:${next.toISOString().slice(0, 10).replace(/-/g, "")}`,
