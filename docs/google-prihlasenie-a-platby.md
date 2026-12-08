@@ -215,7 +215,7 @@ Pozor: nové oprávnenia servisného účtu môžu začať fungovať až **po ni
    PREMIUM_PRICE_LABEL=1,99 €
    PLAY_PRODUCT_ID=premium
    GOOGLE_PLAY_SERVICE_ACCOUNT=ewogICJ0eXBlIjogInNlcnZpY2VfYWNjb3VudCIs...
-   TWA_PACKAGE=eu.renak.seeno
+   TWA_PACKAGE=dobree.seeno
    ```
    `TWA_PACKAGE` je *package name* appky z Bubblewrap. Pravdepodobne ho už máš kvôli `assetlinks.json`.
 3. Súbor JSON potom zo servera zmaž (`rm kukatko-play-xxxx.json`). V `.env` už je.
@@ -267,7 +267,7 @@ PREMIUM_ENABLED=true
 PREMIUM_PRICE_LABEL=1,99 €
 PLAY_PRODUCT_ID=premium
 GOOGLE_PLAY_SERVICE_ACCOUNT=   # JSON kľúč servisného účtu v base64
-TWA_PACKAGE=eu.renak.seeno     # package name Android appky
+TWA_PACKAGE=dobree.seeno     # package name Android appky
 TWA_SHA256=                    # odtlačok podpisového kľúča (assetlinks.json)
 SITE_URL=https://kukatko.renak.eu
 ```

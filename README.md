@@ -263,7 +263,7 @@ Web je PWA, takže appka je len obal okolo webu (Trusted Web Activity). Zmeny na
    ```bash
    bubblewrap init --manifest https://tvojadomena.sk/manifest.webmanifest
    ```
-   Ako *package name* zadaj napr. `eu.renak.seeno`. Bubblewrap vytvorí aj podpisový kľúč. **Kľúč a heslo si zálohuj.** Bez nich appku už neaktualizuješ.
+   Ako *package name* zadaj napr. `dobree.seeno`. Bubblewrap vytvorí aj podpisový kľúč. **Kľúč a heslo si zálohuj.** Bez nich appku už neaktualizuješ.
 3. Zostav appku:
    ```bash
    bubblewrap build

@@ -35,7 +35,7 @@ Appka sa volá **Seeno** (predtým Seeno). Meno je krátke, dobre sa vyslovuje v
 | hu | Seeno: sorozatok és filmek |
 | de | Seeno: Wo läuft meine Serie |
 
-**Package name** appky: `eu.renak.seeno`. Po prvom vydaní sa už nedá zmeniť nikdy.
+**Package name** appky: `dobree.seeno`. Po prvom vydaní sa už nedá zmeniť nikdy.
 
 **Názov webu:** na serveri v `.env` nastav `SITE_NAME=Seeno` a reštartuj web (inak sa bude zobrazovať starý názov). Doménu `kukatko.renak.eu` môžeš zatiaľ nechať, appka funguje s akoukoľvek. Ak ju chceš zmeniť na novú (napr. `seeno.renak.eu`), urob to **pred** zostavením appky, lebo doména je zapísaná v appke aj v `assetlinks.json`. Potom stačí v tomto návode nahradiť `kukatko.renak.eu` novou doménou.
 
@@ -60,7 +60,7 @@ Na serveri v `.env` musí byť:
 
 ```env
 CONTACT_EMAIL=tvoj@email          # ukáže sa v O stránke a pri ochrane súkromia
-TWA_PACKAGE=eu.renak.seeno        # package name appky
+TWA_PACKAGE=dobree.seeno        # package name appky
 TWA_SHA256=                       # doplníš v kroku 6
 ```
 
@@ -73,7 +73,7 @@ Over v prehliadači:
 
 ## 3. Zostav appku na GitHube
 
-Appku zostavuje GitHub sám (workflow **Android** v `.github/workflows/android.yml`). Nastavenie appky je v `android/twa-manifest.json`: package `eu.renak.seeno`, názov, farby, ikony z webu, upozornenia a Play Billing. Na PC nepotrebuješ Android Studio ani Bubblewrap.
+Appku zostavuje GitHub sám (workflow **Android** v `.github/workflows/android.yml`). Nastavenie appky je v `android/twa-manifest.json`: package `dobree.seeno`, názov, farby, ikony z webu, upozornenia a Play Billing. Na PC nepotrebuješ Android Studio ani Bubblewrap.
 
 ### 3.1 Vytvor podpisový kľúč (raz)
 
@@ -162,7 +162,7 @@ Play podpisuje appku vlastným kľúčom, preto treba do webu dať jeho odtlačo
    ```env
    TWA_SHA256=AA:BB:…(app signing),CC:DD:…(upload)
    ```
-5. Reštartuj web a over: `https://kukatko.renak.eu/.well-known/assetlinks.json` vráti oba odtlačky a `eu.renak.seeno`.
+5. Reštartuj web a over: `https://kukatko.renak.eu/.well-known/assetlinks.json` vráti oba odtlačky a `dobree.seeno`.
 6. Nainštaluj appku z interného testu. Hore nesmie byť lišta s adresou. Ak je, odtlačok nesedí alebo telefón ešte drží starú kópiu (odinštaluj, počkaj pár minút, nainštaluj znova).
 
 ---
