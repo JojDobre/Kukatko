@@ -2,3 +2,7 @@
 node_modules
 .next
 backups/
+# Podpisové kľúče Android appky nikdy nepatria do repozitára
+*.keystore
+*.jks
+*.keystore.b64
