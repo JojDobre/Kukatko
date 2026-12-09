@@ -53,10 +53,12 @@ A filmek és sorozatok adatait a TMDB biztosítja. Ez a termék a TMDB API-t has
 
 ## Poznámky k vydaniu (143/500)
 
+Vlož do poľa *Release notes* (Play Console podľa značiek priradí text jazyku):
+
 ```
-<hu>
+<hu-HU>
 A Seeno első kiadása a Google Playen. Nézd meg, hol érhetők el a sorozatok és filmek, pipáld ki a részeket, és ne maradj le egy premierről sem.
-</hu>
+</hu-HU>
 ```
 
 ## Grafika v tomto priečinku

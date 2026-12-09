@@ -222,6 +222,7 @@ async function Overview({ t, tx, d, lang, region, ctx, dev, eps, genres, today, 
       <WhereTile {...{ t, d, lang, region, plats, onTv }}>
         <TitleActions titleId={t.id} kind={t.kind} want={want} hidden={hidden} seen={seen} only="want" />
       </WhereTile>
+      <AdSlot variant="rect" lang={lang} hidden={premium} />
 
       <RatingBox {...{ d, lang, hist, total, avg }}>
         <span className="lbl"><span><Star /> {d.dt.yourRating}</span></span>
@@ -238,7 +239,6 @@ async function Overview({ t, tx, d, lang, region, ctx, dev, eps, genres, today, 
           </div>
         </div>
       )}
-      <AdSlot place="title" hidden={premium} />
     </>
   );
 }

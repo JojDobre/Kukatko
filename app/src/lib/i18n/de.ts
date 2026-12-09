@@ -349,7 +349,7 @@ const de: Dict = {
     runtimeMovie: { short: "unter 90 Min.", medium: "90 bis 120 Min.", long: "über 120 Min." },
     runtimeTv: { short: "Folgen unter 30 Min.", medium: "Folgen 30 bis 60 Min.", long: "Folgen über 60 Min." },
   },
-  promo: { label: "Anzeige" },
+  promo: { label: "Anzeige", noAds: "Werbefrei mit Premium", sponsor: "Gesponsert", recommended: "Empfohlen", skip: "Überspringen", skipIn: "Überspringen · {n}", cta: "Zum Angebot" },
   more: {
     pickSub: "3 Tipps für heute Abend", calendarSub: "Wann neue Folgen kommen", statsSub: "Dein Jahr in Zahlen", togetherSub: "Tipps für euch zwei", platformsSub: "Neu bei deinen Diensten", pick: "Heute?", calendar: "Kalender", platforms: "Dienste", stats: "Meine Statistik", together: "Gemeinsam schauen" },
   dt: {

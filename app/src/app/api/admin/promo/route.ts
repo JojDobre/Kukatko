@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { sql } from "@/lib/db";
 import { isAdmin } from "@/lib/admin";
 import { SITE_URL } from "@/lib/site";
+import { isPlacement } from "@/lib/promo";
 
 /** Pridanie, zapnutie/vypnutie a zmazanie odporúčaného boxu z administrácie. */
 export async function POST(req: Request) {
@@ -15,8 +16,9 @@ export async function POST(req: Request) {
     if (url && /^https?:\/\//.test(url) && headline) {
       const tmdb = Number(str("tmdb"));
       const kind = str("kind") === "movie" ? "movie" : "tv";
-      await sql`INSERT INTO promos (label, title_id, headline, body, image_url, url, langs, starts_at, ends_at)
-        VALUES (${str("label", 80) ?? headline}, (SELECT id FROM titles WHERE kind = ${kind} AND tmdb_id = ${tmdb || 0}),
+      const placement = isPlacement(str("placement")) ? str("placement")! : "tile";
+      await sql`INSERT INTO promos (label, placement, title_id, headline, body, image_url, url, langs, starts_at, ends_at)
+        VALUES (${str("label", 80) ?? headline}, ${placement}, (SELECT id FROM titles WHERE kind = ${kind} AND tmdb_id = ${tmdb || 0}),
           ${headline}, ${str("body", 240)}, ${str("image", 1000)}, ${url},
           ${(str("langs") ?? "").split(",").map((x) => x.trim()).filter(Boolean)},
           ${str("starts") ?? new Date().toISOString().slice(0, 10)}, ${str("ends") ?? new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10)})`;

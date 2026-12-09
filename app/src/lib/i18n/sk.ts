@@ -348,7 +348,7 @@ const sk = {
     runtimeMovie: { short: "do 90 min", medium: "90 až 120 min", long: "nad 120 min" },
     runtimeTv: { short: "epizódy do 30 min", medium: "epizódy 30 až 60 min", long: "epizódy nad 60 min" },
   },
-  promo: { label: "Reklama" },
+  promo: { label: "Reklama", noAds: "Bez reklám s Prémiom", sponsor: "Sponzor", recommended: "Odporúčané", skip: "Preskočiť", skipIn: "Preskočiť · {n}", cta: "Pozrieť ponuku" },
   more: {
     pickSub: "3 tipy na dnešný večer", calendarSub: "Kedy vychádzajú epizódy", statsSub: "Tvoj rok v číslach", togetherSub: "Tipy pre vás dvoch", platformsSub: "Čo je nové na tvojich službách", pick: "Čo dnes?", calendar: "Kalendár", platforms: "Platformy", stats: "Moje štatistiky", together: "Pozerajte spolu" },
   dt: {

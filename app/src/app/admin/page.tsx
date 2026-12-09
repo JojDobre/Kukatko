@@ -13,6 +13,7 @@ const JOBS: Record<string, { label: string; maxH: number }> = {
   omdb: { label: "Hodnotenia IMDb a Rotten Tomatoes (OMDb)", maxH: 30 },
   last_tv_import: { label: "TV program (XMLTV)", maxH: 36 },
 };
+const PLACE_NAMES: Record<string, string> = { tile: "Dlaždica na Domove", sheet: "Panel medzi stránkami", poster: "Sponzorovaný plagát v katalógu" };
 const SECTIONS = ["reviews", "promos", "clicks", "push", "robot", "premium", "accounts"] as const;
 type Sec = (typeof SECTIONS)[number];
 
@@ -147,16 +148,16 @@ async function Section({ sec, jobs, c }: { sec: Sec; jobs: { key: string; label:
     ))}</>;
   }
   if (sec === "promos") {
-    const promos = await sql<{ id: number; label: string; headline: string; url: string; langs: string[]; starts_at: string; ends_at: string; active: boolean; impressions: number; clicks: number }[]>`
-      SELECT id, label, headline, url, langs, starts_at, ends_at, active, impressions, clicks FROM promos ORDER BY created_at DESC LIMIT 50`;
+    const promos = await sql<{ id: number; label: string; headline: string; url: string; langs: string[]; starts_at: string; ends_at: string; active: boolean; impressions: number; clicks: number; placement: string }[]>`
+      SELECT id, label, headline, url, langs, placement, starts_at, ends_at, active, impressions, clicks FROM promos ORDER BY created_at DESC LIMIT 50`;
     return (
       <>
-        <div className="tile w4"><p className="muted">Box sa zobrazí na domovskej stránke s označením „Reklama“. Prémioví užívatelia ho nevidia. Ak je aktívnych viac, striedajú sa náhodne.</p></div>
+        <div className="tile w4"><p className="muted">Kde sa box zobrazí: <b>Dlaždica na Domove</b> (štítok „Reklama“), <b>Panel medzi stránkami</b> (zospodu, max. raz za deň na zariadenie, „Preskočiť“ po 3 s) alebo <b>Sponzorovaný plagát</b> v katalógu (štítok „Sponzor“, hodí sa obrázok na výšku 2:3 alebo TMDB titul). Prémioví užívatelia ho nevidia. Ak je aktívnych viac na jednom mieste, striedajú sa náhodne.</p></div>
         {promos.map((p) => (
           <div key={p.id} className="tile w4 ad-rev">
             <div className="ad-revh"><b>{p.label || p.headline}</b><span className={`ad-tag${p.active ? "" : " soft"}`}>{p.active ? "zapnutý" : "vypnutý"}</span></div>
             <span>{p.headline}</span>
-            <small className="muted">{p.starts_at} až {p.ends_at} · {p.langs.length ? p.langs.join(", ") : "všetky jazyky"} · {p.url}</small>
+            <small className="muted">{PLACE_NAMES[p.placement] ?? p.placement} · {p.starts_at} až {p.ends_at} · {p.langs.length ? p.langs.join(", ") : "všetky jazyky"} · {p.url}</small>
             <small className="mono">{n(p.impressions)} zobrazení · {n(p.clicks)} klikov{p.impressions ? ` (${((p.clicks / p.impressions) * 100).toFixed(1)} %)` : ""}</small>
             <div className="frow">{post("toggle", p.id, p.active ? "Vypnúť" : "Zapnúť", "promo")}{post("delete", p.id, "Zmazať", "promo", "btn soft danger")}</div>
           </div>
@@ -164,6 +165,7 @@ async function Section({ sec, jobs, c }: { sec: Sec; jobs: { key: string; label:
         <form method="post" action="/api/admin/promo" className="tile w4 promoform">
           <div className="lbl"><span>Nový box</span></div>
           <input type="hidden" name="action" value="create" />
+          <select className="inp" name="placement" defaultValue="tile">{Object.entries(PLACE_NAMES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
           <input className="inp" name="label" placeholder="Interný názov (napr. Netflix december)" />
           <input className="inp" name="headline" placeholder="Nadpis *" required maxLength={120} />
           <input className="inp" name="body" placeholder="Krátky text" maxLength={240} />

@@ -12,6 +12,7 @@ import { tvHasData } from "@/lib/tvguide";
 import Toaster from "@/components/Toaster";
 import SWRegister from "@/components/SWRegister";
 import { SPLASH_SCRIPT, SplashGate, SplashScreen } from "@/components/Splash";
+import AdsClient from "@/components/ads/AdsClient";
 import PrivacyLink from "@/components/PrivacyLink";
 import { I18nProvider } from "@/components/I18n";
 import { deviceId, isPremium } from "@/lib/device";
@@ -108,6 +109,7 @@ export default async function LangLayout({ children, params }: P & { children: R
             </footer>
           </div>
           <TabBar />
+          {!premium && <AdsClient sheet />}
           <Suspense fallback={null}><NavProgress /></Suspense>
           <Toaster />
           <SWRegister />
