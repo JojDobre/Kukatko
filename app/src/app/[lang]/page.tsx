@@ -189,7 +189,7 @@ export default async function Home({ params }: { params: LangParams }) {
       {(topTv.length > 0 || topMovies.length > 0) && <HomeTop10 tv={topTv.map((s) => item(s))} movie={topMovies.map((s) => item(s))} />}
 
       {promo && <PromoTile p={promo} label={d.promo.label} />}
-      <AdSlot place="home" hidden={premium} />
+      <AdSlot variant="feed" lang={lang} hidden={premium} />
 
       <Link href={h("/pick")} className="tile w4 click pfan">
         <span className="pfan-img" aria-hidden="true">

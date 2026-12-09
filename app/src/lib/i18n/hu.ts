@@ -346,7 +346,7 @@ const hu: Dict = {
     runtimeMovie: { short: "90 perc alatt", medium: "90–120 perc", long: "120 perc felett" },
     runtimeTv: { short: "epizódok 30 perc alatt", medium: "epizódok 30–60 perc", long: "epizódok 60 perc felett" },
   },
-  promo: { label: "Hirdetés" },
+  promo: { label: "Hirdetés", noAds: "Reklám nélkül Prémiummal", sponsor: "Szponzorált", recommended: "Ajánlott", skip: "Kihagyás", skipIn: "Kihagyás · {n}", cta: "Megnézem az ajánlatot" },
   more: {
     pickSub: "3 ajánlat ma estére", calendarSub: "Mikor jönnek az epizódok", statsSub: "Az éved számokban", togetherSub: "Ajánlatok kettőtöknek", platformsSub: "Újdonságok a szolgáltatásaidon", pick: "Mit ma?", calendar: "Naptár", platforms: "Szolgáltatások", stats: "Statisztikáim", together: "Nézzétek együtt" },
   dt: {

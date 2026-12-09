@@ -45,7 +45,8 @@ app/
 - **Filtre v katalógu:** rok, dĺžka (film alebo epizóda), minimálne hodnotenie a pôvodný jazyk.
 - **Krajina a moje platformy** v profile (pozri nižšie).
 - **TV program** (`/tv-program`): filmy a seriály v televízii s hodnotením, „Najlepšie filmy v TV dnes“ na domovskej a „V televízii“ pri titule (pozri nižšie).
-- **Odporúčané boxy:** reklamné miesto na domovskej stránke, ktoré predáš priamo a spravuješ v `/admin`.
+- **Reklamy:** 6 miest v štýle appky (natívna v toku, rámik v detaile, lišta, vignette, panel „Odporúčané“ medzi stránkami, sponzorovaný plagát). Návod: [docs/reklamy.md](docs/reklamy.md).
+- **Odporúčané boxy:** reklamné miesta, ktoré predáš priamo a spravuješ v `/admin` (dlaždica na Domove, panel medzi stránkami, sponzorovaný plagát).
 
 ## Čo beží na VPS
 

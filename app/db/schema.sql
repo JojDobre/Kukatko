@@ -416,3 +416,7 @@ ALTER TABLE titles ADD COLUMN IF NOT EXISTS search_cast text GENERATED ALWAYS AS
 ) STORED;
 CREATE INDEX IF NOT EXISTS titles_search_names_idx ON titles USING gin (search_names gin_trgm_ops);
 CREATE INDEX IF NOT EXISTS titles_search_cast_idx ON titles USING gin (search_cast gin_trgm_ops);
+
+-- v10: reklamy. Kde sa odporúčaný box zobrazí: tile = dlaždica na Domove,
+-- sheet = panel zospodu pri prechode medzi stránkami, poster = sponzorovaný plagát v katalógu.
+ALTER TABLE promos ADD COLUMN IF NOT EXISTS placement text NOT NULL DEFAULT 'tile';

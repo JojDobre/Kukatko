@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { deviceId } from "@/lib/device";
+import { deviceId, isPremium } from "@/lib/device";
+import { activePromo } from "@/lib/promo";
+import AdSlot from "@/components/AdSlot";
+import SponsorCell from "@/components/ads/SponsorCell";
 import { selectedPlats } from "@/lib/prefs";
 import { catalog, followedIds, genreList, isKind, isSort, languageList, PAGE_SIZE, providerList, SORTS, type KindOpt } from "@/lib/queries";
 import { page, type LangParams } from "@/lib/page";
@@ -53,6 +56,9 @@ export default async function Catalog({ params, searchParams }: { params: LangPa
     languageList(ctx, kind),
     followedIds(dev),
   ]);
+  const premium = await isPremium(dev);
+  // Sponzorovaný plagát (F) len v mriežke na prvej strane.
+  const sponsor = !premium && view === "grid" && pg === 1 && rows.length > 6 ? await activePromo(lang, "poster") : null;
   const metric: Metric = (["imdb", "tmdb", "rt", "users"] as const).includes(sort as any) ? (sort as Metric) : "score";
   const pages = Math.ceil(total / PAGE_SIZE);
   const state: FilterState = { kind, sort, genre: genreIds.length ? genreIds.join(".") : null, year: decade, runtime, score: minScore, lang: language, all, view, p: only };
@@ -76,7 +82,7 @@ export default async function Catalog({ params, searchParams }: { params: LangPa
               const m = metricValue(s, metric);
               const p = s.providers[0];
               const src = img(s.poster_path, "w342");
-              return (
+              const cell = (
                 <a key={s.id} href={titleHref(lang, s)} className="ccell">
                   <span className="ccell-img">
                     <span aria-hidden="true" style={{ position: "absolute", inset: 0, background: `linear-gradient(150deg,hsl(${hue(s.id)} 70% 50%),hsl(${(hue(s.id) + 35) % 360} 65% 24%))` }} />
@@ -88,6 +94,7 @@ export default async function Catalog({ params, searchParams }: { params: LangPa
                   <small>{meta(s)}</small>
                 </a>
               );
+              return sponsor && i === 2 ? [<SponsorCell key="sponsor" p={sponsor} label={d.promo.sponsor} />, cell] : cell;
             })}
           </div>
         ) : (
@@ -116,6 +123,7 @@ export default async function Catalog({ params, searchParams }: { params: LangPa
           </nav>
         )}
       </div>
+      {rows.length > 0 && <AdSlot variant="page" lang={lang} hidden={premium} />}
     </div>
   );
 }

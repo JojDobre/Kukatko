@@ -349,7 +349,7 @@ const en: Dict = {
     runtimeMovie: { short: "under 90 min", medium: "90 to 120 min", long: "over 120 min" },
     runtimeTv: { short: "episodes under 30 min", medium: "episodes 30 to 60 min", long: "episodes over 60 min" },
   },
-  promo: { label: "Ad" },
+  promo: { label: "Ad", noAds: "No ads with Premium", sponsor: "Sponsored", recommended: "Recommended", skip: "Skip", skipIn: "Skip · {n}", cta: "See the offer" },
   more: {
     pickSub: "3 picks for tonight", calendarSub: "When episodes come out", statsSub: "Your year in numbers", togetherSub: "Picks for you two", platformsSub: "What's new on your services", pick: "Tonight?", calendar: "Calendar", platforms: "Services", stats: "My stats", together: "Watch together" },
   dt: {

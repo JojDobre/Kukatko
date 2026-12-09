@@ -349,7 +349,7 @@ const cs: Dict = {
     runtimeMovie: { short: "do 90 min", medium: "90 až 120 min", long: "nad 120 min" },
     runtimeTv: { short: "díly do 30 min", medium: "díly 30 až 60 min", long: "díly nad 60 min" },
   },
-  promo: { label: "Reklama" },
+  promo: { label: "Reklama", noAds: "Bez reklam s Prémiem", sponsor: "Sponzor", recommended: "Doporučené", skip: "Přeskočit", skipIn: "Přeskočit · {n}", cta: "Zobrazit nabídku" },
   more: {
     pickSub: "3 tipy na dnešní večer", calendarSub: "Kdy vycházejí díly", statsSub: "Tvůj rok v číslech", togetherSub: "Tipy pro vás dva", platformsSub: "Co je nového na tvých službách", pick: "Co dnes?", calendar: "Kalendář", platforms: "Platformy", stats: "Moje statistiky", together: "Sledujte spolu" },
   dt: {
