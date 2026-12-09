@@ -2,7 +2,7 @@
 
 Podrobný postup obrazovku po obrazovke, od nového účtu po zverejnenie. Ku každému poľu je uvedené, čo doň napísať.
 
-> **Názvy v Play Console.** Návod používa anglické názvy menu. Ak máš Console v slovenčine, sú preložené a niektoré sa nemusia presne zhodovať. Jazyk prepneš v Play Console vpravo hore cez ikonu účtu → *Preferences*, alebo v nastaveniach účtu Google.
+> **Názvy v Play Console.** Kde som názvy overil podľa tvojich snímok, je uvedený slovenský názov a anglický v zátvorke. Inde sú anglické názvy z dokumentácie Google. Ak máš Console v slovenčine, sú preložené a niektoré sa nemusia presne zhodovať. Jazyk prepneš v Play Console vpravo hore cez ikonu účtu → *Preferences*, alebo v nastaveniach účtu Google.
 >
 > Google rozhranie občas mení. Ak niečo vyzerá inak, hľadaj podľa významu. Ak Console žiada niečo, čo tu nie je (napr. iný počet testerov), platí to, čo ukazuje Console.
 
@@ -130,16 +130,18 @@ Interný test je súkromný, vidíš ho len ty a pozvaní. Slúži na kontrolu a
 
 Bez tohto kroku sa appka otvorí s lištou s adresou ako obyčajný prehliadač.
 
-1. *Test and release → Setup → **App integrity*** → záložka **App signing**.
-2. Skopíruj **SHA-256 certificate fingerprint** z časti **App signing key certificate** (kľúč Googlu).
-3. V tej istej stránke je **Upload key certificate**. Jeho SHA-256 má byť `DE:D7:EA:…:88:2D` (tvoj kľúč). Ak sedí, je všetko v poriadku.
-4. Na serveri do `.env` doplň Google odtlačok za čiarku:
+1. Otvor stránku **Podpisovanie aplikácií** (*App signing*). Dostaneš sa na ňu cez sekciu **Chránené službou Google Play** (*Protected by Google Play*, v starších verziách *App integrity*).
+2. Na stránke sú tri časti:
+   - **Podpisový kľúč aplikácie** (kľúč Googlu, štítok *Používa sa*). Pod nadpisom **Klasický kľúč** klikni na **Digitálny odtlačok certifikátu SHA-256**, tým ho skopíruješ. Odtlačok je aj v úryvku JSON dole na stránke (*Súbor JSON používajúci protokol Digital Asset Links*).
+   - **Kľúč postkvantovej kryptografie (beta):** ignoruj, na prepojenie s webom sa nepoužíva.
+   - **Kľúč nahrávania** (tvoj kľúč z GitHubu). Klikni na jeho **SHA-256** a over, že je `DE:D7:EA:…:88:2D`. Ak nesedí, appka nebola zostavená tvojím kľúčom.
+3. JSON úryvok z Console nikam nekopíruj, server si `assetlinks.json` vyrába sám. Na serveri do `.env` daj oba odtlačky, oddelené čiarkou. Najprv Googlu (klasický kľúč), potom tvoj:
    ```env
-   TWA_SHA256=<SHA-256 od Googlu>,DE:D7:EA:0E:0E:E7:8D:FC:FE:2D:12:5A:11:F6:C4:BC:CF:D4:55:1F:91:AA:8A:4C:0B:CD:74:F0:74:01:88:2D
+   TWA_SHA256=<SHA-256 klasického kľúča Googlu>,DE:D7:EA:0E:0E:E7:8D:FC:FE:2D:12:5A:11:F6:C4:BC:CF:D4:55:1F:91:AA:8A:4C:0B:CD:74:F0:74:01:88:2D
    ```
-5. Reštartuj web a otvor `https://kukatko.renak.eu/.well-known/assetlinks.json`, musia tam byť oba odtlačky.
-6. Kontrola v Console: *Grow users → **Deep links*** (alebo *App integrity*) ukáže, či je doména `kukatko.renak.eu` overená.
-7. V telefóne appku odinštaluj, počkaj pár minút a nainštaluj znova z interného testu. Hore nesmie byť lišta s adresou.
+   Odtlačok Googlu potrebujú appky stiahnuté z Google Play. Tvoj odtlačok potrebuje APK z GitHubu, keď ho nainštaluješ priamo do telefónu.
+4. Reštartuj web (`docker compose up -d`) a otvor `https://kukatko.renak.eu/.well-known/assetlinks.json`. Musí tam byť `dobree.seeno` a oba odtlačky.
+5. V telefóne appku odinštaluj, počkaj pár minút a nainštaluj znova z interného testu. Hore nesmie byť lišta s adresou. Telefón si overenie pamätá, preto preinštalovanie.
 
 ---
 
