@@ -1058,6 +1058,9 @@ details>summary::-webkit-details-marker{display:none}
 .pf-logos>*{width:26px;height:26px;border-radius:8px;object-fit:cover;border:2px solid var(--tile);margin-left:-7px;display:grid;place-items:center;color:#fff;font:800 7.5px var(--font-onest)}
 .pf-logos>:first-child{margin-left:0}
 .psheet .sheet-body>.tile{padding:0;background:none;box-shadow:none;border-radius:0}
+/* Obsah v paneli sa nesmie zmrštiť na výšku panelu (dlaždica má overflow:hidden), inak sa nedá posúvať. */
+.sheet-body>*{flex-shrink:0}
+.sheet-body>.tile{overflow:visible}
 .psheet .sheet-body>.tile>.lbl{display:none}
 .pf-langs{display:flex;flex-direction:column}
 .pf-langs a{padding:13px 4px;font-weight:600;border-top:1px solid var(--line)}
