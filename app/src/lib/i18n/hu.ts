@@ -339,6 +339,7 @@ const hu: Dict = {
   ical: {
     title: "Naptár a telefonon", intro: "A követett sorozatok megjelenései megjelennek a naptáradban, és maguktól frissülnek.",
     google: "Hozzáadás a Google Naptárhoz", apple: "Hozzáadás az Apple Naptárhoz", copy: "Link másolása", note: "A link privát, ne küldd el senkinek.",
+    androidSteps: ["Másold ki a linket, vagy küldd el magadnak (pl. e-mailben a számítógépre).", "Számítógépen nyisd meg a calendar.google.com oldalt → bal oldalt Egyéb naptárak (+) → URL alapján.", "Illeszd be a linket és erősítsd meg. Néhány órán belül a telefonon is megjelenik."], share: "Link küldése", otherApp: "Megnyitás más appban",
   },
   filters: {
     button: "Szűrők", show: "Találatok mutatása", title: "Szűrők és rendezés", kind: "Típus",

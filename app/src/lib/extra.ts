@@ -119,12 +119,12 @@ export async function continueWatching(c: Ctx, deviceId: string, today: string, 
     ORDER BY p.last DESC NULLS LAST LIMIT ${limit}`;
 }
 
-/** Počet novinok za posledných 7 dní pre každú platformu v regióne. */
-export async function newCounts(region: string, providerIds: number[]) {
+/** Počet novinok za posledných `days` dní pre každú platformu (rovnaké pravidlá ako newArrivals). */
+export async function newCounts(region: string, providerIds: number[], days = 14) {
   if (!providerIds.length) return {} as Record<number, number>;
   const rows = await sql<{ provider_id: number; n: number }[]>`
     SELECT provider_id, count(DISTINCT title_id)::int AS n FROM availability
-    WHERE region = ${region} AND NOT initial AND removed_at IS NULL AND first_seen > now() - interval '7 days'
+    WHERE region = ${region} AND NOT initial AND removed_at IS NULL AND first_seen > now() - make_interval(days => ${days})
       AND provider_id = ANY(${providerIds}::int[])
     GROUP BY 1`;
   return Object.fromEntries(rows.map((r) => [r.provider_id, r.n])) as Record<number, number>;

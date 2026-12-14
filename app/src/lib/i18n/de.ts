@@ -342,6 +342,7 @@ const de: Dict = {
   ical: {
     title: "Kalender auf dem Handy", intro: "Neue Folgen deiner Serien erscheinen in deinem Kalender und aktualisieren sich automatisch.",
     google: "Zu Google Kalender hinzufügen", apple: "Zu Apple Kalender hinzufügen", copy: "Link kopieren", note: "Der Link ist privat, teile ihn nicht.",
+    androidSteps: ["Kopiere den Link oder schick ihn dir selbst (z. B. per E-Mail an den Computer).", "Öffne am Computer calendar.google.com → links Weitere Kalender (+) → Per URL.", "Füge den Link ein und bestätige. In ein paar Stunden erscheint der Kalender auch auf dem Handy."], share: "Link senden", otherApp: "In anderer App öffnen",
   },
   filters: {
     button: "Filter", show: "Ergebnisse zeigen", title: "Filter und Sortierung", kind: "Typ",

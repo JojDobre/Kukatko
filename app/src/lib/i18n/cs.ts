@@ -342,6 +342,7 @@ const cs: Dict = {
   ical: {
     title: "Kalendář v telefonu", intro: "Vydání sledovaných seriálů se ti zobrazí v kalendáři a samy se aktualizují.",
     google: "Přidat do Google Kalendáře", apple: "Přidat do Apple Kalendáře", copy: "Kopírovat odkaz", note: "Odkaz je soukromý, nikomu ho neposílej.",
+    androidSteps: ["Zkopíruj odkaz nebo si ho pošli (např. e-mailem do počítače).", "V počítači otevři calendar.google.com → vlevo Další kalendáře (+) → Z adresy URL.", "Vlož odkaz a potvrď. Do pár hodin se kalendář zobrazí i v telefonu."], share: "Poslat odkaz", otherApp: "Otevřít v jiné aplikaci",
   },
   filters: {
     button: "Filtry", show: "Zobrazit výsledky", title: "Filtry a řazení", kind: "Typ",

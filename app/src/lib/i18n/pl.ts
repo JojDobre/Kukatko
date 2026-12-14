@@ -342,6 +342,7 @@ const pl: Dict = {
   ical: {
     title: "Kalendarz w telefonie", intro: "Premiery obserwowanych seriali pojawią się w twoim kalendarzu i będą się same aktualizować.",
     google: "Dodaj do Kalendarza Google", apple: "Dodaj do Kalendarza Apple", copy: "Kopiuj link", note: "Link jest prywatny, nikomu go nie wysyłaj.",
+    androidSteps: ["Skopiuj link lub wyślij go sobie (np. e-mailem na komputer).", "Na komputerze otwórz calendar.google.com → po lewej Inne kalendarze (+) → Z adresu URL.", "Wklej link i potwierdź. W ciągu kilku godzin kalendarz pojawi się też w telefonie."], share: "Wyślij link", otherApp: "Otwórz w innej aplikacji",
   },
   filters: {
     button: "Filtry", show: "Pokaż wyniki", title: "Filtry i sortowanie", kind: "Typ",

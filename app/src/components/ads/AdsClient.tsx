@@ -93,22 +93,22 @@ function PromoSheet() {
 
   if (!promo || !open) return null;
   return (
-    <div className="psheet-wrap" onClick={close}>
-      <div className="psheet" role="dialog" aria-modal="true" aria-labelledby="psheet-h" onClick={(e) => e.stopPropagation()}>
-        <span className="psheet-grip" aria-hidden="true" />
-        <div className="psheet-top">
-          <span className="psheet-tag">{d.promo.recommended}</span>
-          <button type="button" className="psheet-skip" onClick={close} disabled={left > 0} aria-live="polite">
+    <div className="adsheet-wrap" onClick={close}>
+      <div className="adsheet" role="dialog" aria-modal="true" aria-labelledby="adsheet-h" onClick={(e) => e.stopPropagation()}>
+        <span className="adsheet-grip" aria-hidden="true" />
+        <div className="adsheet-top">
+          <span className="adsheet-tag">{d.promo.recommended}</span>
+          <button type="button" className="adsheet-skip" onClick={close} disabled={left > 0} aria-live="polite">
             {left > 0 ? fmt(d.promo.skipIn, { n: left }) : d.promo.skip}
           </button>
         </div>
-        <div className="psheet-pic">
+        <div className="adsheet-pic">
           {promo.image && <img src={promo.image} alt="" />}
-          <b id="psheet-h">{promo.headline}</b>
+          <b id="adsheet-h">{promo.headline}</b>
         </div>
         {promo.body && <p>{promo.body}</p>}
-        <a className="btn psheet-cta" href={`/out/promo/${promo.id}`} target="_blank" rel="sponsored noopener" onClick={() => setOpen(false)}>{d.promo.cta}</a>
-        <Link className="psheet-off" href={href("/profile")} onClick={() => setOpen(false)}>{d.promo.noAds}</Link>
+        <a className="btn adsheet-cta" href={`/out/promo/${promo.id}`} target="_blank" rel="sponsored noopener" onClick={() => setOpen(false)}>{d.promo.cta}</a>
+        <Link className="adsheet-off" href={href("/profile")} onClick={() => setOpen(false)}>{d.promo.noAds}</Link>
       </div>
     </div>
   );

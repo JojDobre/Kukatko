@@ -23,7 +23,7 @@ export default async function Platforms({ params }: { params: LangParams }) {
   const { lang, d, ctx, h } = await page(params);
   const t = d.platform;
   const [provs, allProvs, mine] = await Promise.all([providerList(ctx.region, 3), providerList(ctx.region, 1), selectedPlats(ctx.region)]);
-  const [counts, tops] = await Promise.all([newCounts(ctx.region, provs.map((p) => p.id)), Promise.all(provs.map((p) => topRated(ctx, null, 3, [p.id])))]);
+  const [counts, tops] = await Promise.all([newCounts(ctx.region, provs.map((p) => p.id), 7), Promise.all(provs.map((p) => topRated(ctx, null, 3, [p.id])))]);
   // Moje platformy prvé, potom podľa počtu titulov.
   const order = [...provs.keys()].sort((a, b) => Number(mine.includes(provs[b].id)) - Number(mine.includes(provs[a].id)) || provs[b].count - provs[a].count);
   return (

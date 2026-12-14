@@ -341,6 +341,7 @@ const sk = {
   ical: {
     title: "Kalendár v telefóne", intro: "Vydania sledovaných seriálov sa ti zobrazia v kalendári a samé sa aktualizujú.",
     google: "Pridať do Google Kalendára", apple: "Pridať do Apple Kalendára", copy: "Kopírovať odkaz", note: "Odkaz je súkromný, nikomu ho neposielaj.",
+    androidSteps: ["Skopíruj odkaz alebo si ho pošli (napr. e-mailom do počítača).", "V počítači otvor calendar.google.com → vľavo Ďalšie kalendáre (+) → Z webovej adresy.", "Vlož odkaz a potvrď. Do pár hodín sa kalendár zobrazí aj v telefóne."], share: "Poslať odkaz", otherApp: "Otvoriť v inej appke",
   },
   filters: {
     button: "Filtre", show: "Zobraziť výsledky", title: "Filtre a zoradenie", kind: "Typ",
