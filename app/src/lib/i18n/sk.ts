@@ -341,6 +341,7 @@ const sk = {
   ical: {
     title: "Kalendár v telefóne", intro: "Vydania sledovaných seriálov sa ti zobrazia v kalendári a samé sa aktualizujú.",
     google: "Pridať do Google Kalendára", apple: "Pridať do Apple Kalendára", copy: "Kopírovať odkaz", note: "Odkaz je súkromný, nikomu ho neposielaj.",
+    androidSteps: ["Skopíruj odkaz alebo si ho pošli (napr. e-mailom do počítača).", "V počítači otvor calendar.google.com → vľavo Ďalšie kalendáre (+) → Z webovej adresy.", "Vlož odkaz a potvrď. Do pár hodín sa kalendár zobrazí aj v telefóne."], share: "Poslať odkaz", otherApp: "Otvoriť v inej appke",
   },
   filters: {
     button: "Filtre", show: "Zobraziť výsledky", title: "Filtre a zoradenie", kind: "Typ",
@@ -349,6 +350,7 @@ const sk = {
     runtimeTv: { short: "epizódy do 30 min", medium: "epizódy 30 až 60 min", long: "epizódy nad 60 min" },
   },
   promo: { label: "Reklama", noAds: "Bez reklám s Prémiom", sponsor: "Sponzor", recommended: "Odporúčané", skip: "Preskočiť", skipIn: "Preskočiť · {n}", cta: "Pozrieť ponuku" },
+  onb: { notif: "Nová epizóda S02E05 je tu", skip: "Preskočiť", next: "Ďalej", back: "Späť", start: "Začať", w1Title: "Vitaj v {site}", w1Text: "Zistíš, kde pozerať seriály a filmy, a nič ti neujde. Zadarmo a bez registrácie.", w1Points: ["Kde pozerať: Netflix, HBO Max, Voyo, Disney+ a ďalšie", "Upozornenia na nové epizódy", "Rebríčky, novinky a TV program"], platTitle: "Čo máš predplatené?", platText: "Domov, katalóg aj upozornenia sa prispôsobia tvojim platformám. Zmeníš to kedykoľvek v Profile.", country: "Krajina", platNone: "Nič nevyberieš? Ukážeme všetky platformy.", followTitle: "Sleduj zvončekom", followText: "Pri seriáli alebo filme ťukni na zvonček. Keď vyjde nová epizóda alebo titul príde na tvoju platformu, dáme ti vedieť.", pushBtn: "Zapnúť upozornenia", pushOn: "Upozornenia sú zapnuté", pushOff: "Upozornenia sa nepodarilo zapnúť. Skús to neskôr v Profile.", menuTitle: "Všetko máš v spodnom menu", menu: { home: "Novinky z tvojich platforiem a čo dnes vychádza", catalog: "Všetky filmy a seriály s filtrami", charts: "Najlepšie a najpopulárnejšie tituly", watchlist: "Čo sleduješ a kedy vyjde ďalšia epizóda", profile: "Platformy, upozornenia, jazyk a Prémium" } },
   more: {
     pickSub: "3 tipy na dnešný večer", calendarSub: "Kedy vychádzajú epizódy", statsSub: "Tvoj rok v číslach", togetherSub: "Tipy pre vás dvoch", platformsSub: "Čo je nové na tvojich službách", pick: "Čo dnes?", calendar: "Kalendár", platforms: "Platformy", stats: "Moje štatistiky", together: "Pozerajte spolu" },
   dt: {

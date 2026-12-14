@@ -342,6 +342,7 @@ const pl: Dict = {
   ical: {
     title: "Kalendarz w telefonie", intro: "Premiery obserwowanych seriali pojawią się w twoim kalendarzu i będą się same aktualizować.",
     google: "Dodaj do Kalendarza Google", apple: "Dodaj do Kalendarza Apple", copy: "Kopiuj link", note: "Link jest prywatny, nikomu go nie wysyłaj.",
+    androidSteps: ["Skopiuj link lub wyślij go sobie (np. e-mailem na komputer).", "Na komputerze otwórz calendar.google.com → po lewej Inne kalendarze (+) → Z adresu URL.", "Wklej link i potwierdź. W ciągu kilku godzin kalendarz pojawi się też w telefonie."], share: "Wyślij link", otherApp: "Otwórz w innej aplikacji",
   },
   filters: {
     button: "Filtry", show: "Pokaż wyniki", title: "Filtry i sortowanie", kind: "Typ",
@@ -350,6 +351,7 @@ const pl: Dict = {
     runtimeTv: { short: "odcinki do 30 min", medium: "odcinki 30–60 min", long: "odcinki ponad 60 min" },
   },
   promo: { label: "Reklama", noAds: "Bez reklam z Premium", sponsor: "Sponsor", recommended: "Polecane", skip: "Pomiń", skipIn: "Pomiń · {n}", cta: "Zobacz ofertę" },
+  onb: { notif: "Nowy odcinek S02E05 już jest", skip: "Pomiń", next: "Dalej", back: "Wstecz", start: "Zaczynamy", w1Title: "Witaj w {site}", w1Text: "Sprawdzisz, gdzie oglądać seriale i filmy, i nic cię nie ominie. Za darmo i bez rejestracji.", w1Points: ["Gdzie oglądać: Netflix, HBO Max, Disney+ i inne", "Powiadomienia o nowych odcinkach", "Rankingi, nowości i program TV"], platTitle: "Co masz w abonamencie?", platText: "Strona główna, katalog i powiadomienia dopasują się do twoich serwisów. Zmienisz to w każdej chwili w Profilu.", country: "Kraj", platNone: "Nic nie wybierzesz? Pokażemy wszystkie serwisy.", followTitle: "Obserwuj dzwonkiem", followText: "Przy serialu lub filmie stuknij dzwonek. Damy znać, gdy wyjdzie nowy odcinek albo tytuł pojawi się w twoim serwisie.", pushBtn: "Włącz powiadomienia", pushOn: "Powiadomienia są włączone", pushOff: "Nie udało się włączyć powiadomień. Spróbuj później w Profilu.", menuTitle: "Wszystko masz w dolnym menu", menu: { home: "Nowości z twoich serwisów i co dziś wychodzi", catalog: "Wszystkie filmy i seriale z filtrami", charts: "Najlepsze i najpopularniejsze tytuły", watchlist: "Co obserwujesz i kiedy wyjdzie kolejny odcinek", profile: "Serwisy, powiadomienia, język i Premium" } },
   more: {
     pickSub: "3 propozycje na dziś", calendarSub: "Kiedy wychodzą odcinki", statsSub: "Twój rok w liczbach", togetherSub: "Propozycje dla was dwojga", platformsSub: "Nowości w twoich serwisach", pick: "Co dziś?", calendar: "Kalendarz", platforms: "Serwisy", stats: "Moje statystyki", together: "Oglądajcie razem" },
   dt: {

@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { PrefetchKind } from "next/dist/client/components/router-reducer/router-reducer-types";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Bell, Calendar, Chart, Grid, List, Search, Tv, User } from "./icons";
 import { useI18n } from "./I18n";
@@ -49,6 +50,7 @@ export function TopNav({ badge, tv }: { badge: number; tv: boolean }) {
 export function TabBar() {
   const path = usePathname();
   const items = useItems().filter((i) => !i.desktopOnly);
+  usePrefetchTabs(items.map((i) => i.href), path);
   const home = items[0].href;
   // Po kliknutí hneď presunieme zvýraznenie, nečakáme na načítanie stránky.
   const [pending, setPending] = useState<string | null>(null);
@@ -90,4 +92,28 @@ export function TabBar() {
       })}
     </nav>
   );
+}
+
+/**
+ * Hlavné stránky (karty spodného menu) prednačítame hneď po otvorení appky, po návrate do nej
+ * a po prechode medzi stránkami, ak je predošlé prednačítanie staršie ako 90 s. Prednačítané
+ * stránky drží router podľa staleTimes.static v next.config, takže ťuknutie na kartu je okamžité.
+ * Next.js sám prednačíta odkaz len raz, keď sa objaví na obrazovke, a spodné menu je viditeľné
+ * stále, takže po vypršaní by sa už neobnovilo.
+ */
+function usePrefetchTabs(hrefs: string[], path: string) {
+  const router = useRouter();
+  const last = useRef(0);
+  const key = hrefs.join("|");
+  useEffect(() => {
+    const run = () => {
+      if (document.visibilityState !== "visible" || Date.now() - last.current < 90_000) return;
+      last.current = Date.now();
+      const go = () => key.split("|").forEach((h) => { if (h !== path) router.prefetch(h, { kind: PrefetchKind.FULL }); });
+      if ("requestIdleCallback" in window) requestIdleCallback(go, { timeout: 2000 }); else setTimeout(go, 300);
+    };
+    run();
+    document.addEventListener("visibilitychange", run);
+    return () => document.removeEventListener("visibilitychange", run);
+  }, [router, key, path]);
 }

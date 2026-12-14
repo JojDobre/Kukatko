@@ -342,6 +342,7 @@ const cs: Dict = {
   ical: {
     title: "Kalendář v telefonu", intro: "Vydání sledovaných seriálů se ti zobrazí v kalendáři a samy se aktualizují.",
     google: "Přidat do Google Kalendáře", apple: "Přidat do Apple Kalendáře", copy: "Kopírovat odkaz", note: "Odkaz je soukromý, nikomu ho neposílej.",
+    androidSteps: ["Zkopíruj odkaz nebo si ho pošli (např. e-mailem do počítače).", "V počítači otevři calendar.google.com → vlevo Další kalendáře (+) → Z adresy URL.", "Vlož odkaz a potvrď. Do pár hodin se kalendář zobrazí i v telefonu."], share: "Poslat odkaz", otherApp: "Otevřít v jiné aplikaci",
   },
   filters: {
     button: "Filtry", show: "Zobrazit výsledky", title: "Filtry a řazení", kind: "Typ",
@@ -350,6 +351,7 @@ const cs: Dict = {
     runtimeTv: { short: "díly do 30 min", medium: "díly 30 až 60 min", long: "díly nad 60 min" },
   },
   promo: { label: "Reklama", noAds: "Bez reklam s Prémiem", sponsor: "Sponzor", recommended: "Doporučené", skip: "Přeskočit", skipIn: "Přeskočit · {n}", cta: "Zobrazit nabídku" },
+  onb: { notif: "Nová epizoda S02E05 je tu", skip: "Přeskočit", next: "Další", back: "Zpět", start: "Začít", w1Title: "Vítej v {site}", w1Text: "Zjistíš, kde sledovat seriály a filmy, a nic ti neuteče. Zdarma a bez registrace.", w1Points: ["Kde sledovat: Netflix, HBO Max, Voyo, Disney+ a další", "Upozornění na nové epizody", "Žebříčky, novinky a TV program"], platTitle: "Co máš předplacené?", platText: "Domov, katalog i upozornění se přizpůsobí tvým platformám. Změníš to kdykoli v Profilu.", country: "Země", platNone: "Nic nevybereš? Ukážeme všechny platformy.", followTitle: "Sleduj zvonečkem", followText: "U seriálu nebo filmu ťukni na zvoneček. Až vyjde nová epizoda nebo titul přibude na tvou platformu, dáme ti vědět.", pushBtn: "Zapnout upozornění", pushOn: "Upozornění jsou zapnutá", pushOff: "Upozornění se nepodařilo zapnout. Zkus to později v Profilu.", menuTitle: "Všechno máš ve spodním menu", menu: { home: "Novinky z tvých platforem a co dnes vychází", catalog: "Všechny filmy a seriály s filtry", charts: "Nejlepší a nejpopulárnější tituly", watchlist: "Co sleduješ a kdy vyjde další epizoda", profile: "Platformy, upozornění, jazyk a Prémium" } },
   more: {
     pickSub: "3 tipy na dnešní večer", calendarSub: "Kdy vycházejí díly", statsSub: "Tvůj rok v číslech", togetherSub: "Tipy pro vás dva", platformsSub: "Co je nového na tvých službách", pick: "Co dnes?", calendar: "Kalendář", platforms: "Platformy", stats: "Moje statistiky", together: "Sledujte spolu" },
   dt: {

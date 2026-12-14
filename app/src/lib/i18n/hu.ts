@@ -339,6 +339,7 @@ const hu: Dict = {
   ical: {
     title: "Naptár a telefonon", intro: "A követett sorozatok megjelenései megjelennek a naptáradban, és maguktól frissülnek.",
     google: "Hozzáadás a Google Naptárhoz", apple: "Hozzáadás az Apple Naptárhoz", copy: "Link másolása", note: "A link privát, ne küldd el senkinek.",
+    androidSteps: ["Másold ki a linket, vagy küldd el magadnak (pl. e-mailben a számítógépre).", "Számítógépen nyisd meg a calendar.google.com oldalt → bal oldalt Egyéb naptárak (+) → URL alapján.", "Illeszd be a linket és erősítsd meg. Néhány órán belül a telefonon is megjelenik."], share: "Link küldése", otherApp: "Megnyitás más appban",
   },
   filters: {
     button: "Szűrők", show: "Találatok mutatása", title: "Szűrők és rendezés", kind: "Típus",
@@ -347,6 +348,7 @@ const hu: Dict = {
     runtimeTv: { short: "epizódok 30 perc alatt", medium: "epizódok 30–60 perc", long: "epizódok 60 perc felett" },
   },
   promo: { label: "Hirdetés", noAds: "Reklám nélkül Prémiummal", sponsor: "Szponzorált", recommended: "Ajánlott", skip: "Kihagyás", skipIn: "Kihagyás · {n}", cta: "Megnézem az ajánlatot" },
+  onb: { notif: "Megjelent az S02E05 új epizód", skip: "Kihagyás", next: "Tovább", back: "Vissza", start: "Kezdjük", w1Title: "Üdv a {site} appban", w1Text: "Megtudod, hol nézheted a sorozatokat és filmeket, és semmiről sem maradsz le. Ingyen, regisztráció nélkül.", w1Points: ["Hol nézheted: Netflix, HBO Max, Disney+ és mások", "Értesítés az új epizódokról", "Toplisták, újdonságok és TV-műsor"], platTitle: "Mire fizetsz elő?", platText: "A kezdőlap, a katalógus és az értesítések a szolgáltatásaidhoz igazodnak. Bármikor módosíthatod a Profilban.", country: "Ország", platNone: "Nem választasz? Minden szolgáltatást mutatunk.", followTitle: "Kövesd a csengővel", followText: "Egy sorozatnál vagy filmnél koppints a csengőre. Szólunk, ha új epizód jön ki, vagy a cím megjelenik a szolgáltatásodon.", pushBtn: "Értesítések bekapcsolása", pushOn: "Az értesítések be vannak kapcsolva", pushOff: "Nem sikerült bekapcsolni az értesítéseket. Próbáld később a Profilban.", menuTitle: "Mindent megtalálsz az alsó menüben", menu: { home: "Újdonságok a szolgáltatásaidon és ami ma jön ki", catalog: "Az összes film és sorozat szűrőkkel", charts: "A legjobb és legnépszerűbb címek", watchlist: "Amit követsz, és mikor jön a következő epizód", profile: "Szolgáltatások, értesítések, nyelv és Prémium" } },
   more: {
     pickSub: "3 ajánlat ma estére", calendarSub: "Mikor jönnek az epizódok", statsSub: "Az éved számokban", togetherSub: "Ajánlatok kettőtöknek", platformsSub: "Újdonságok a szolgáltatásaidon", pick: "Mit ma?", calendar: "Naptár", platforms: "Szolgáltatások", stats: "Statisztikáim", together: "Nézzétek együtt" },
   dt: {

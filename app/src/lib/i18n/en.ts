@@ -342,6 +342,7 @@ const en: Dict = {
   ical: {
     title: "Calendar on your phone", intro: "Releases of the series you follow appear in your calendar and update automatically.",
     google: "Add to Google Calendar", apple: "Add to Apple Calendar", copy: "Copy link", note: "This link is private, don't share it.",
+    androidSteps: ["Copy the link or send it to yourself (e.g. by email to your computer).", "On a computer, open calendar.google.com → Other calendars (+) on the left → From URL.", "Paste the link and confirm. Within a few hours the calendar shows up on your phone too."], share: "Send link", otherApp: "Open in another app",
   },
   filters: {
     button: "Filters", show: "Show results", title: "Filters and sorting", kind: "Type",
@@ -350,6 +351,7 @@ const en: Dict = {
     runtimeTv: { short: "episodes under 30 min", medium: "episodes 30 to 60 min", long: "episodes over 60 min" },
   },
   promo: { label: "Ad", noAds: "No ads with Premium", sponsor: "Sponsored", recommended: "Recommended", skip: "Skip", skipIn: "Skip · {n}", cta: "See the offer" },
+  onb: { notif: "New episode S02E05 is out", skip: "Skip", next: "Next", back: "Back", start: "Get started", w1Title: "Welcome to {site}", w1Text: "Find out where to watch series and movies and never miss a thing. Free, no sign-up.", w1Points: ["Where to watch: Netflix, HBO Max, Disney+ and more", "Alerts for new episodes", "Charts, new releases and TV guide"], platTitle: "What do you subscribe to?", platText: "Home, catalog and alerts adapt to your services. Change it any time in Profile.", country: "Country", platNone: "Pick nothing and we'll show all services.", followTitle: "Follow with the bell", followText: "Tap the bell on any series or movie. We'll let you know when a new episode is out or the title lands on your service.", pushBtn: "Turn on alerts", pushOn: "Alerts are on", pushOff: "Couldn't turn on alerts. Try again later in Profile.", menuTitle: "Everything is in the bottom menu", menu: { home: "What's new on your services and what's out today", catalog: "All movies and series with filters", charts: "Top rated and most popular titles", watchlist: "What you follow and when the next episode is out", profile: "Services, alerts, language and Premium" } },
   more: {
     pickSub: "3 picks for tonight", calendarSub: "When episodes come out", statsSub: "Your year in numbers", togetherSub: "Picks for you two", platformsSub: "What's new on your services", pick: "Tonight?", calendar: "Calendar", platforms: "Services", stats: "My stats", together: "Watch together" },
   dt: {
