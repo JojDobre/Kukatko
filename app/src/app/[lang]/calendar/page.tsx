@@ -85,7 +85,7 @@ export default async function CalendarPage({ params, searchParams }: { params: L
       <h1 className="sr">{c.title}</h1>
 
       {next && (
-        <Link href={titleHref(lang, next)} className="tile w4 chhero calhero">
+        <Link prefetch={false} href={titleHref(lang, next)} className="tile w4 chhero calhero">
           {bg ? <img src={bg} alt="" /> : <span className="fb" style={{ background: `linear-gradient(150deg,hsl(${hue(next.title_id)} 70% 45%),hsl(${(hue(next.title_id) + 35) % 360} 65% 20%))` }} />}
           <span className="tvt-shade" />
           <span className="lbl">{c.nextMine}</span>
@@ -104,7 +104,7 @@ export default async function CalendarPage({ params, searchParams }: { params: L
           {week.length ? (
             <div className="rk-list">
               {week.map((m) => (
-                <Link key={`${m.title_id}-${m.season}-${m.episode}`} href={titleHref(lang, m)} className="rk">
+                <Link key={`${m.title_id}-${m.season}-${m.episode}`} prefetch={false} href={titleHref(lang, m)} className="rk">
                   <Thumb s={{ id: m.title_id, poster_path: m.poster_path }} cls="rk-img" />
                   <span className="rk-t">
                     <em className={(daysUntil(m.date) ?? 9) <= 1 ? "hot" : ""}>{dayName(m.date)}</em>
@@ -125,7 +125,7 @@ export default async function CalendarPage({ params, searchParams }: { params: L
             {ant.map((a) => {
               const n = daysUntil(a.date);
               return (
-                <Link key={a.title_id} href={titleHref(lang, a)} className="calant-c">
+                <Link key={a.title_id} prefetch={false} href={titleHref(lang, a)} className="calant-c">
                   <span className="calant-img">
                     <Thumb s={{ id: a.title_id, poster_path: a.poster_path }} cls="" />
                     <span className="calant-d"><b className="mono">{fmtDate(a.date, lang, { day: "numeric", month: "numeric" })}</b><small>{rel(n, lang)}</small></span>
@@ -157,7 +157,7 @@ export default async function CalendarPage({ params, searchParams }: { params: L
             <div key={date} className={`rk-group${date === r.today ? " today" : ""}`}>
               <h3>{(daysUntil(date) ?? 9) <= 1 ? `${dayName(date)} · ${fmtDate(date, lang, { weekday: "long", day: "numeric", month: "numeric" })}` : dayName(date)}</h3>
               {list.map((it) => (
-                <Link key={`${it.title_id}-${it.season}-${it.episode}`} href={titleHref(lang, it)} className="rk">
+                <Link key={`${it.title_id}-${it.season}-${it.episode}`} prefetch={false} href={titleHref(lang, it)} className="rk">
                   <Thumb s={{ id: it.title_id, poster_path: it.poster_path }} cls="rk-img" />
                   <span className="rk-t">
                     <b>{it.name}{it.followed && <i className="caldot" aria-label={d.home.watching} />}</b>

@@ -45,7 +45,7 @@ export default async function SearchPage({ params, searchParams }: { params: Lan
               <div className="sh"><h2>{d.search.trending}</h2></div>
               <ol className="strend">
                 {trend.map((t, i) => (
-                  <li key={t.id}><Link href={titleHref(lang, t)}><span className={`mono${i < 3 ? " hot" : ""}`}>{i + 1}</span><b>{t.name}</b><Arrow /></Link></li>
+                  <li key={t.id}><Link prefetch={false} href={titleHref(lang, t)}><span className={`mono${i < 3 ? " hot" : ""}`}>{i + 1}</span><b>{t.name}</b><Arrow /></Link></li>
                 ))}
               </ol>
             </section>
@@ -82,7 +82,7 @@ export default async function SearchPage({ params, searchParams }: { params: Lan
         {!best && !people.length && <div className="tile w4"><p className="empty">{d.search.nothing}</p></div>}
         {best && (
           <section className="tile w4 sbest">
-            <Link href={titleHref(lang, best)} className="sbest-img">
+            <Link prefetch={false} href={titleHref(lang, best)} className="sbest-img">
               {bg ? <img src={bg} alt="" /> : <span className="fb" style={{ background: `linear-gradient(150deg,hsl(${hue(best.id)} 70% 45%),hsl(${(hue(best.id) + 35) % 360} 65% 20%))` }} />}
               <span className="tvt-shade" />
               <span className="lbl">{d.search.bestMatch}</span>

@@ -167,7 +167,7 @@ export default async function PlatformPage({ params }: P) {
           <div className="sh"><h2>{t.gone}</h2></div>
           <div className="wk-list">
             {gone.map((s) => (
-              <Link key={s.id} href={titleHref(lang, s)} className="wk-row">
+              <Link key={s.id} prefetch={false} href={titleHref(lang, s)} className="wk-row">
                 <Thumb s={s} cls="" />
                 <span><b>{s.name}</b><small>{s.kind === "movie" ? d.common.movie : d.common.tv}</small></span>
                 <span className="chipday">{fmt(t.goneOn, { date: fmtDate(iso(s.removed), lang, { day: "numeric", month: "numeric" }) })}</span>

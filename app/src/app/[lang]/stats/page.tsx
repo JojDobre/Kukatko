@@ -51,7 +51,7 @@ export default async function Stats({ params, searchParams }: { params: LangPara
             ))}
           </div>
           {s.most && (
-            <Link className="st-card" href={titleHref(lang, s.most)}>
+            <Link className="st-card" prefetch={false} href={titleHref(lang, s.most)}>
               <span className="st-post"><Fallback id={s.most.id} />{s.most.poster_path && <img src={img(s.most.poster_path, "w185")!} alt="" />}</span>
               <span><small>{st.mostWatched}</small><b>{s.most.name}</b>
                 <small>{[s.most.kind === "tv" ? plural(st.epCount, s.most.n, lang) : null, s.most.value ? fmt(st.yourRating, { v: s.most.value }) : null].filter(Boolean).join(" · ")}</small></span>

@@ -289,7 +289,7 @@ async function CastTab({ t, d, lang, ctx }: { t: TitleFull; d: Dict; lang: Lang;
                 <span><b>{person.name}</b>{person.character && <small className="muted">{person.character}</small>}</span>
               </Link>
               <div className="kwt">
-                {titles.map((x) => <Link key={x.id} href={titleHref(lang, x)} title={x.name}><Thumb s={x} cls="kwimg" /></Link>)}
+                {titles.map((x) => <Link key={x.id} prefetch={false} href={titleHref(lang, x)} title={x.name}><Thumb s={x} cls="kwimg" /></Link>)}
               </div>
             </div>
           ))}
@@ -382,7 +382,7 @@ async function RelatedTab({ t, d, lang, ctx, base, fol, trailer }: { t: TitleFul
                 </>
               );
               return p.card && !p.current
-                ? <Link key={p.tmdb_id} href={titleHref(lang, p.card)} className="part">{inner}</Link>
+                ? <Link key={p.tmdb_id} prefetch={false} href={titleHref(lang, p.card)} className="part">{inner}</Link>
                 : <div key={p.tmdb_id} className={`part${p.current ? " cur" : ""}`}>{inner}</div>;
             })}
           </div>

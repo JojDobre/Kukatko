@@ -75,7 +75,7 @@ export default async function StatsDetail({ params, searchParams }: { params: La
               <ol className="t10-row st-top">
                 {s.top.map((t, i) => (
                   <li key={t.id}>
-                    <Link href={titleHref(lang, t)} aria-label={`${i + 1}. ${t.name}, ${t.value}/10`}>
+                    <Link prefetch={false} href={titleHref(lang, t)} aria-label={`${i + 1}. ${t.name}, ${t.value}/10`}>
                       <span className="t10-n" aria-hidden="true">{i + 1}</span>
                       <span className="t10-img"><Fallback id={t.id} />{t.poster_path && <img src={img(t.poster_path, "w342")!} alt="" loading="lazy" />}
                         <span className="sc">{t.value}/10</span></span>

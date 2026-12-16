@@ -112,7 +112,7 @@ export default async function Watchlist({ params, searchParams }: { params: Lang
 
       {c0 && (
         <div className="tile w4 wl-hero">
-          <Link href={titleHref(lang, c0)} className="stretch" aria-label={c0.name} />
+          <Link prefetch={false} href={titleHref(lang, c0)} className="stretch" aria-label={c0.name} />
           {hero ? <img className="bgp" src={hero} alt="" fetchPriority="high" /> : <Fallback id={c0.id} />}
           <span className="shade" />
           <span className="lbl">{d.home.cont}</span>
@@ -133,7 +133,7 @@ export default async function Watchlist({ params, searchParams }: { params: Lang
         <section className="tile w4 wl-queue">
           {queue.map((s) => (
             <div key={s.id} className="wl-q">
-              <Link href={titleHref(lang, s)} className="wl-qp"><Thumb s={s} cls="" /></Link>
+              <Link prefetch={false} href={titleHref(lang, s)} className="wl-qp"><Thumb s={s} cls="" /></Link>
               <Link href={`${titleHref(lang, s)}/season/${s.next_season}/episode/${s.next_episode}`} className="wl-qt">
                 <span className="wl-qn"><b>{s.name}</b>{s.unwatched > 1 && <em>{plural(w.toWatch, s.unwatched, lang)}</em>}</span>
                 <small><b className="mono">{epCode(s.next_season, s.next_episode)}</b>{s.next_name ? ` · ${s.next_name}` : ""}</small>
@@ -152,7 +152,7 @@ export default async function Watchlist({ params, searchParams }: { params: Lang
             {week.map((e) => {
               const n = daysUntil(e.date);
               return (
-                <Link key={`${e.title_id}-${e.season}-${e.episode}`} href={titleHref(lang, e)} className="rk">
+                <Link key={`${e.title_id}-${e.season}-${e.episode}`} prefetch={false} href={titleHref(lang, e)} className="rk">
                   <Thumb s={{ id: e.title_id, poster_path: e.poster_path }} cls="rk-img" />
                   <span className="rk-t"><b>{e.name}</b><small><span className="mono">{epCode(e.season, e.episode)}</span> · {day(e.date)}{badge(e.providers[0])}</small></span>
                   <span className={`chipday${n != null && n <= 2 ? " hot" : ""}`}>{rel(n, lang)}</span>
@@ -173,7 +173,7 @@ export default async function Watchlist({ params, searchParams }: { params: Lang
             {waiting.map((s) => {
               const ended = isEnded(s);
               return (
-                <Link key={s.id} href={titleHref(lang, s)} className="wl-pc">
+                <Link key={s.id} prefetch={false} href={titleHref(lang, s)} className="wl-pc">
                   <span className="wl-pimg"><Thumb s={s} cls="" />{!ended && s.seasons ? <span className="wl-tag">S{String(s.seasons + 1).padStart(2, "0")}</span> : null}</span>
                   <b>{s.name}</b><small className="muted">{statusLabel(s)}</small>
                 </Link>
@@ -191,7 +191,7 @@ export default async function Watchlist({ params, searchParams }: { params: Lang
         {want.length ? (
           <div className="wl-want">
             {want.slice(0, 8).map((s) => (
-              <Link key={s.id} href={titleHref(lang, s)} className="wl-wp" aria-label={s.name}>
+              <Link key={s.id} prefetch={false} href={titleHref(lang, s)} className="wl-wp" aria-label={s.name}>
                 <Thumb s={s} cls="" />
                 <span className="wl-wb">{s.providers[0] ? badge(s.providers[0]) : <span className="wl-nowhere">{w.nowhere}</span>}</span>
               </Link>

@@ -57,7 +57,7 @@ export default async function ChartDetail({ lang, ctx, sel, sp, keyPath }: { lan
     return <span className={`mv ${m > 0 ? "up" : "down"}`}>{m > 0 ? "▲" : "▼"}{Math.abs(m)}</span>;
   };
   const item = (r: (typeof rows)[number], i: number) => (
-    <Link key={r.id} href={titleHref(lang, r)} className="rk">
+    <Link key={r.id} prefetch={false} href={titleHref(lang, r)} className="rk">
       {ranked && <span className="rk-n"><b className={`mono${i < 3 ? " top" : ""}`}>{i + 1}</b>{mv(r.id)}</span>}
       <Thumb s={r} cls="rk-img" />
       <span className="rk-t"><b>{r.name}</b><small>{meta(r)}</small></span>

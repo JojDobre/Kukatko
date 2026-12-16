@@ -70,7 +70,7 @@ export default async function Pick({ params, searchParams }: { params: LangParam
       {!top ? <div className="tile w4"><p className="empty">{p.none}</p><Link className="btn soft" href={h("/pick")}>{p.restart}</Link></div> : (
         <>
           <section className="tile w4 pk-hero">
-            <Link href={titleHref(lang, top)} className="pk-img">
+            <Link prefetch={false} href={titleHref(lang, top)} className="pk-img">
               <Fallback id={top.id} />
               {(top.backdrop_path || top.poster_path) && <img src={img(top.backdrop_path ?? top.poster_path, "w780")!} alt="" />}
               <span className="pk-badge">{p.tipToday}</span>
@@ -82,9 +82,9 @@ export default async function Pick({ params, searchParams }: { params: LangParam
               <ul className="pk-why">{why.map((w) => <li key={w}><Check />{w}</li>)}</ul>
               <div className="pk-acts">
                 {prov ? <a className="btn" href={`/out/${top.id}/${prov.id}?r=${ctx.region}`} target="_blank" rel="noopener sponsored nofollow"><Play />{fmt(p.watchOn, { p: prov.name })}</a>
-                  : <Link className="btn" href={titleHref(lang, top)}><Info />{p.detail}</Link>}
+                  : <Link className="btn" prefetch={false} href={titleHref(lang, top)}><Info />{p.detail}</Link>}
                 <Link className="round" href={again} scroll={false} aria-label={p.another} title={p.another}><Refresh /></Link>
-                {prov && <Link className="round" href={titleHref(lang, top)} aria-label={p.detail} title={p.detail}><Info /></Link>}
+                {prov && <Link className="round" prefetch={false} href={titleHref(lang, top)} aria-label={p.detail} title={p.detail}><Info /></Link>}
               </div>
             </div>
           </section>

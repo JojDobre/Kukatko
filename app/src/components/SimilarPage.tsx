@@ -67,7 +67,7 @@ export default async function SimilarPage({ t, lang, filter = "all" }: { t: Titl
               const st = p ? platformStyle(p.name) : null;
               const reason = s.shared.map((g) => gm[`${s.kind}:${g}`]).filter(Boolean).slice(0, 2).join(" · ");
               return (
-                <Link key={s.id} href={titleHref(lang, s)} className="ccell">
+                <Link key={s.id} prefetch={false} href={titleHref(lang, s)} className="ccell">
                   <span className="ccell-img">
                     <Fallback id={s.id} />
                     {src && <img src={src} alt="" loading={i < 6 ? "eager" : "lazy"} />}

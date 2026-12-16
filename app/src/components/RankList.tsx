@@ -28,12 +28,12 @@ export default function RankList({ rows, lang, type, followed, genres, ranked: r
         return (
           <li key={s.id} className={`rrow${ranked && i < 3 ? " top" : ""}`}>
             {ranked ? <span className="rnum mono">{i + 1}</span> : null}
-            <Link href={titleHref(lang, s)} className="rthumb" aria-hidden="true" tabIndex={-1}>
+            <Link prefetch={false} href={titleHref(lang, s)} className="rthumb" aria-hidden="true" tabIndex={-1}>
               <Fallback id={s.id} />
               {s.poster_path && <img src={img(s.poster_path, "w185")!} alt="" loading={i < 6 ? "eager" : "lazy"} />}
             </Link>
             <div className="rinfo">
-              <Link href={titleHref(lang, s)} className="rname">{s.name}</Link>
+              <Link prefetch={false} href={titleHref(lang, s)} className="rname">{s.name}</Link>
               <span className="rmeta">{[s.year, s.kind === "movie" ? d.common.movie : d.common.tv, g].filter(Boolean).join(" · ")}</span>
               <span className="pm">
                 {s.providers.slice(0, 4).map((p) => { const st = platformStyle(p.name); return <span key={p.id} className="pl" style={{ background: st.color }} title={p.name}>{st.short}</span>; })}
