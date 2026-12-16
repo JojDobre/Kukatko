@@ -1,5 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
+import { PrefetchKind } from "next/dist/client/components/router-reducer/router-reducer-types";
 import { useEffect } from "react";
 import { useI18n } from "./I18n";
 
@@ -14,7 +15,7 @@ export function SplashGate() {
   useEffect(() => {
     const root = document.documentElement;
     if (!root.classList.contains("splash")) return;
-    ["/", "/catalog", "/charts", "/watchlist", "/profile"].forEach((p) => router.prefetch(href(p)));
+    ["/", "/catalog", "/charts", "/watchlist", "/profile"].forEach((p) => router.prefetch(href(p), { kind: PrefetchKind.FULL }));
     const loaded = new Promise<void>((r) => (document.readyState === "complete" ? r() : addEventListener("load", () => r(), { once: true })));
     const fonts = document.fonts?.ready ?? Promise.resolve();
     const min = new Promise((r) => setTimeout(r, 600));
@@ -45,5 +46,5 @@ export function SplashScreen({ name }: { name: string }) {
   );
 }
 
-/** Skript do <head>: zobraz úvod len v nainštalovanej appke (alebo s ?splash=1) a len raz za spustenie. */
-export const SPLASH_SCRIPT = `try{var q=location.search.indexOf("splash=1")>-1,a=matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches||navigator.standalone||document.referrer.indexOf("android-app://")===0;if(q||(a&&!sessionStorage.getItem("spl"))){document.documentElement.classList.add("splash");sessionStorage.setItem("spl","1")}}catch(e){}`;
+/** Skript do <head>: v appke pridá triedu html.in-app; zobraz úvod len v nainštalovanej appke (alebo s ?splash=1) a len raz za spustenie. */
+export const SPLASH_SCRIPT = `try{var q=location.search.indexOf("splash=1")>-1,a=matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches||navigator.standalone||document.referrer.indexOf("android-app://")===0;if(a||/(^|; )app=1/.test(document.cookie)||location.search.indexOf("zdroj=app")>-1)document.documentElement.classList.add("in-app");if(q||(a&&!sessionStorage.getItem("spl"))){document.documentElement.classList.add("splash");sessionStorage.setItem("spl","1")}}catch(e){}`;

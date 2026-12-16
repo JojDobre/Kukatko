@@ -3,7 +3,7 @@ import Link from "next/link";
 import Script from "next/script";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import NavProgress from "@/components/NavProgress";
+import NavFx from "@/components/NavFx";
 import { Geist_Mono, Onest } from "next/font/google";
 import "../globals.css";
 import { TabBar, TopNav } from "@/components/Nav";
@@ -134,7 +134,7 @@ export default async function LangLayout({ children, params }: P & { children: R
           <TabBar />
           {!premium && <AdsClient sheet />}
           {onb && <Onboarding site={SITE} {...onb} />}
-          <Suspense fallback={null}><NavProgress /></Suspense>
+          <Suspense fallback={null}><NavFx /></Suspense>
           <Toaster />
           <SWRegister />
         </I18nProvider>
