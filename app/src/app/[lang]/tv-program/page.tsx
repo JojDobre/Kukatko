@@ -53,7 +53,7 @@ export default async function TvProgram({ params, searchParams }: { params: Lang
     const pct = live ? Math.round(((now - +r.starts_at) / (end(r) - +r.starts_at)) * 100) : 0;
     const cb = channelBadge(r.channel);
     return (
-      <Link key={r.airing_id} href={titleHref(lang, r)} className="tvr">
+      <Link key={r.airing_id} prefetch={false} href={titleHref(lang, r)} className="tvr">
         <span className="tvr-t"><b className={`mono${live ? " live" : ""}`}>{tvTime(r.starts_at, ctx.region, intl)}</b><span className="tvbadge" style={{ background: cb.color }}>{cb.short}</span></span>
         <Thumb s={r} cls="rk-img" />
         <span className="rk-t"><b>{r.name}</b>
@@ -71,7 +71,7 @@ export default async function TvProgram({ params, searchParams }: { params: Lang
     <div className="bento">
       <h1 className="sr">{t.title}</h1>
       {tip && (
-        <Link href={titleHref(lang, tip)} className="tile w4 chhero tvtip">
+        <Link prefetch={false} href={titleHref(lang, tip)} className="tile w4 chhero tvtip">
           {img(tip.backdrop_path, "w1280") ? <img src={img(tip.backdrop_path, "w1280")!} alt="" /> : <span className="fb" style={{ background: `linear-gradient(150deg,hsl(${hue(tip.id)} 70% 45%),hsl(${(hue(tip.id) + 35) % 360} 65% 20%))` }} />}
           <span className="tvt-shade" />
           <span className="lbl">{state.day === 0 ? t.tipTonight : t.tipDay}</span>
@@ -90,7 +90,7 @@ export default async function TvProgram({ params, searchParams }: { params: Lang
               const cb = channelBadge(r.channel);
               const bg = img(r.backdrop_path, "w780") ?? img(r.poster_path, "w342");
               return (
-                <Link key={r.airing_id} href={titleHref(lang, r)} className="tvnow-card">
+                <Link key={r.airing_id} prefetch={false} href={titleHref(lang, r)} className="tvnow-card">
                   <span className="tvnow-img">
                     {bg ? <img src={bg} alt="" loading="lazy" /> : <span className="fb" style={{ background: `hsl(${hue(r.id)} 50% 35%)` }} />}
                     <span className="tvt-shade" />

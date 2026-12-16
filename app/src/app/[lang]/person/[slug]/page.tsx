@@ -147,7 +147,7 @@ export default async function PersonPage({ params }: P) {
                 <span className="kfimg">{pic ? <img src={pic} alt="" loading="lazy" /> : <Fallback id={c.tmdb_id} />}</span>
                 <b>{k?.name ?? c.name}</b><small className="muted">{[c.year, jobOf(c)].filter(Boolean).join(" · ")}</small>
               </>);
-              return k ? <Link key={`${c.kind}${c.tmdb_id}`} href={titleHref(lang, k)} className="kf">{inner}</Link> : <span key={`${c.kind}${c.tmdb_id}`} className="kf">{inner}</span>;
+              return k ? <Link key={`${c.kind}${c.tmdb_id}`} prefetch={false} href={titleHref(lang, k)} className="kf">{inner}</Link> : <span key={`${c.kind}${c.tmdb_id}`} className="kf">{inner}</span>;
             })}
           </div>
         </div>
@@ -168,7 +168,7 @@ export default async function PersonPage({ params }: P) {
                     <li key={`${c.kind}${c.tmdb_id}${c.job}`}>
                       <span className="mono muted fy">{c.year ?? "—"}</span>
                       <span className="fn">
-                        {k ? <Link href={titleHref(lang, k)}>{k.name}</Link> : <span>{c.name}</span>}
+                        {k ? <Link prefetch={false} href={titleHref(lang, k)}>{k.name}</Link> : <span>{c.name}</span>}
                         {job && <small className="muted"> · {job}</small>}
                       </span>
                       {soon && <span className="chipday hot">{d.dt.announced}</span>}

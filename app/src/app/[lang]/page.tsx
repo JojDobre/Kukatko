@@ -94,7 +94,7 @@ export default async function Home({ params }: { params: LangParams }) {
   return (
     <div className="bento home2">
       <div className="tile feature w2 h2">
-        <Link href={titleHref(lang, f)} className="stretch" aria-label={f.name} />
+        <Link prefetch={false} href={titleHref(lang, f)} className="stretch" aria-label={f.name} />
         <Fallback id={f.id} />
         {bg && <img className="bgp" src={bg} alt="" fetchPriority="high" />}
         <span className="shade" />
@@ -114,9 +114,9 @@ export default async function Home({ params }: { params: LangParams }) {
         <section className="tile w2 cw">
           <div className="sh"><h2>{d.home.cont}</h2><Link className="slink" href={h("/watchlist")}>{d.home.all} <Arrow /></Link></div>
           <div className="cw-main">
-            <Link href={titleHref(lang, c0)} className="cw-poster" aria-label={c0.name}><Thumb s={c0} cls="" /></Link>
+            <Link prefetch={false} href={titleHref(lang, c0)} className="cw-poster" aria-label={c0.name}><Thumb s={c0} cls="" /></Link>
             <div className="cw-info">
-              <Link href={titleHref(lang, c0)} className="cw-t">{c0.name}</Link>
+              <Link prefetch={false} href={titleHref(lang, c0)} className="cw-t">{c0.name}</Link>
               <span className="muted">{d.home.next} <b className="fg">{epCode(c0.next_season, c0.next_episode)}</b>{c0.next_name ? ` · ${c0.next_name}` : ""}</span>
               {c0.season_total > 0 && c0.season_total <= 24 ? (
                 <div className="cw-dots" aria-hidden="true">
@@ -132,7 +132,7 @@ export default async function Home({ params }: { params: LangParams }) {
           {cRest.length > 0 && (
             <div className="cw-more">
               {cRest.map((s) => (
-                <Link key={s.id} href={titleHref(lang, s)} className="cw-mini">
+                <Link key={s.id} prefetch={false} href={titleHref(lang, s)} className="cw-mini">
                   <Thumb s={s} cls="" />
                   <span><b>{s.name}</b><small className="mono muted">{epCode(s.next_season, s.next_episode)}</small></span>
                 </Link>
@@ -149,7 +149,7 @@ export default async function Home({ params }: { params: LangParams }) {
             {week.map((s) => {
               const n = daysUntil(s.next_air_date)!;
               return (
-                <Link key={s.id} href={titleHref(lang, s)} className="wk-row">
+                <Link key={s.id} prefetch={false} href={titleHref(lang, s)} className="wk-row">
                   <Thumb s={s} cls="" />
                   <span><b>{s.name}</b><small>{epCode(s.next_ep!.season, s.next_ep!.episode)} · {s.providers[0]?.name ?? ""}</small></span>
                   <span className={`chipday${n <= 1 ? " hot" : ""}`}>{rel(n, lang)}</span>
@@ -164,7 +164,7 @@ export default async function Home({ params }: { params: LangParams }) {
 
       {tv.length > 0 && (
         <section className="tile w4 tvt">
-          <Link href={titleHref(lang, tv[0])} className="tvt-hero">
+          <Link prefetch={false} href={titleHref(lang, tv[0])} className="tvt-hero">
             {img(tv[0].backdrop_path, "w780") ? <img src={img(tv[0].backdrop_path, "w780")!} alt="" loading="lazy" /> : <Fallback id={tv[0].id} />}
             <span className="tvt-shade" />
             <span className="lbl">{d.home.tvTip}</span>
@@ -175,7 +175,7 @@ export default async function Home({ params }: { params: LangParams }) {
           </Link>
           <div className="tvt-list">
             {tv.slice(1).sort((a, b) => +a.starts_at - +b.starts_at).map((r) => (
-              <Link key={r.airing_id} href={titleHref(lang, r)} className="tvt-row">
+              <Link key={r.airing_id} prefetch={false} href={titleHref(lang, r)} className="tvt-row">
                 <b className="mono">{tvTime(r.starts_at, ctx.region, intl)}</b>
                 <span><b>{r.name}</b><small>{r.channel}{r.season && r.episode ? ` · ${epCode(r.season, r.episode)}` : ""}</small></span>
                 <span className="mono" style={{ color: tone(r.score) }}>{r.score != null ? `${r.score}%` : ""}</span>

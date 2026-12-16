@@ -46,7 +46,7 @@ export default function Poster({ s, lang, followed, metric = "score", priority =
   const src = img(s.poster_path, "w342");
   return (
     <div className="pc">
-      <Link href={titleHref(lang, s)} className="pimg" aria-label={s.name}>
+      <Link prefetch={false} href={titleHref(lang, s)} className="pimg" aria-label={s.name}>
         <Fallback id={s.id} />
         {src && <img src={src} alt="" loading={priority ? "eager" : "lazy"} decoding="async" />}
         <span className="sc"><i style={{ background: tone(m.v) }} />{m.text}</span>

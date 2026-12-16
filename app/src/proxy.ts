@@ -53,10 +53,12 @@ export function proxy(req: NextRequest) {
     return finish(NextResponse.next({ request: { headers } }), first);
   }
 
-  // Prvá návšteva úvodnej stránky: ponúkneme jazyk podľa prehliadača.
-  if (pathname === "/" && !req.cookies.get("lang") && !BOT.test(req.headers.get("user-agent") ?? "")) {
-    const want = preferred(req.headers.get("accept-language"));
-    if (want && want !== DEFAULT_LANG && LANGS.length > 1) {
+  // Úvodná stránka (aj štart appky): jazyk, ktorý si užívateľ zvolil (cookie), inak podľa zariadenia.
+  // Keď zariadenie nemá žiadny z našich jazykov, dostane angličtinu (nie predvolenú slovenčinu).
+  if (pathname === "/" && LANGS.length > 1 && !BOT.test(req.headers.get("user-agent") ?? "")) {
+    const saved = req.cookies.get("lang")?.value;
+    const want = isLang(saved) ? saved : preferred(req.headers.get("accept-language")) ?? (isLang("en") ? "en" : null);
+    if (want && want !== DEFAULT_LANG) {
       return finish(NextResponse.redirect(new URL(`/${want}${search}`, req.url), 307), want);
     }
   }

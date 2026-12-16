@@ -27,11 +27,11 @@ export const EU = ["AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "
 export const GLOBAL = "GLOBAL";
 
 /**
- * Ďalšie krajiny bez vlastného jazyka. Predvolene USA a celá EÚ.
+ * Ďalšie krajiny bez vlastného jazyka. Predvolene USA, celá EÚ a niekoľko ďalších (Turecko, Švajčiarsko…).
  * EXTRA_REGIONS="AT,CH" ich nahradí vlastným zoznamom, EXTRA_REGIONS=none vypne.
  */
 const extraEnv = process.env.EXTRA_REGIONS?.trim();
-const EXTRA = extraEnv === "none" ? [] : (extraEnv ? extraEnv.split(",") : ["US", ...EU]).map((s) => s.trim().toUpperCase()).filter((s) => /^[A-Z]{2}$/.test(s));
+const EXTRA = extraEnv === "none" ? [] : (extraEnv ? extraEnv.split(",") : ["US", ...EU, "TR", "CH", "NO", "CA", "AU"]).map((s) => s.trim().toUpperCase()).filter((s) => /^[A-Z]{2}$/.test(s));
 /** Krajiny jazykov (celá nočná synchronizácia) – ostatné sa sťahujú v menšom rozsahu. */
 export const MAIN_REGIONS: string[] = [...new Set(LANGS.map((l) => ALL_LOCALES[l].region as string))];
 /** Skutočné krajiny (pre TMDB). */
@@ -51,7 +51,7 @@ export function regionName(code: string, lang: Lang) {
 const TZ: Record<string, string> = {
   SK: "Europe/Bratislava", CZ: "Europe/Prague", GB: "Europe/London", PL: "Europe/Warsaw", HU: "Europe/Budapest", DE: "Europe/Berlin",
   AT: "Europe/Vienna", CH: "Europe/Zurich", IE: "Europe/Dublin", FR: "Europe/Paris", IT: "Europe/Rome", ES: "Europe/Madrid", NL: "Europe/Amsterdam",
-  US: "America/New_York", CA: "America/Toronto",
+  US: "America/New_York", CA: "America/Toronto", TR: "Europe/Istanbul", NO: "Europe/Oslo", AU: "Australia/Sydney",
 };
 export const regionTz = (code: string) => TZ[code] ?? "Europe/Bratislava";
 

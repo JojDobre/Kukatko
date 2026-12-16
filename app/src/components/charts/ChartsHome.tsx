@@ -37,7 +37,7 @@ export default async function ChartsHome({ lang, ctx }: { lang: Lang; ctx: Ctx }
       <div className="sh"><span className="chname"><span className="chic" style={{ background: color }}>{icon}</span><h2>{title}</h2></span><Link className="slink" href={ch(key)}>{d.home.all} <Arrow /></Link></div>
       <ol className="t10-row">
         {list.slice(0, 10).map((s, i) => (
-          <li key={s.id}><Link href={titleHref(lang, s)} aria-label={`${i + 1}. ${s.name}`}>
+          <li key={s.id}><Link prefetch={false} href={titleHref(lang, s)} aria-label={`${i + 1}. ${s.name}`}>
             <span className="t10-n" aria-hidden="true">{i + 1}</span>
             <span className="t10-img sm"><Poster s={s} w="w185" />{s.score != null && <span className="sc"><i style={{ background: tone(s.score) }} />{s.score}%</span>}</span>
           </Link></li>
@@ -57,7 +57,7 @@ export default async function ChartsHome({ lang, ctx }: { lang: Lang; ctx: Ctx }
     <div className="bento">
       <h1 className="sr">{c.title}</h1>
       {top && (
-        <Link href={titleHref(lang, top)} className="tile w4 chhero">
+        <Link prefetch={false} href={titleHref(lang, top)} className="tile w4 chhero">
           {img(top.backdrop_path, "w1280") ? <img src={img(top.backdrop_path, "w1280")!} alt="" /> : <span className="fb" style={{ background: `linear-gradient(150deg,hsl(${hue(top.id)} 70% 45%),hsl(${(hue(top.id) + 35) % 360} 65% 20%))` }} />}
           <span className="tvt-shade" />
           <span className="lbl">{c.trendTop}</span>
