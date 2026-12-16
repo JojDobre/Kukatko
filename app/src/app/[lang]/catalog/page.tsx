@@ -83,7 +83,7 @@ export default async function Catalog({ params, searchParams }: { params: LangPa
               const p = s.providers[0];
               const src = img(s.poster_path, "w342");
               const cell = (
-                <a key={s.id} href={titleHref(lang, s)} className="ccell">
+                <Link key={s.id} href={titleHref(lang, s)} prefetch={false} className="ccell">
                   <span className="ccell-img">
                     <span aria-hidden="true" style={{ position: "absolute", inset: 0, background: `linear-gradient(150deg,hsl(${hue(s.id)} 70% 50%),hsl(${(hue(s.id) + 35) % 360} 65% 24%))` }} />
                     {src && <img src={src} alt="" loading={i < 9 ? "eager" : "lazy"} decoding="async" />}
@@ -92,7 +92,7 @@ export default async function Catalog({ params, searchParams }: { params: LangPa
                   </span>
                   <b>{s.name}</b>
                   <small>{meta(s)}</small>
-                </a>
+                </Link>
               );
               return sponsor && i === 2 ? [<SponsorCell key="sponsor" p={sponsor} label={d.promo.sponsor} />, cell] : cell;
             })}
@@ -104,11 +104,11 @@ export default async function Catalog({ params, searchParams }: { params: LangPa
               const p = s.providers[0];
               return (
                 <div key={s.id} className="crow">
-                  <a href={titleHref(lang, s)} className="crow-main">
+                  <Link href={titleHref(lang, s)} prefetch={false} className="crow-main">
                     <Thumb s={s} cls="" />
                     <span><b>{s.name}</b><small>{meta(s)}{p && <span className="pl" style={{ background: platformStyle(p.name).color }}>{platformStyle(p.name).short}</span>}</small></span>
                     <b className="mono" style={{ color: tone(m.v) }}>{m.text}</b>
-                  </a>
+                  </Link>
                   <span className="rbell"><FollowButton titleId={s.id} name={s.name} initial={fol.has(s.id)} variant="icon" hint={followHint(s, lang)} /></span>
                 </div>
               );

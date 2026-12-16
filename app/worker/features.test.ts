@@ -71,6 +71,18 @@ test("Cache: rovnaký kľúč spustí dopyt len raz, chyba sa neuloží", async 
   assert.equal(await cached("err", 60, async () => 5), 5);
 });
 
+test("Cache: po vypršaní vráti starú hodnotu hneď a novú načíta na pozadí", async () => {
+  clearCache();
+  let n = 0;
+  const t = Date.now();
+  const f = (now: number) => cached("swr", 60, async () => ++n, now);
+  assert.equal(await f(t), 1);
+  assert.equal(await f(t + 61_000), 1);           // stará hodnota, obnova beží na pozadí
+  await new Promise((r) => setTimeout(r, 5));
+  assert.equal(await f(Date.now()), 2);          // už nová
+  assert.equal(n, 2);
+});
+
 import { mergeSeason } from "../src/lib/tmdb";
 
 test("Epizódy: zlúčenie jazykov, popisy, réžia, scenár a hostia", () => {

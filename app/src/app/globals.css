@@ -1269,6 +1269,13 @@ details>summary::-webkit-details-marker{display:none}
 /* ===== Animácie: prechod stránok, menu, úvodná obrazovka ===== */
 .page-in{animation:pageIn .18s ease-out}
 @keyframes pageIn{from{opacity:0}}
+/* Druh prechodu (PageFx): karta sa len rýchlo prelne, ďalšia stránka príde sprava, návrat zľava. */
+.page-in.pi-tab{animation:pageIn .12s ease-out}
+.page-in.pi-push{animation:piPush .24s cubic-bezier(.2,.8,.2,1)}
+.page-in.pi-back{animation:piBack .22s cubic-bezier(.2,.8,.2,1)}
+@keyframes piPush{from{opacity:0;transform:translateX(28px)}}
+@keyframes piBack{from{opacity:0;transform:translateX(-22px)}}
+@media (prefers-reduced-motion:reduce){.page-in,.page-in.pi-tab,.page-in.pi-push,.page-in.pi-back{animation:pageIn .12s ease-out}}
 @media (max-width:640px){
   /* Viac rozmazané a menej priehľadné pozadie menu, aby cez neho nepresvital text. */
   .tabbar{background:color-mix(in srgb,var(--tile) 86%,transparent);backdrop-filter:blur(28px) saturate(1.8) brightness(1.04);-webkit-backdrop-filter:blur(28px) saturate(1.8) brightness(1.04);isolation:isolate}
@@ -1558,7 +1565,7 @@ a.kf:hover b{color:var(--accent)}
 .skel .sk-list i{height:48px}
 @keyframes skShine{to{background-position:-200% 0}}
 @media (prefers-reduced-motion:reduce){.skel i,.skel .sk-hero{animation:none}}
-/* Pruh načítania pri prechode na inú stránku (NavProgress). */
+/* Pruh načítania pri prechode na inú stránku (NavFx). */
 .navprog{position:fixed;top:0;left:0;right:0;height:3px;z-index:200;pointer-events:none;opacity:0;transition:opacity .2s .1s}
 .navprog i{display:block;height:100%;width:100%;background:var(--accent);transform:scaleX(0);transform-origin:0 50%;box-shadow:0 0 8px var(--accent)}
 .navprog.on{opacity:1;transition:opacity .1s}
@@ -1620,3 +1627,32 @@ a.kf:hover b{color:var(--accent)}
 @keyframes onbStep{from{opacity:0;transform:translateX(24px)}}
 @keyframes onbRing{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(-14deg)}20%,40%{transform:rotate(14deg)}}
 @media (prefers-reduced-motion:reduce){.onb,.onb-body,.onb-bellbtn{animation:none}}
+
+/* Okamžitá kostra novej stránky po ťuknutí (NavFx), kým príde obsah zo servera. */
+.nav-ov{position:fixed;inset:0;z-index:25;background:var(--bg);overflow:hidden;padding:calc(env(safe-area-inset-top,0px) + 18px) max(16px,env(safe-area-inset-left,0px)) 0;animation:piPush .2s cubic-bezier(.2,.8,.2,1)}
+.nav-ov-page{animation:pageIn .15s ease-out}
+.nav-ov>*{max-width:1180px;margin:0 auto}
+.nov-detail{display:flex;flex-direction:column;gap:12px}
+.nov-hero{position:relative;height:min(62vh,420px);border-radius:var(--r);overflow:hidden;background:#222;display:flex;align-items:flex-end;padding:20px}
+.nov-bg{position:absolute;inset:-20px;width:calc(100% + 40px);height:calc(100% + 40px);max-width:none;object-fit:cover;filter:blur(24px) brightness(.6);transform:scale(1.1)}
+.nov-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.55),transparent 60%)}
+.skel .nov-poster,.nov-poster{position:relative;z-index:1;width:150px;aspect-ratio:2/3;border-radius:18px;object-fit:cover;box-shadow:0 20px 40px -10px rgba(0,0,0,.6)}
+.nov-detail .nov-line{height:22px;border-radius:10px}
+.nov-line.w60{width:60%}
+.nov-line.w40{width:40%;height:14px}
+.nov-chips{display:flex;gap:8px}
+.nov-chips i{width:84px;height:34px;border-radius:999px}
+.nov-detail .nov-block{height:120px;border-radius:var(--r)}
+.nov-detail .nov-block.short{height:80px}
+@media (prefers-reduced-motion:reduce){.nav-ov{animation:none}}
+
+/* Správanie ako natívna appka (html.in-app nastaví skript v <head>). */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+a,button{-webkit-tap-highlight-color:transparent}
+img{-webkit-user-drag:none}
+html.in-app{overscroll-behavior-y:none}
+html.in-app body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html.in-app input,html.in-app textarea,html.in-app [contenteditable]{-webkit-user-select:text;user-select:text}
+/* Jemné stlačenie kariet a plagátov pod prstom. */
+.pc,.ccell,.psm,a.tile,.pcard{transition:transform .15s ease}
+@media (hover:none){.pc:active,.ccell:active,.psm:active,a.tile:active,.pcard:active{transform:scale(.97)}}

@@ -1,5 +1,5 @@
 import { sql } from "./db";
-import { cached } from "./cache";
+import { cached, TTL } from "./cache";
 import { newArrivals, removedRecently, upcoming, card, type Card, type Ctx } from "./queries";
 import type { ChartType } from "./charts";
 
@@ -78,16 +78,21 @@ export function snapshotKey(type: ChartType, o: ChartOpts) {
 /** Zmena poradia oproti stavu spred 7 dní: kladné číslo = posun hore, "new" = nový v rebríčku. Bez histórie null. */
 export async function movement(region: string, chart: string | null, ids: number[]) {
   if (!chart || !ids.length) return null;
-  const [d] = await sql<{ day: string }[]>`SELECT max(day)::text AS day FROM chart_ranks WHERE region = ${region} AND chart = ${chart} AND day <= current_date - 7`;
-  if (!d?.day) return null;
-  const prev = await sql<{ title_id: number; rank: number }[]>`SELECT title_id, rank FROM chart_ranks WHERE region = ${region} AND chart = ${chart} AND day = ${d.day}`;
+  const prev = await cached(`mv:${region}:${chart}`, TTL, () => prevRanks(region, chart));
+  if (!prev) return null;
   const m = new Map(prev.map((r) => [r.title_id, r.rank]));
   return new Map(ids.map((id, i) => [id, m.has(id) ? m.get(id)! - (i + 1) : ("new" as const)]));
 }
 
+async function prevRanks(region: string, chart: string) {
+  const [d] = await sql<{ day: string }[]>`SELECT max(day)::text AS day FROM chart_ranks WHERE region = ${region} AND chart = ${chart} AND day <= current_date - 7`;
+  if (!d?.day) return null;
+  return sql<{ title_id: number; rank: number }[]>`SELECT title_id, rank FROM chart_ranks WHERE region = ${region} AND chart = ${chart} AND day = ${d.day}`;
+}
+
 /** Koľko dní za sebou je titul na 1. mieste rebríčka. */
 export async function daysOnTop(region: string, chart: string, titleId: number) {
-  const rows = await sql<{ title_id: number }[]>`SELECT title_id FROM chart_ranks WHERE region = ${region} AND chart = ${chart} AND rank = 1 ORDER BY day DESC LIMIT 120`;
+  const rows = await cached(`top1:${region}:${chart}`, TTL, () => sql<{ title_id: number }[]>`SELECT title_id FROM chart_ranks WHERE region = ${region} AND chart = ${chart} AND rank = 1 ORDER BY day DESC LIMIT 120`);
   let n = 0;
   for (const r of rows) { if (r.title_id !== titleId) break; n++; }
   return n;

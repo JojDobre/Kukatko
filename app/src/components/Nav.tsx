@@ -47,6 +47,9 @@ export function TopNav({ badge, tv }: { badge: number; tv: boolean }) {
   );
 }
 
+/** Posledná pozícia scrollu každej karty spodného menu. */
+const tabScroll = new Map<string, number>();
+
 export function TabBar() {
   const path = usePathname();
   const items = useItems().filter((i) => !i.desktopOnly);
@@ -55,6 +58,26 @@ export function TabBar() {
   // Po kliknutí hneď presunieme zvýraznenie, nečakáme na načítanie stránky.
   const [pending, setPending] = useState<string | null>(null);
   useEffect(() => setPending(null), [path]);
+  // Každá karta si pamätá, kam bola odscrollovaná, a po návrate na ňu sa tam vráti (ako v appke).
+  const restore = useRef<number | null>(null);
+  useEffect(() => {
+    const y = restore.current;
+    restore.current = null;
+    if (y === null) return;
+    if (y === 0) { scrollTo(0, 0); return; }
+    // Obsah môže ešte dobiehať, tak to skúšame, kým nie je stránka dosť dlhá (najviac ~0,6 s).
+    let n = 0, raf = 0;
+    const go = () => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      scrollTo(0, Math.min(y, Math.max(0, max)));
+      if (max < y && n++ < 36) raf = requestAnimationFrame(go);
+    };
+    raf = requestAnimationFrame(go);
+    const stop = () => cancelAnimationFrame(raf);
+    addEventListener("touchstart", stop, { once: true, passive: true });
+    addEventListener("wheel", stop, { once: true, passive: true });
+    return () => { stop(); removeEventListener("touchstart", stop); removeEventListener("wheel", stop); };
+  }, [path]);
   const active = pending ?? items.find((i) => isActive(path, i.href, home))?.href ?? null;
   const nav = useRef<HTMLElement>(null);
   const pill = useRef<HTMLSpanElement>(null);
@@ -84,8 +107,19 @@ export function TabBar() {
       {items.map((i) => {
         const on = i.href === active;
         return (
-          <Link key={i.key} href={i.href} prefetch aria-label={i.label} data-on={on} aria-current={isActive(path, i.href, home) ? "page" : undefined}
-            onClick={() => { if (!on) setPending(i.href); }}>
+          <Link key={i.key} href={i.href} prefetch scroll={false} aria-label={i.label} data-on={on} aria-current={isActive(path, i.href, home) ? "page" : undefined}
+            onClick={(e) => {
+              if (on) {
+                // Opätovné ťuknutie na aktívnu kartu: na jej hlavnej stránke plynulo hore, inde späť na ňu.
+                if (norm(path) === norm(i.href)) { e.preventDefault(); scrollTo({ top: 0, behavior: "smooth" }); }
+                else restore.current = 0;
+                return;
+              }
+              const cur = items.find((x) => isActive(path, x.href, home));
+              if (cur) tabScroll.set(cur.href, scrollY);
+              restore.current = tabScroll.get(i.href) ?? 0;
+              setPending(i.href);
+            }}>
             {i.icon}<span>{i.label}</span>
           </Link>
         );
