@@ -10,7 +10,7 @@ export function GET(req: NextRequest) {
   if (!googleLoginEnabled()) return NextResponse.json({ error: "disabled" }, { status: 404 });
   const { url, state, verifier } = authStart();
   const res = NextResponse.redirect(url);
-  res.cookies.set("gauth", JSON.stringify({ state, verifier, next: safeNext(req.nextUrl.searchParams.get("next")) }), {
+  res.cookies.set("gauth", JSON.stringify({ state, verifier, next: safeNext(req.nextUrl.searchParams.get("next")), app: req.nextUrl.searchParams.get("app")?.slice(0, 64) ?? null }), {
     httpOnly: true, sameSite: "lax", path: "/api/auth", maxAge: 600, secure: SITE_URL.startsWith("https"),
   });
   return res;

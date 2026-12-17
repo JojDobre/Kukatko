@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Seeno</string>
+    <string name="title_activity_main">Seeno</string>
+    <string name="package_name">dobree.seeno</string>
+    <string name="custom_url_scheme">dobree.seeno</string>
+</resources>

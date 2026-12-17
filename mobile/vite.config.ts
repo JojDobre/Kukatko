@@ -14,6 +14,7 @@ export default defineConfig({
   base: "./",
   resolve: {
     alias: [
+      { find: /^(?:@\/components\/|\.\/)push-client$/, replacement: here("src/native/push-client.ts") },
       { find: /^next\/link$/, replacement: here("src/shims/link.tsx") },
       { find: /^next\/navigation$/, replacement: here("src/shims/navigation.ts") },
       { find: /^next\/dist\/client\/components\/router-reducer\/router-reducer-types$/, replacement: here("src/shims/prefetch-kind.ts") },

@@ -47,3 +47,12 @@ export async function mergeDevice(src: string, target: string) {
 
 /** Cookie s id zariadenia (2 roky, len pre server). */
 export const deviceCookie = (secure: boolean) => ({ httpOnly: true, sameSite: "lax" as const, path: "/", maxAge: 60 * 60 * 24 * 365 * 2, secure });
+
+/**
+ * Nastaví zariadenie odpovedi: cookie pre web a hlavička pre natívnu appku
+ * (tá cookies zo servera nedostane, id si uloží sama).
+ */
+export function setDevice(res: { cookies: { set(n: string, v: string, o: object): unknown }; headers: Headers }, id: string, secure: boolean) {
+  res.cookies.set("kid", id, deviceCookie(secure));
+  res.headers.set("x-app-kid", id);
+}

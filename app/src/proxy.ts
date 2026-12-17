@@ -33,6 +33,7 @@ export function proxy(req: NextRequest) {
   if (app) {
     const cors = (res: NextResponse) => {
       res.headers.set("Access-Control-Allow-Origin", origin!);
+      res.headers.set("Access-Control-Expose-Headers", "x-app-kid");
       res.headers.set("Vary", "Origin");
       return res;
     };
@@ -94,5 +95,5 @@ export function proxy(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/|icons/|sw.js|offline.html|manifest.webmanifest|robots.txt|ads.txt|sitemap|\\.well-known/|favicon|icon.png).*)"],
+  matcher: ["/((?!_next/|icons/|sw.js|offline.html|manifest.webmanifest|robots.txt|ads.txt|app-ads.txt|sitemap|\\.well-known/|favicon|icon.png).*)"],
 };

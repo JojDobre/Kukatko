@@ -11,6 +11,7 @@ import { dict } from "@/lib/i18n";
 import { ALL_LOCALES, DEFAULT_LANG, LANGS, href, isLang, type Lang } from "@/lib/locales";
 import { SITE } from "@/lib/site";
 import { useScreen, useShell, loadPage } from "./data";
+import { syncAds } from "./native/ads";
 import { VIEWS } from "./views";
 
 /** Jazyk podľa adresy (/en/…), bez predpony je to predvolený jazyk. */
@@ -75,6 +76,7 @@ function Shell() {
   useScrollMemory();
   const i18n = useMemo(() => ({ lang, d, defaultLang: DEFAULT_LANG, langs: LANG_LIST }), [lang, d]);
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
+  useEffect(() => { if (shell) void syncAds(shell.premium); }, [shell?.premium]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <I18nProvider value={i18n}>
       <div className="app">

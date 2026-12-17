@@ -14,7 +14,7 @@ export const API = ((import.meta.env.VITE_API as string | undefined) ?? "https:/
 export function getCookie(name: string) {
   return document.cookie.split("; ").find((c) => c.startsWith(`${name}=`))?.slice(name.length + 1);
 }
-const setCookie = (name: string, v: string) => { document.cookie = `${name}=${v}; path=/; max-age=63072000; samesite=lax`; };
+export const setCookie = (name: string, v: string) => { document.cookie = `${name}=${v}; path=/; max-age=63072000; samesite=lax`; };
 
 /** Id zariadenia: vytvorí ho appka sama a drží ho v cookie aj v úložisku (záloha). */
 export function ensureDevice() {
@@ -26,6 +26,13 @@ export function ensureDevice() {
   }
   try { localStorage.setItem("kid", id); } catch {}
   if (!getCookie("app")) setCookie("app", "1");
+}
+
+/** Prepne appku na iné zariadenie (účet). */
+export function setDevice(id: string) {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return;
+  setCookie("kid", id);
+  try { localStorage.setItem("kid", id); } catch {}
 }
 
 /**
@@ -41,8 +48,11 @@ export function patchFetch() {
       const target = API + url.pathname + url.search;
       const headers = new Headers(init?.headers ?? (input instanceof Request ? input.headers : undefined));
       headers.set("x-app-cookies", document.cookie);
-      if (input instanceof Request) return orig(new Request(target, { method: input.method, headers, body: input.body, ...init, ...({ duplex: "half" } as object) }));
-      return orig(target, { ...init, headers });
+      const p = input instanceof Request
+        ? orig(new Request(target, { method: input.method, headers, body: input.body, ...init, ...({ duplex: "half" } as object) }))
+        : orig(target, { ...init, headers });
+      // Server zmenil zariadenie (prihlásenie, odhlásenie, prenos): appka si nové id uloží sama.
+      return p.then((r) => { const kid = r.headers.get("x-app-kid"); if (kid) setDevice(kid); return r; });
     }
     return orig(input, init);
   };

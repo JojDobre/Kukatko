@@ -8,7 +8,7 @@ const config: CapacitorConfig = {
   android: { allowMixedContent: false },
   server: { androidScheme: "https" },
   plugins: {
-    SplashScreen: { launchAutoHide: false, backgroundColor: "#0C0C10", showSpinner: false },
+    SplashScreen: { launchAutoHide: false, backgroundColor: "#FF5A1F", showSpinner: false },
     PushNotifications: { presentationOptions: ["badge", "sound", "alert"] },
   },
 };
