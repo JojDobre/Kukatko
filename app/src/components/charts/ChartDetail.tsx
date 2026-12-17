@@ -7,7 +7,7 @@ import { dict, fmt } from "@/lib/i18n";
 import { daysUntil, epCode, fmtDate, img, rel, tone } from "@/lib/format";
 import { platformStyle } from "@/lib/platforms";
 import { href, type Lang } from "@/lib/locales";
-import { titleHref } from "@/lib/page";
+import { titleHref } from "@/lib/links";
 import { Thumb } from "../Poster";
 import ChartBar, { type ChartState } from "./ChartBar";
 import ShareButton from "./ShareButton";

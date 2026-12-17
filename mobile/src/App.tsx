@@ -1,0 +1,101 @@
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { BrowserRouter, useLocation, useNavigate, useNavigationType } from "react-router";
+import Link from "next/link";
+import { TabBar, TopNav } from "@/components/Nav";
+import NavFx from "@/components/NavFx";
+import PageFx from "@/components/PageFx";
+import Toaster from "@/components/Toaster";
+import Onboarding from "@/components/Onboarding";
+import { I18nProvider } from "@/components/I18n";
+import { dict } from "@/lib/i18n";
+import { ALL_LOCALES, DEFAULT_LANG, LANGS, href, isLang, type Lang } from "@/lib/locales";
+import { SITE } from "@/lib/site";
+import { useScreen, useShell, loadPage } from "./data";
+import { VIEWS } from "./views";
+
+/** Jazyk podľa adresy (/en/…), bez predpony je to predvolený jazyk. */
+export function langOf(pathname: string): Lang {
+  const seg = pathname.split("/")[1];
+  return isLang(seg) ? seg : DEFAULT_LANG;
+}
+
+const LANG_LIST = LANGS.map((code) => ({ code, name: ALL_LOCALES[code].name }));
+
+function Spinner() {
+  return <div className="nav-spin" role="progressbar" aria-busy="true" style={{ position: "relative", minHeight: "50vh" }}><i /></div>;
+}
+
+/** Jedna obrazovka: dáta zo servera (alebo z cache) + vzhľad z webu. */
+function Screen({ path, lang }: { path: string; lang: Lang }) {
+  const { res, loading } = useScreen(path);
+  const nav = useNavigate();
+  const d = dict(lang);
+  useEffect(() => { if (res?.redirect) void nav(res.redirect, { replace: true }); }, [res?.redirect, nav]);
+  if (loading || res?.redirect) return <Spinner />;
+  if (!res) {
+    return (
+      <section className="tile w4" style={{ textAlign: "center" }}>
+        <h1 style={{ fontSize: 24 }}>{d.app.offline}</h1>
+        <p className="muted">{d.app.offlineText}</p>
+        <button className="btn" onClick={() => void loadPage(path, true).catch(() => {})}>{d.app.retry}</button>
+      </section>
+    );
+  }
+  const View = VIEWS[res.screen];
+  if (!View || res.status === 404) {
+    return (
+      <section className="tile w4">
+        <h1 style={{ fontSize: 26 }}>404</h1>
+        <p><Link href={href(lang, "/")}>{SITE}</Link></p>
+      </section>
+    );
+  }
+  return <View data={res.data} lang={lang} d={d} ctx={res.ctx!} h={(p: string) => href(lang, p)} />;
+}
+
+/** Posun stránky: nová stránka hore, návrat späť na pôvodné miesto (karty menu si to riešia samy). */
+function useScrollMemory() {
+  const loc = useLocation();
+  const type = useNavigationType();
+  const saved = useRef(new Map<string, number>());
+  useLayoutEffect(() => {
+    if (type === "POP") scrollTo(0, saved.current.get(loc.key) ?? 0);
+    else if (!(loc.state as { keepScroll?: boolean } | null)?.keepScroll) scrollTo(0, 0);
+    const key = loc.key;
+    return () => { saved.current.set(key, scrollY); };
+  }, [loc.key, type, loc.state]);
+}
+
+function Shell() {
+  const loc = useLocation();
+  const path = loc.pathname + loc.search;
+  const lang = langOf(loc.pathname);
+  const d = dict(lang);
+  const shell = useShell(lang);
+  useScrollMemory();
+  const i18n = useMemo(() => ({ lang, d, defaultLang: DEFAULT_LANG, langs: LANG_LIST }), [lang, d]);
+  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
+  return (
+    <I18nProvider value={i18n}>
+      <div className="app">
+        <header className="head">
+          <Link href={href(lang, "/")} className="logo"><i aria-hidden="true" />{SITE}</Link>
+          <TopNav badge={shell?.badge ?? 0} tv={shell?.tv ?? false} />
+        </header>
+        <PageFx key={path}><Screen path={path} lang={lang} /></PageFx>
+        <footer className="foot">
+          <span>{d.footer.data}: TMDB. {d.footer.tmdb} {d.footer.availability}: JustWatch.</span>
+          <span className="frow"><Link href={href(lang, "/about")}>{d.footer.about}</Link></span>
+        </footer>
+      </div>
+      <TabBar />
+      {shell?.onb && <Onboarding site={SITE} {...shell.onb} />}
+      <Suspense fallback={null}><NavFx /></Suspense>
+      <Toaster />
+    </I18nProvider>
+  );
+}
+
+export default function App() {
+  return <BrowserRouter><Shell /></BrowserRouter>;
+}

@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "isolatedModules": true,
+    "allowImportingTsExtensions": true,
+    "types": ["vite/client", "node"],
+    "baseUrl": ".",
+    "paths": {
+      "next/link": ["src/shims/link.tsx"],
+      "next/navigation": ["src/shims/navigation.ts"],
+      "next/script": ["src/shims/script.tsx"],
+      "next/dist/client/components/router-reducer/router-reducer-types": ["src/shims/prefetch-kind.ts"],
+      "@/components/AdSlot": ["src/native/AdSlot.tsx"],
+      "@/*": ["../app/src/*"]
+    }
+  },
+  "include": ["src"]
+}

@@ -1,0 +1,35 @@
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+import { fileURLToPath } from "node:url";
+
+const here = (p: string) => fileURLToPath(new URL(p, import.meta.url));
+const web = (p: string) => here(`../app/src/${p}`);
+
+/**
+ * Natívna appka Seeno. Obrazovky, komponenty, štýly a preklady sa berú priamo z webu (../app/src),
+ * časti Next.js a serverové moduly nahrádzajú súbory v src/shims.
+ */
+export default defineConfig({
+  plugins: [react()],
+  base: "./",
+  resolve: {
+    alias: [
+      { find: /^next\/link$/, replacement: here("src/shims/link.tsx") },
+      { find: /^next\/navigation$/, replacement: here("src/shims/navigation.ts") },
+      { find: /^next\/dist\/client\/components\/router-reducer\/router-reducer-types$/, replacement: here("src/shims/prefetch-kind.ts") },
+      { find: /^next\/script$/, replacement: here("src/shims/script.tsx") },
+      { find: /^(next\/headers|next\/server|server-only|postgres|web-push|@\/lib\/db)$/, replacement: here("src/shims/server.ts") },
+      { find: /^@\/components\/AdSlot$/, replacement: here("src/native/AdSlot.tsx") },
+      { find: /^@\//, replacement: web("") },
+    ],
+    dedupe: ["react", "react-dom"],
+  },
+  define: {
+    "process.env.LOCALES": "undefined",
+    "process.env.EXTRA_REGIONS": "undefined",
+    "process.env.TZ_DISPLAY": "undefined",
+    "process.env.NODE_ENV": JSON.stringify(process.env.NODE_ENV ?? "production"),
+  },
+  server: { port: 5173, fs: { allow: [here(".."), here("../app")] } },
+  build: { outDir: "dist", target: "es2022", sourcemap: false, chunkSizeWarningLimit: 2000 },
+});

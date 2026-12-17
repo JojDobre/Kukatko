@@ -395,6 +395,7 @@ const hu: Dict = {
     watched: "Megnézve", markWatched: "Megjelölés megnézettként", aired: "Adásba került", notAired: "Még nem jelent meg", noOverview: "Az epizód leírása még nem érhető el.",
     reviews: "Vélemények az epizódról", users: "felhasználók", open: "Az epizód részletei",
   },
+  app: { offline: "Nincs kapcsolat", offlineText: "Nem sikerült betölteni az adatokat. Ellenőrizd az internetet.", retry: "Újra" },
 };
 
 export default hu;

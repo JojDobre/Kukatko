@@ -1,4 +1,4 @@
-import { ALL_LOCALES, type Lang } from "./locales";
+import { ALL_LOCALES, regionTz, type Lang } from "./locales";
 import { dict, plural } from "./i18n";
 
 const TZ = process.env.TZ_DISPLAY ?? "Europe/Bratislava";
@@ -61,4 +61,9 @@ export const img = (path: string | null | undefined, size: "w92" | "w185" | "w34
 /** Náhradná farba plagátu, kým sa nenačíta obrázok (alebo keď chýba). */
 export function hue(id: number) {
   return (id * 47) % 360;
+}
+
+/** Čas vysielania v časovom pásme krajiny (TV program). */
+export function tvTime(d: Date, region: string, intl: string) {
+  return d.toLocaleTimeString(intl, { hour: "2-digit", minute: "2-digit", timeZone: regionTz(region) });
 }

@@ -2,6 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { DEFAULT_LANG, LANGS, isLang } from "./lib/locales";
 
 const KID = "kid";
+/** Pôvod natívnej appky (Capacitor) a lokálny vývoj appky. */
+const APP_ORIGIN = /^(?:https?|capacitor):\/\/localhost(?::\d+)?$/;
 const BOT = /bot|crawl|spider|slurp|facebookexternalhit|preview/i;
 
 /** Z hlavičky Accept-Language vyberie prvý zapnutý jazyk. */
@@ -23,6 +25,28 @@ export function proxy(req: NextRequest) {
   // Po vnútornom prepísaní (/catalog → /sk/catalog) už nič nemeníme.
   if (req.headers.get("x-kuk-rw") === "1") return NextResponse.next();
   const headers = new Headers(req.headers);
+
+  // Natívna appka volá API z iného pôvodu (https://localhost). Svoje cookies (zariadenie, jazyk,
+  // krajina, platformy) posiela v hlavičke x-app-cookies, lebo prehliadač cookies inej domény neposiela.
+  const origin = req.headers.get("origin");
+  const app = !!origin && APP_ORIGIN.test(origin) && pathname.startsWith("/api/");
+  if (app) {
+    const cors = (res: NextResponse) => {
+      res.headers.set("Access-Control-Allow-Origin", origin!);
+      res.headers.set("Vary", "Origin");
+      return res;
+    };
+    if (req.method === "OPTIONS") {
+      const res = new NextResponse(null, { status: 204 });
+      res.headers.set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
+      res.headers.set("Access-Control-Allow-Headers", "content-type, x-app-cookies");
+      res.headers.set("Access-Control-Max-Age", "86400");
+      return cors(res);
+    }
+    headers.set("cookie", req.headers.get("x-app-cookies") ?? "");
+    headers.set("x-app", "1");
+    return cors(NextResponse.next({ request: { headers } }));
+  }
   let newKid: string | null = null;
   if (!req.cookies.get(KID)) {
     newKid = crypto.randomUUID();

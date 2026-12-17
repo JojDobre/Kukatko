@@ -54,9 +54,7 @@ export function tvHasData(region: string) {
 }
 
 /** Čas vysielania v časovom pásme krajiny. */
-export function tvTime(d: Date, region: string, intl: string) {
-  return d.toLocaleTimeString(intl, { hour: "2-digit", minute: "2-digit", timeZone: regionTz(region) });
-}
+export { tvTime } from "./format";
 
 /** Čo práve beží (filmy a seriály, ktoré poznáme), najlepšie hodnotené prvé. */
 export function tvNow(c: Ctx, limit = 10) {

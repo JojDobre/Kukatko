@@ -5,7 +5,7 @@ import { dict, fmt } from "@/lib/i18n";
 import { hue, img, tone } from "@/lib/format";
 import { platformStyle } from "@/lib/platforms";
 import { href, type Lang } from "@/lib/locales";
-import { titleHref } from "@/lib/page";
+import { titleHref } from "@/lib/links";
 import { Arrow, Film, Flame, Star } from "../icons";
 import type { Card } from "@/lib/queries";
 

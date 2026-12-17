@@ -13,7 +13,7 @@ import { dict, fmt, plural, type Dict } from "@/lib/i18n";
 import { ALL_LOCALES, href, type Lang } from "@/lib/locales";
 import { tvForTitle } from "@/lib/tvguide";
 import { platformStyle } from "@/lib/platforms";
-import { personHref, titleHref } from "@/lib/page";
+import { personHref, titleHref } from "@/lib/links";
 import { SITE, SITE_URL } from "@/lib/site";
 import { alternates } from "@/lib/seo";
 import { syncAllSeasonsOnce } from "@/lib/sync";

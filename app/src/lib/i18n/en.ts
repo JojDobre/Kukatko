@@ -398,6 +398,7 @@ const en: Dict = {
     watched: "Watched", markWatched: "Mark as watched", aired: "Aired", notAired: "Not out yet", noOverview: "No episode synopsis available yet.",
     reviews: "Episode reviews", users: "users", open: "Episode details",
   },
+  app: { offline: "You're offline", offlineText: "Couldn't load data. Check your connection.", retry: "Try again" },
 };
 
 export default en;

@@ -398,6 +398,7 @@ const de: Dict = {
     watched: "Gesehen", markWatched: "Als gesehen markieren", aired: "Ausgestrahlt", notAired: "Noch nicht erschienen", noOverview: "Noch keine Inhaltsangabe verfügbar.",
     reviews: "Rezensionen zur Folge", users: "Nutzer", open: "Details zur Folge",
   },
+  app: { offline: "Keine Verbindung", offlineText: "Daten konnten nicht geladen werden. Prüfe deine Verbindung.", retry: "Erneut versuchen" },
 };
 
 export default de;
