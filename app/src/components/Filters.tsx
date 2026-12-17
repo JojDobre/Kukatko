@@ -1,5 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
+import { prefsChanged } from "./Nav";
 import { useEffect, useState, useTransition } from "react";
 import { platformStyle } from "@/lib/platforms";
 import { useI18n } from "./I18n";
@@ -81,7 +82,7 @@ export default function Filters({ state, sorts, providers, selected, region, gen
   }
   function go(s: FilterState, nextPlats = plats) {
     if (nextPlats.join(".") !== selected.join(".")) { savePlats(nextPlats); s = { ...s, p: null }; }
-    start(() => { router.push(`${href("/catalog")}${catalogQuery(s)}`, { scroll: false }); router.refresh(); });
+    start(() => { router.push(`${href("/catalog")}${catalogQuery(s)}`, { scroll: false }); prefsChanged(router); });
   }
   function apply() { setOpen(null); go({ ...draft, all: draft.all && plats.length > 0 ? draft.all : false }, plats); }
 

@@ -1,5 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
+import { prefsChanged } from "./Nav";
 import { useState, useTransition } from "react";
 import { useI18n } from "./I18n";
 import { toast } from "./toast";
@@ -20,7 +21,7 @@ export default function PlatformPicker({ provs, selected, region }: { provs: P[]
     const r = await fetch("/api/platforms", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ region, ids: sel }) }).catch(() => null);
     toast(r?.ok ? d.profile.saved : d.follow.saveError);
     setOpen(false);
-    start(() => router.refresh());
+    start(() => prefsChanged(router));
   }
   const mine = provs.filter((p) => selected.includes(p.id));
   return (
