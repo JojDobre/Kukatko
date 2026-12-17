@@ -1,58 +1,24 @@
 import Link from "next/link";
-import { after } from "next/server";
-import { selectedPlats, userRegion } from "@/lib/prefs";
-import { headers } from "next/headers";
-import { notFound, permanentRedirect } from "next/navigation";
-import { deviceId, isPremium } from "@/lib/device";
-import { followedIds, genreNames, getTitle, myRating, texts, type Card, type TitleFull } from "@/lib/queries";
-import { episodesFor, reviewsFor } from "@/lib/extra";
-import { idSet } from "@/lib/features";
-import { castElsewhere, collectionParts, isFavorite, isTab, ratingHistogram, sameCreators, similarTo, watchedState, type DetailTab } from "@/lib/detail";
+import { texts, type Card, type TitleFull } from "@/lib/queries";
+import type { DetailTab } from "@/lib/detail";
 import { daysUntil, epCode, fmtDate, img, rel, todayISO } from "@/lib/format";
-import { dict, fmt, plural, type Dict } from "@/lib/i18n";
+import { fmt, plural, type Dict } from "@/lib/i18n";
 import { ALL_LOCALES, href, type Lang } from "@/lib/locales";
-import { tvForTitle } from "@/lib/tvguide";
 import { platformStyle } from "@/lib/platforms";
 import { personHref, titleHref } from "@/lib/links";
 import { SITE, SITE_URL } from "@/lib/site";
-import { alternates } from "@/lib/seo";
-import { syncAllSeasonsOnce } from "@/lib/sync";
-import { tmdbConfigured, type Kind } from "@/lib/tmdb";
-import Poster, { Fallback, followHint, Thumb } from "./Poster";
-import Rate from "./Rate";
-import AdSlot from "./AdSlot";
-import Episodes from "./Episodes";
-import Reviews from "./Reviews";
-import TitleActions from "./TitleActions";
-import HeroActions, { WatchProgress } from "./detail/HeroActions";
-import Clamp from "./detail/Clamp";
-import { jobsText, RatingBox, WhereTile } from "./detail/Blocks";
-import { Clock, Play, Star } from "./icons";
-
-const idOf = (slug: string) => Number(slug.split("-")[0]) || 0;
-
-export async function loadTitle(kind: Kind, slug: string) {
-  const t = await getTitle(kind, idOf(slug));
-  if (!t) notFound();
-  return t;
-}
-
-export async function titleMetadata(t: TitleFull, lang: Lang, tab?: string) {
-  const d = dict(lang);
-  const tx = texts(t, lang);
-  const region = ALL_LOCALES[lang].region;
-  const where = (t.providers[region] ?? []).map((p) => p.name).join(", ");
-  const desc = `${where ? fmt(d.title.metaWhere, { name: tx.name, where }) + " " : ""}${tx.overview ?? ""}`.slice(0, 158);
-  const sub = isTab(tab) && tab !== "overview" ? (d.dt.tabs as Record<string, string>)[tab] : null;
-  return {
-    title: (sub ? `${tx.name}: ${sub}` : fmt(d.title.metaTitle, { name: tx.name, year: t.year ?? "" }).replace(" ()", "")),
-    description: desc,
-    alternates: alternates(lang, (l) => `/${t.kind}/${t.tmdb_id}-${texts(t, l).slug}`),
-    openGraph: { title: tx.name, description: desc, type: t.kind === "movie" ? "video.movie" as const : "video.tv_show" as const },
-    // Karty sú len iný pohľad na tú istú stránku: indexujeme Prehľad.
-    robots: sub ? { index: false, follow: true } : undefined,
-  };
-}
+import Poster, { Fallback, followHint, Thumb } from "@/components/Poster";
+import Rate from "@/components/Rate";
+import AdSlot from "@/components/AdSlot";
+import Episodes from "@/components/Episodes";
+import Reviews from "@/components/Reviews";
+import TitleActions from "@/components/TitleActions";
+import HeroActions, { WatchProgress } from "@/components/detail/HeroActions";
+import Clamp from "@/components/detail/Clamp";
+import { jobsText, RatingBox, WhereTile } from "@/components/detail/Blocks";
+import { Clock, Play, Star } from "@/components/icons";
+import type { TitleData } from "./title.load";
+import type { ScreenProps } from "./types";
 
 /** Stav seriálu do riadku pod popisom. */
 function statusOf(t: TitleFull, d: Dict, today: string): { text: string; tone: "good" | "mid" | "low" } | null {
@@ -69,27 +35,9 @@ function statusOf(t: TitleFull, d: Dict, today: string): { text: string; tone: "
   return null;
 }
 
-export default async function TitlePage({ t, lang, slug, tab }: { t: TitleFull; lang: Lang; slug: string; tab?: string }) {
-  const d = dict(lang);
-  const tx = texts(t, lang);
-  const base = titleHref(lang, { kind: t.kind, tmdb_id: t.tmdb_id, slug: tx.slug });
-  const tabs: DetailTab[] = t.kind === "tv" ? ["overview", "episodes", "cast", "reviews", "related"] : ["overview", "cast", "reviews", "related"];
-  const cur: DetailTab = isTab(tab) && tabs.includes(tab) ? tab : "overview";
-  if (slug !== `${t.tmdb_id}-${tx.slug}`) permanentRedirect(cur === "overview" ? base : `${base}?tab=${cur}`);
-
-  const region = await userRegion(lang);
-  const ctx = { lang, region };
-  const dev = await deviceId();
-  // Seriál bez všetkých epizód: stiahneme ich na pozadí (raz), aby sa dali otvárať a odškrtávať.
-  // Roboty vyhľadávačov sťahovanie nespúšťajú (inak by prehľadávanie webu zaťažilo TMDB).
-  const bot = /bot|crawl|spider|slurp|preview/i.test((await headers()).get("user-agent") ?? "");
-  if (t.kind === "tv" && !t.seasons_synced_at && !bot && tmdbConfigured()) after(() => syncAllSeasonsOnce(t.id).catch(() => {}));
-  const today = todayISO();
-  const [fol, genres, eps, reviews, premium, wants, hides, fav, seen, plats] = await Promise.all([
-    followedIds(dev), genreNames(t.kind, t.genre_ids, lang),
-    t.kind === "tv" ? episodesFor(t.id, lang, dev) : Promise.resolve([]), reviewsFor(t.id, dev), isPremium(dev),
-    idSet("want", dev), idSet("hidden", dev), isFavorite(dev, t.id), watchedState(dev, t, today), selectedPlats(region),
-  ]);
+export default function TitleView({ data, lang, d, ctx }: ScreenProps<TitleData>) {
+  const { t, tx, base, tabs, cur, today, fol, genres, eps, reviews, premium, want, hidden, fav, seen, plats, ov, known, related } = data;
+  const region = ctx.region;
   const visibleReviews = reviews.filter((r) => r.status === "visible").length;
   const bg = img(t.backdrop_path, "w1280");
   const poster = img(t.poster_path, "w500");
@@ -116,7 +64,7 @@ export default async function TitlePage({ t, lang, slug, tab }: { t: TitleFull; 
         <Fallback id={t.id} />
         {bg && <img className="bd" src={bg} alt="" fetchPriority="high" />}
         <HeroActions titleId={t.id} kind={t.kind} name={tx.name} seen={seen.aired > 0 && seen.watched >= seen.aired} canSee={t.kind === "movie" ? !t.release_date || t.release_date <= today : airedEps.length > 0}
-          hidden={hides.has(t.id)} fav={fav} following={fol.has(t.id)} hint={followHint({ kind: t.kind, next_ep: t.next_ep, next_air_date: t.next_air_date }, lang)} />
+          hidden={hidden} fav={fav} following={fol.has(t.id)} hint={followHint({ kind: t.kind, next_ep: t.next_ep, next_air_date: t.next_air_date }, lang)} />
         <div className="hbody">
           {poster && <img className="dposter" src={poster} alt={fmt(d.title.poster, { name: tx.name })} />}
           <div className="htext">
@@ -148,18 +96,19 @@ export default async function TitlePage({ t, lang, slug, tab }: { t: TitleFull; 
         ))}
       </nav>
 
-      {cur === "overview" && <Overview {...{ t, tx, d, lang, region, ctx, dev, eps, genres, today, base, trailer, premium, plats, want: wants.has(t.id), hidden: hides.has(t.id), seen: seen.watched > 0 && t.kind === "movie" }} />}
+      {cur === "overview" && <Overview {...{ t, tx, d, lang, region, eps, genres, today, base, trailer, premium, plats, want, hidden, seen: seen.watched > 0 && t.kind === "movie", ...ov! }} />}
       {cur === "episodes" && <EpisodesTab {...{ t, d, lang, eps, today, base }} />}
-      {cur === "cast" && <CastTab {...{ t, d, lang, ctx }} />}
+      {cur === "cast" && <CastTab {...{ t, d, lang, known: known! }} />}
       {cur === "reviews" && <ReviewsTab {...{ t, d, lang, reviews }} />}
-      {cur === "related" && <RelatedTab {...{ t, d, lang, ctx, base, fol, trailer }} />}
+      {cur === "related" && <RelatedTab {...{ t, d, lang, base, fol, trailer, ...related! }} />}
     </div>
   );
 }
 
-type Ctx = { lang: Lang; region: string };
 type Tx = ReturnType<typeof texts>;
-type EpList = import("./Episodes").EpRow[];
+type EpList = import("@/components/Episodes").EpRow[];
+type Ov = NonNullable<TitleData["ov"]>;
+type Rel = NonNullable<TitleData["related"]>;
 
 /** Tmavá karta s najbližšou epizódou (len ak je ohlásená). */
 function NextEpCard({ t, d, lang, eps, base }: { t: TitleFull; d: Dict; lang: Lang; eps: EpList; base: string }) {
@@ -181,11 +130,10 @@ function NextEpCard({ t, d, lang, eps, base }: { t: TitleFull; d: Dict; lang: La
 }
 
 
-async function Overview({ t, tx, d, lang, region, ctx, dev, eps, genres, today, base, trailer, premium, plats, want, hidden, seen }: {
-  t: TitleFull; tx: Tx; d: Dict; lang: Lang; region: string; ctx: Ctx; dev: string | null; eps: EpList; genres: string[]; today: string; base: string;
+function Overview({ t, tx, d, lang, region, eps, genres, today, base, trailer, premium, plats, want, hidden, seen, mine, hist, onTv }: Ov & {
+  t: TitleFull; tx: Tx; d: Dict; lang: Lang; region: string; eps: EpList; genres: string[]; today: string; base: string;
   trailer: string | undefined; premium: boolean; plats: number[]; want: boolean; hidden: boolean; seen: boolean;
 }) {
-  const [mine, hist, onTv] = await Promise.all([myRating(dev, t.id), ratingHistogram(t.id), tvForTitle(ctx, t.id)]);
   const st = statusOf(t, d, today);
   // Číslo a počet berieme z titulu (rovnako ako v riadku hodnotení), histogram z jednotlivých hodnotení.
   const total = Math.max(t.user_count, hist.reduce((a, b) => a + b, 0));
@@ -262,8 +210,7 @@ function EpisodesTab({ t, d, lang, eps, today, base }: { t: TitleFull; d: Dict; 
 
 const initials = (n: string) => n.split(" ").map((w) => w[0]).slice(0, 2).join("");
 
-async function CastTab({ t, d, lang, ctx }: { t: TitleFull; d: Dict; lang: Lang; ctx: Ctx }) {
-  const known = await castElsewhere(t, ctx);
+function CastTab({ t, d, lang, known }: { t: TitleFull; d: Dict; lang: Lang; known: NonNullable<TitleData["known"]> }) {
   return (
     <>
       <div className="tile w4">
@@ -307,7 +254,7 @@ async function CastTab({ t, d, lang, ctx }: { t: TitleFull; d: Dict; lang: Lang;
   );
 }
 
-function ReviewsTab({ t, d, lang, reviews }: { t: TitleFull; d: Dict; lang: Lang; reviews: Awaited<ReturnType<typeof reviewsFor>> }) {
+function ReviewsTab({ t, d, lang, reviews }: { t: TitleFull; d: Dict; lang: Lang; reviews: TitleData["reviews"] }) {
   const mineReview = reviews.find((r) => r.mine) ?? null;
   const toRow = (r: (typeof reviews)[number]) => ({ id: r.id, nickname: r.nickname, body: r.body, rating: r.rating, mine: r.mine, status: r.status,
     date: r.created_at.toLocaleDateString(ALL_LOCALES[lang].intl, { day: "numeric", month: "long", year: "numeric" }) });
@@ -340,8 +287,7 @@ function ReviewsTab({ t, d, lang, reviews }: { t: TitleFull; d: Dict; lang: Lang
   );
 }
 
-async function RelatedTab({ t, d, lang, ctx, base, fol, trailer }: { t: TitleFull; d: Dict; lang: Lang; ctx: Ctx; base: string; fol: Set<number>; trailer?: string }) {
-  const [col, sim, same] = await Promise.all([collectionParts(t, ctx), similarTo(t, ctx, { limit: 6 }), sameCreators(t, ctx)]);
+function RelatedTab({ t, d, lang, base, fol, trailer, col, sim, same }: Rel & { t: TitleFull; d: Dict; lang: Lang; base: string; fol: Set<number>; trailer?: string }) {
   const today = todayISO();
   const vids = (t.videos?.length ? t.videos : trailer ? [{ key: trailer, name: d.dt.trailer, type: "Trailer", lang: null }] : []).slice(0, 6);
   const simIds = new Set(sim.map((s) => s.id));

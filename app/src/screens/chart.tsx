@@ -1,38 +1,21 @@
 import Link from "next/link";
-import { chartTitle, type ChartSel } from "@/lib/charts";
-import { CHART_FILTERS, chartList, movement, snapshotKey, type Period } from "@/lib/chartdata";
-import { genreList, providerList, type Ctx } from "@/lib/queries";
-import { selectedPlats } from "@/lib/prefs";
-import { dict, fmt } from "@/lib/i18n";
+import { fmt } from "@/lib/i18n";
 import { daysUntil, epCode, fmtDate, img, rel, tone } from "@/lib/format";
 import { platformStyle } from "@/lib/platforms";
-import { href, type Lang } from "@/lib/locales";
+import { href } from "@/lib/locales";
 import { titleHref } from "@/lib/links";
-import { Thumb } from "../Poster";
-import ChartBar, { type ChartState } from "./ChartBar";
-import ShareButton from "./ShareButton";
-
-export type ChartParams = { k?: string; p?: string; g?: string; y?: string; n?: string };
-const ids = (p?: string) => (p ?? "").split(".").map(Number).filter((n) => Number.isInteger(n) && n > 0).slice(0, 20);
+import { Thumb } from "@/components/Poster";
+import ChartBar, { type ChartState } from "@/components/charts/ChartBar";
+import ShareButton from "@/components/charts/ShareButton";
+import type { ChartData } from "./chart.load";
+import type { ScreenProps } from "./types";
 
 /** Detail rebríčka: filtre podľa typu, pohyb v poradí, zoskupenie pri odchodoch. */
-export default async function ChartDetail({ lang, ctx, sel, sp, keyPath }: { lang: Lang; ctx: Ctx; sel: ChartSel; sp: ChartParams; keyPath: string }) {
-  const d = dict(lang);
+export default function ChartView({ data, lang, d }: ScreenProps<ChartData>) {
   const c = d.charts;
-  const flags = CHART_FILTERS[sel.type];
-  const kind: "tv" | "movie" | null = flags.kind && (sp.k === "tv" || sp.k === "movie") ? sp.k : null;
-  const locked = sel.provider?.id ?? null;
-  const providers = [...new Set([...(locked ? [locked] : []), ...ids(sp.p)])];
-  const genre = /^[\d.]+$/.test(sp.g ?? "") ? sp.g! : null;
-  const period: string = flags.period && (["year", "5y", "2010", "2000", "1990", "1980"].includes(sp.y ?? "")) ? sp.y! : "all";
-  const size = flags.size && [10, 50].includes(Number(sp.n)) ? Number(sp.n) : 100;
-  const opts = { kind, providers, genre: genre ? ids(genre) : [], period: (/^\d+$/.test(period) ? Number(period) : period) as Period, limit: size };
-  const gKind = sel.type === "best-tv" ? "tv" : sel.type === "best-movies" ? "movie" : kind ?? "all";
-  const [rows, provs, genres, mine] = await Promise.all([chartList(ctx, sel.type, opts), providerList(ctx.region, 3), genreList(ctx, gKind), selectedPlats(ctx.region)]);
-  const moves = await movement(ctx.region, snapshotKey(sel.type, opts), rows.map((r) => r.id));
+  const { sel, keyPath, flags, kind, locked, providers, genre, period, size, rows, provs, genres, mine, moves, title } = data;
   const state: ChartState = { kind, providers, genre, period, size };
   const sub = { best: c.subBest, "best-tv": c.subBest, "best-movies": c.subBest, trending: c.subTrend, "this-week": c.subWeek, new: c.subNew, leaving: c.subLeaving }[sel.type];
-  const title = chartTitle(sel, d);
   const ranked = ["best", "best-tv", "best-movies", "trending"].includes(sel.type);
 
   const meta = (r: (typeof rows)[number]) => {

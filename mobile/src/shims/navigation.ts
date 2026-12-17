@@ -26,3 +26,4 @@ export function useRouter() {
 export class NotFound extends Error { constructor() { super("NOT_FOUND"); } }
 export function notFound(): never { throw new NotFound(); }
 export function redirect(url: string): never { location.assign(url); throw new Error("REDIRECT"); }
+export const permanentRedirect = redirect;

@@ -1,6 +1,7 @@
 import { sql } from "./db";
 import { cached } from "./cache";
 import { regionTz } from "./locales";
+export { channelBadge } from "./format";
 import { card, type Card, type Ctx, type KindOpt } from "./queries";
 
 export type TvRow = Card & {
@@ -63,11 +64,3 @@ export function tvNow(c: Ctx, limit = 10) {
     ORDER BY t.score DESC NULLS LAST LIMIT ${limit}`);
 }
 
-/** Farba a skratka stanice (kým nemáme logá). */
-export function channelBadge(name: string) {
-  let h = 0;
-  for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) % 360;
-  const words = name.replace(/[^\p{L}\p{N} ]/gu, "").split(/\s+/).filter(Boolean);
-  const short = words.length > 1 ? words.slice(0, 2).map((w) => w[0]).join("") : name.slice(0, 3);
-  return { color: `hsl(${h} 55% 38%)`, short: short.toUpperCase() };
-}

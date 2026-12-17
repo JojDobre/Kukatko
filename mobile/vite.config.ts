@@ -28,6 +28,8 @@ export default defineConfig({
     "process.env.LOCALES": "undefined",
     "process.env.EXTRA_REGIONS": "undefined",
     "process.env.TZ_DISPLAY": "undefined",
+    "process.env.SITE_URL": JSON.stringify(process.env.VITE_API ?? "https://kukatko.renak.eu"),
+    "process.env.SITE_NAME": JSON.stringify("Seeno"),
     "process.env.NODE_ENV": JSON.stringify(process.env.NODE_ENV ?? "production"),
   },
   server: { port: 5173, fs: { allow: [here(".."), here("../app")] } },

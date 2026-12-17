@@ -67,3 +67,12 @@ export function hue(id: number) {
 export function tvTime(d: Date, region: string, intl: string) {
   return d.toLocaleTimeString(intl, { hour: "2-digit", minute: "2-digit", timeZone: regionTz(region) });
 }
+
+/** Farba a skratka stanice (kým nemáme logá). */
+export function channelBadge(name: string) {
+  let h = 0;
+  for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) % 360;
+  const words = name.replace(/[^\p{L}\p{N} ]/gu, "").split(/\s+/).filter(Boolean);
+  const short = words.length > 1 ? words.slice(0, 2).map((w) => w[0]).join("") : name.slice(0, 3);
+  return { color: `hsl(${h} 55% 38%)`, short: short.toUpperCase() };
+}

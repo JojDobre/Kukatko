@@ -1,15 +1,14 @@
 import Link from "next/link";
 import AdSlot from "@/components/AdSlot";
 import SponsorCell from "@/components/ads/SponsorCell";
-import { SORTS } from "@/lib/queries";
-import { page } from "@/lib/page";
+import { SORTS } from "@/lib/sorts";
 import { metricValue, Thumb, followHint } from "@/components/Poster";
 import Filters, { ViewToggle } from "@/components/Filters";
 import { catalogQuery } from "@/lib/catalogUrl";
 import FollowButton from "@/components/FollowButton";
 import { hue, img, tone } from "@/lib/format";
 import { platformStyle } from "@/lib/platforms";
-import { titleHref } from "@/lib/page";
+import { titleHref } from "@/lib/links";
 import type { CatalogData } from "./catalog.load";
 import type { ScreenProps } from "./types";
 

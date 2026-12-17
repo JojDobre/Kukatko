@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import ChartsHome from "@/components/charts/ChartsHome";
+import ChartsView from "@/screens/charts";
+import { loadCharts } from "@/screens/charts.load";
 import { page, type LangParams } from "@/lib/page";
 import { alternates } from "@/lib/seo";
 
@@ -11,6 +12,6 @@ export async function generateMetadata({ params }: { params: LangParams }): Prom
 }
 
 export default async function Charts({ params }: { params: LangParams }) {
-  const { lang, ctx } = await page(params);
-  return <ChartsHome lang={lang} ctx={ctx} />;
+  const pc = await page(params);
+  return <ChartsView {...pc} data={await loadCharts(pc)} />;
 }

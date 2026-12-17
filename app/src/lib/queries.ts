@@ -46,18 +46,8 @@ const inRegion = (c: Ctx) => sql`t.regions @> ARRAY[${c.region}]::text[]`;
 const onProviders = (c: Ctx, providers: number[]) =>
   providers.length ? sql`AND t.provider_keys && ${providers.map((p) => `${c.region}:${p}`)}::text[]` : sql``;
 
-export const SORTS = {
-  score: "t.score DESC NULLS LAST, t.popularity DESC",
-  popular: "t.popularity DESC",
-  imdb: "t.imdb_rating DESC NULLS LAST, t.imdb_votes DESC NULLS LAST",
-  tmdb: "(CASE WHEN t.tmdb_votes >= 20 THEN t.tmdb_rating END) DESC NULLS LAST, t.tmdb_votes DESC",
-  rt: "t.rt_rating DESC NULLS LAST, t.popularity DESC",
-  users: "(CASE WHEN t.user_count >= 5 THEN t.user_avg END) DESC NULLS LAST, t.user_count DESC",
-  next: "t.next_air_date ASC NULLS LAST, t.popularity DESC",
-  new: "t.release_date DESC NULLS LAST",
-} as const;
-export type SortKey = keyof typeof SORTS;
-export const isSort = (s: unknown): s is SortKey => typeof s === "string" && s in SORTS;
+export { SORTS, isSort, type SortKey } from "./sorts";
+import { SORTS, type SortKey } from "./sorts";
 export const isKind = (s: unknown): s is Kind => s === "tv" || s === "movie";
 /** V katalógu môžeme zobraziť aj seriály a filmy spolu. */
 export type KindOpt = Kind | "all";
