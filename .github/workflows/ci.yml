@@ -56,7 +56,7 @@ jobs:
           for u in / /catalog "/catalog?kind=movie" /charts /calendar /pick /platforms /tv/900007-stranger-things \
                    /movie/900101-oppenheimer /tv/900007-stranger-things/similar /cs /en/catalog /de/charts /pl/watchlist /hu/profile \
                    /sitemap.xml /sitemap/sk /manifest.webmanifest /tv/900007-stranger-things/opengraph-image; do
-            code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:3000$u")
+            code=$(curl -sL -o /dev/null -w '%{http_code}' "http://127.0.0.1:3000$u")
             echo "$code $u"
             [ "$code" = "200" ] || fail=1
           done
