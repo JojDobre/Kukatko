@@ -135,6 +135,16 @@ export function TabBar() {
  * Next.js sám prednačíta odkaz len raz, keď sa objaví na obrazovke, a spodné menu je viditeľné
  * stále, takže po vypršaní by sa už neobnovilo.
  */
+const PREFS_EVENT = "seeno:prefs";
+/**
+ * Volá sa po zmene krajiny alebo platforiem: zahodí prednačítané stránky v routeri
+ * (router.refresh) a karty spodného menu prednačíta nanovo, už s novým nastavením.
+ */
+export function prefsChanged(router: { refresh: () => void }) {
+  router.refresh();
+  dispatchEvent(new Event(PREFS_EVENT));
+}
+
 function usePrefetchTabs(hrefs: string[], path: string) {
   const router = useRouter();
   const last = useRef(0);
@@ -146,8 +156,11 @@ function usePrefetchTabs(hrefs: string[], path: string) {
       const go = () => key.split("|").forEach((h) => { if (h !== path) router.prefetch(h, { kind: PrefetchKind.FULL }); });
       if ("requestIdleCallback" in window) requestIdleCallback(go, { timeout: 2000 }); else setTimeout(go, 300);
     };
+    // Zmena krajiny alebo platforiem: staré prednačítané karty už neplatia, stiahneme ich nanovo.
+    const changed = () => { last.current = 0; setTimeout(run, 400); };
     run();
     document.addEventListener("visibilitychange", run);
-    return () => document.removeEventListener("visibilitychange", run);
+    addEventListener(PREFS_EVENT, changed);
+    return () => { document.removeEventListener("visibilitychange", run); removeEventListener(PREFS_EVENT, changed); };
   }, [router, key, path]);
 }

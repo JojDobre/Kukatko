@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { platformStyle } from "@/lib/platforms";
 import { useI18n } from "./I18n";
 import { toast } from "./toast";
+import { prefsChanged } from "./Nav";
 
 type Prov = { id: number; name: string; count: number };
 
@@ -21,7 +22,7 @@ export default function RegionPlatforms({ regions, region, providers, selected }
     document.cookie = `region=${code}; path=/; max-age=31536000; samesite=lax`;
     // Zariadenie si krajinu zapamätá aj na serveri (upozornenia posiela podľa nej).
     await fetch("/api/region", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).catch(() => {});
-    start(() => router.refresh());
+    start(() => prefsChanged(router));
   }
 
   async function toggle(id: number) {
@@ -30,6 +31,7 @@ export default function RegionPlatforms({ regions, region, providers, selected }
     document.cookie = `plats_${region}=${next.join(".")}; path=/; max-age=31536000; samesite=lax`;
     const res = await fetch("/api/platforms", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ region, ids: next }) }).catch(() => null);
     toast(res?.ok ? p.saved : d.follow.saveError);
+    if (res?.ok) prefsChanged(router);
   }
 
   return (

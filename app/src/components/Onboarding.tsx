@@ -1,5 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
+import { prefsChanged } from "./Nav";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { platformStyle } from "@/lib/platforms";
 import { useI18n } from "./I18n";
@@ -66,7 +67,7 @@ export default function Onboarding({ site, region, regions, providers }: {
   function finish() {
     done();
     setOpen(false);
-    if (plats.length) router.refresh();
+    if (plats.length) prefsChanged(router);
   }
   const next = () => (step < STEPS - 1 ? setStep(step + 1) : finish());
   const back = () => setStep(Math.max(0, step - 1));
@@ -75,7 +76,7 @@ export default function Onboarding({ site, region, regions, providers }: {
     setPlats([]);
     document.cookie = `region=${code}; path=/; max-age=31536000; samesite=lax`;
     await fetch("/api/region", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).catch(() => {});
-    start(() => router.refresh());
+    start(() => prefsChanged(router));
   }
   async function toggle(id: number) {
     const nx = plats.includes(id) ? plats.filter((x) => x !== id) : [...plats, id];

@@ -84,7 +84,7 @@ export function languageList(c: Ctx, kind: KindOpt) {
 }
 
 export function catalog(c: Ctx, o: CatalogOpts) {
-  return cached(`cat:${c.lang}:${JSON.stringify(o)}`, TTL, () => catalogRaw(c, o));
+  return cached(`cat:${c.lang}:${c.region}:${JSON.stringify(o)}`, TTL, () => catalogRaw(c, o));
 }
 
 export type CatalogOpts = {
@@ -117,11 +117,11 @@ export function upcoming(c: Ctx, limit: number, providers: number[] = [], ids?: 
       ${days != null ? sql`AND t.next_air_date <= ${addDaysISO(today, days)}` : sql``}
       ${ids ? sql`AND t.id = ANY(${ids}::int[])` : sql``}
     ORDER BY t.next_air_date, t.popularity DESC LIMIT ${limit}`;
-  return ids ? q() : cached(`up:${c.lang}:${limit}:${providers}:${days}:${today}`, TTL, q);
+  return ids ? q() : cached(`up:${c.lang}:${c.region}:${limit}:${providers}:${days}:${today}`, TTL, q);
 }
 
 export function topRated(c: Ctx, kind: Kind | null, limit: number, providers: number[] = []) {
-  return cached(`top:${c.lang}:${kind}:${limit}:${providers}`, TTL, () => sql<Card[]>`SELECT ${card(c)} FROM titles t
+  return cached(`top:${c.lang}:${c.region}:${kind}:${limit}:${providers}`, TTL, () => sql<Card[]>`SELECT ${card(c)} FROM titles t
     WHERE t.score IS NOT NULL AND ${inRegion(c)} ${kind ? sql`AND t.kind = ${kind}` : sql``} ${onProviders(c, providers)}
       AND (t.tmdb_votes >= 50 OR t.imdb_votes >= 1000)
     ORDER BY t.score DESC NULLS LAST, t.popularity DESC LIMIT ${limit}`);
@@ -129,14 +129,14 @@ export function topRated(c: Ctx, kind: Kind | null, limit: number, providers: nu
 
 /** Najpopulárnejšie práve teraz (podľa popularity v TMDB). */
 export function trending(c: Ctx, kind: Kind | null, limit: number, providers: number[] = []) {
-  return cached(`trend:${c.lang}:${kind}:${limit}:${providers}`, TTL, () => sql<Card[]>`SELECT ${card(c)} FROM titles t
+  return cached(`trend:${c.lang}:${c.region}:${kind}:${limit}:${providers}`, TTL, () => sql<Card[]>`SELECT ${card(c)} FROM titles t
     WHERE ${inRegion(c)} ${kind ? sql`AND t.kind = ${kind}` : sql``} ${onProviders(c, providers)}
     ORDER BY t.popularity DESC LIMIT ${limit}`);
 }
 
 /** Novinky na platformách (titul sa objavil v posledných dňoch). */
 export function newArrivals(c: Ctx, o: { limit: number; providerId?: number; kind?: Kind; days?: number; providers?: number[] }) {
-  return cached(`new:${c.lang}:${JSON.stringify(o)}`, TTL, () => sql<(Card & { added: Date; added_provider: number })[]>`
+  return cached(`new:${c.lang}:${c.region}:${JSON.stringify(o)}`, TTL, () => sql<(Card & { added: Date; added_provider: number })[]>`
     SELECT ${card(c)}, a.first_seen AS added, a.provider_id AS added_provider FROM (
       SELECT DISTINCT ON (title_id) title_id, first_seen, provider_id FROM availability
       WHERE region = ${c.region} AND NOT initial AND removed_at IS NULL
@@ -151,7 +151,7 @@ export function newArrivals(c: Ctx, o: { limit: number; providerId?: number; kin
 
 /** Tituly, ktoré nedávno zmizli z platformy. */
 export function removedRecently(c: Ctx, limit: number, days = 14, providerId?: number, providers: number[] = []) {
-  return cached(`rm:${c.lang}:${limit}:${days}:${providerId}:${providers}`, TTL, () => sql<(Card & { removed: Date; removed_provider: string })[]>`
+  return cached(`rm:${c.lang}:${c.region}:${limit}:${days}:${providerId}:${providers}`, TTL, () => sql<(Card & { removed: Date; removed_provider: string })[]>`
     SELECT ${card(c)}, a.removed_at AS removed, p.name AS removed_provider FROM (
       SELECT DISTINCT ON (title_id) title_id, removed_at, provider_id FROM availability
       WHERE region = ${c.region} AND removed_at > now() - make_interval(days => ${days})
@@ -173,7 +173,7 @@ export function providerList(region: string, min = 3) {
 
 /** Žánre v regióne. Pri „všetko“ sa rovnaké názvy zo seriálov a filmov zlúčia (ids = všetky ich id). */
 export function genreList(c: Ctx, kind: KindOpt) {
-  return cached(`genres:${c.lang}:${kind}`, TTL, () => sql<{ ids: number[]; name: string; count: number }[]>`
+  return cached(`genres:${c.lang}:${c.region}:${kind}`, TTL, () => sql<{ ids: number[]; name: string; count: number }[]>`
     SELECT array_agg(DISTINCT g.id ORDER BY g.id) AS ids, coalesce(gl.name, ge.name, g.id::text) AS name, sum(g.count)::int AS count FROM (
       SELECT t.kind, unnest(t.genre_ids) AS id, count(*)::int AS count FROM titles t WHERE ${kindCond(kind)} AND ${inRegion(c)} GROUP BY 1, 2
     ) g
@@ -296,7 +296,7 @@ export function cardsByIds(c: Ctx, ids: number[]) {
 
 /** Dlaždice žánrov pre prázdne hľadanie: najčastejšie žánre v regióne, každý s plagátom populárneho titulu. */
 export function genreTiles(c: Ctx, limit = 6) {
-  return cached(`gtiles:${c.lang}:${c.region}:${limit}`, TTL, async () => {
+  return cached(`gtiles:${c.lang}:${c.region}:${c.region}:${limit}`, TTL, async () => {
     const gs = (await genreList(c, "all")).slice().sort((a, b) => b.count - a.count).slice(0, limit);
     const used: number[] = [];
     const out: { ids: number[]; name: string; poster_path: string | null }[] = [];
