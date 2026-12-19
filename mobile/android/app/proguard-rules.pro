@@ -19,3 +19,13 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# --- Seeno: R8 nesmie odstrániť ani premenovať, čo Capacitor volá cez reflexiu ---
+-keepattributes *Annotation*, Signature, InnerClasses, EnclosingMethod, SourceFile, LineNumberTable
+-renamesourcefileattribute SourceFile
+-keep class com.getcapacitor.** { *; }
+-keep @com.getcapacitor.annotation.CapacitorPlugin class * { *; }
+-keep public class * extends com.getcapacitor.Plugin { *; }
+-keep class org.apache.cordova.** { *; }
+-keep class dobree.seeno.** { *; }
+-keepclassmembers class * { @android.webkit.JavascriptInterface <methods>; }

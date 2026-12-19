@@ -33,8 +33,10 @@ android {
     buildTypes {
         release {
             if (System.getenv("KEYSTORE_FILE")) signingConfig signingConfigs.release
-            minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            // R8: menšia appka; súbor mapping.txt ide do AAB, takže Play vie čítať pády.
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
 }
@@ -51,7 +53,7 @@ dependencies {
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation project(":capacitor-android")
-    implementation "com.android.billingclient:billing:7.1.1"
+    implementation "com.android.billingclient:billing:8.0.0"
     // Reklamy v obsahu (UiPlugin); rovnaká verzia ako v doplnku @capacitor-community/admob.
     implementation "com.google.android.gms:play-services-ads:24.7.+"
     testImplementation "junit:junit:$junitVersion"
