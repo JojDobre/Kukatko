@@ -49,6 +49,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+          cache: gradle
 
       - uses: actions/setup-node@v4
         with:
@@ -113,6 +114,21 @@ jobs:
           fi
           echo "KEYSTORE_FILE=$KS" >> "$GITHUB_ENV"
           echo "KEY_ALIAS=${ALIAS:-upload}" >> "$GITHUB_ENV"
+
+      - name: Zrkadlo Maven Central
+        # Maven Central občas vracia 429 (Too Many Requests); Google prevádzkuje jeho verejné zrkadlo.
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/mirror.gradle <<'GRADLE'
+          def mirror = "https://maven-central.storage-download.googleapis.com/maven2/"
+          def fix = { RepositoryHandler repos ->
+            repos.all { r ->
+              if (r instanceof MavenArtifactRepository && r.url.toString().contains("repo.maven.apache.org")) r.url = mirror
+            }
+          }
+          settingsEvaluated { s -> fix(s.pluginManagement.repositories) }
+          allprojects { p -> fix(p.buildscript.repositories); fix(p.repositories) }
+          GRADLE
 
       - name: Zostavenie
         working-directory: mobile/android
