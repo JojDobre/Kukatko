@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { authFinish } from "@/lib/google";
 import { loginWithGoogle } from "@/lib/account";
 import { DEVICE_COOKIE, ensureDevice, isUuid } from "@/lib/device";
-import { deviceCookie } from "@/lib/merge";
+import { deviceCookie, devicePrefs } from "@/lib/merge";
 import { SITE_URL } from "@/lib/site";
 import { APP_RETURN, appLoginDevice, appLoginDone } from "@/lib/applogin";
 
@@ -62,6 +62,11 @@ export async function GET(req: NextRequest) {
     const target = await loginWithGoogle(user, dev, bid);
     const res = back("ok");
     const secure = SITE_URL.startsWith("https");
+    // Platformy a krajina z účtu (účet má prednosť pred tým, čo bolo v prehliadači pred prihlásením).
+    const prefs = await devicePrefs(target);
+    const keep = { path: "/", maxAge: 31536000, sameSite: "lax" as const, secure };
+    for (const [r, v] of Object.entries(prefs.plats)) res.cookies.set(`plats_${r}`, v, keep);
+    if (prefs.region) res.cookies.set("region", prefs.region, keep);
     res.cookies.set(DEVICE_COOKIE, target, deviceCookie(secure));
     res.cookies.set("bid", bid, deviceCookie(secure));
     res.cookies.delete({ name: "gauth", path: "/api/auth" });

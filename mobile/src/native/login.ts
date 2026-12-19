@@ -24,7 +24,15 @@ async function finish(url: URL) {
   if (url.searchParams.get("status") === "ok" && code) {
     const r = await fetch("/api/auth/app", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code }) }).catch(() => null);
     const j = r?.ok ? await r.json().catch(() => null) : null;
-    if (j?.kid) { setDevice(j.kid); if (j.bid) setCookie("bid", j.bid); ok = true; }
+    if (j?.kid) {
+      setDevice(j.kid);
+      if (j.bid) setCookie("bid", j.bid);
+      // Platformy a krajina z účtu (účet má prednosť).
+      const prefs = j.prefs as { plats?: Record<string, string>; region?: string | null } | undefined;
+      for (const [r, v] of Object.entries(prefs?.plats ?? {})) setCookie(`plats_${r}`, v);
+      if (prefs?.region) setCookie("region", prefs.region);
+      ok = true;
+    }
   }
   refreshAll();
   go(`${next}${next.includes("?") ? "&" : "?"}login=${ok ? "ok" : "error"}`);

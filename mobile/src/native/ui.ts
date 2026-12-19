@@ -1,7 +1,7 @@
 import { Capacitor, registerPlugin, type PluginListenerHandle } from "@capacitor/core";
 import { AD_TESTING, AD_UNIT, adsReady } from "./ads";
 
-type AdRect = { id: string; x: number; y: number; w: number; h: number; max: number; on: boolean };
+type AdRect = { id: string; x: number; y: number; w: number; h: number; max: number; on: boolean; r: number };
 interface SeenoUi {
   setTheme(o: { bg: string; dark: boolean }): Promise<void>;
   syncAds(o: { unit: string | null; testing: boolean; hidden: boolean; top: number; bottom: number; slots: AdRect[] }): Promise<void>;
@@ -61,7 +61,7 @@ function send() {
     for (const [id, r] of regs) {
       const b = r.el.getBoundingClientRect();
       if (b.width < 50) continue;
-      slots.push({ id, x: b.left + scrollX, y: b.top + scrollY, w: b.width, h: b.height, max: r.max, on: !!r.loaded && !!r.el.closest(".adt-app.on") });
+      slots.push({ id, x: b.left + scrollX, y: b.top + scrollY, w: b.width, h: b.height, max: r.max, on: !!r.loaded && !!r.el.closest(".adt-app.on"), r: parseFloat(getComputedStyle(r.el.closest(".tile") ?? r.el).borderBottomLeftRadius) || 0 });
     }
   }
   const msg = { unit: allowed ? AD_UNIT : null, testing: AD_TESTING, hidden: overlayOpen(), top: 0, bottom: bottomEdge(), slots };

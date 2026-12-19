@@ -114,9 +114,13 @@ export function normTitle(s: string) {
 
 /** Vyzerá relácia ako film alebo seriál (oproti správam, športu, reklame)? */
 export function looksLikeTitle(p: Pick<XProgramme, "category" | "year" | "season" | "episode">) {
-  if (p.year || p.season || p.episode) return true;
   const c = (p.category ?? "").toLowerCase();
+  // Správy, šport, počasie, hudba, nákupy… nie sú filmy ani seriály, aj keď majú rok alebo číslo dielu.
+  if (c && !/(film|movie|seri|dizi|fiction|pel[ií]cula)/.test(c) && NOT_TITLE.test(c)) return false;
+  if (p.year || p.season || p.episode) return true;
   if (!c) return false;
-  if (/(spravodaj|zpravodaj|news|sport|šport|počasie|počasí|weather|magaz|talk|reality|súťaž|soutěž|game show|teleshop|hudb|music)/.test(c)) return false;
-  return /(film|movie|seri|series|drama|dráma|kom[eé]di|comedy|thriller|krimi|crime|horor|horror|sci|fantas|animov|animat|rozpr|dobrodr|adventure|akčn|akční|action|romant|western|rodinn|family|mystery|mysteri|vojnov|válečn|war|histor|životopis|životopis|biograph)/.test(c);
+  if (NOT_TITLE.test(c)) return false;
+  return /(film|movie|seri|series|dizi|sinema|fiction|telefilm|pel[ií]cula|cine\b|sitcom|drama|dráma|dramma|kom[eé]di|comedy|commedia|thriller|krimi|crime|kryminal|horor|horror|sci|fantas|animov|animat|rozpr|dobrodr|adventure|avventura|akčn|akční|action|azione|romant|western|rodinn|family|famiglia|mystery|mysteri|vojnov|válečn|war|histor|životopis|biograph)/.test(c);
 }
+
+const NOT_TITLE = /(spravodaj|zpravodaj|news|nachricht|wiadomo|informacyj|haber|aktüalite|notizi|notiziario|informazione|telegiornale|noticias|informativ|sport|šport|spor\b|calcio|deporte|fútbol|počasie|počasí|weather|wetter|hava durumu|meteo|magaz|talk|reality|súťaž|soutěž|game show|quiz|teleshop|shopping|religio|hudb|music|muzyczn|müzik|musica)/;
