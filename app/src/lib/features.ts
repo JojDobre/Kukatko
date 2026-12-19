@@ -289,5 +289,6 @@ export { pairPlatforms };
 
 /** Uloží platformy zariadenia (z cookie) aj do databázy, aby ich poznal robot. */
 export async function savePlatforms(deviceId: string, region: string, ids: number[]) {
-  await sql`UPDATE devices SET platforms = platforms || ${sql.json({ [region]: ids })} WHERE id = ${deviceId}`;
+  // _region: krajina, v ktorej si ich naposledy vybral (po prihlásení na inom zariadení ju obnovíme).
+  await sql`UPDATE devices SET platforms = platforms || ${sql.json({ [region]: ids, _region: region })} WHERE id = ${deviceId}`;
 }

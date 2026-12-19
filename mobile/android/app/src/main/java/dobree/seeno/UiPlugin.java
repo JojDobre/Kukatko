@@ -1,8 +1,10 @@
 package dobree.seeno;
 
 import android.graphics.Color;
+import android.graphics.Outline;
 import android.graphics.Rect;
 import android.view.View;
+import android.view.ViewOutlineProvider;
 import android.webkit.WebView;
 import android.widget.AbsoluteLayout;
 import androidx.annotation.NonNull;
@@ -40,6 +42,7 @@ public class UiPlugin extends Plugin {
         AdView view;
         int x, y, w, h; // v pixeloch obsahu WebView
         int maxH;
+        float radius;
         boolean loaded;
         boolean placed; // stránka už poslala polohu po načítaní reklamy
     }
@@ -52,8 +55,10 @@ public class UiPlugin extends Plugin {
     private int clipBottom = Integer.MAX_VALUE; // od vrchu WebView (px)
     private boolean listening = false;
 
+    /** Prepočet CSS px stránky na px obrazovky (zväčšenie WebView, inak hustota displeja). */
     private float density() {
-        return getContext().getResources().getDisplayMetrics().density;
+        float sc = getBridge().getWebView().getScale();
+        return sc > 0.1f ? sc : getContext().getResources().getDisplayMetrics().density;
     }
 
     @PluginMethod
@@ -112,7 +117,7 @@ public class UiPlugin extends Plugin {
             keep.add(id);
             Slot s = slots.get(id);
             if (s == null) {
-                s = create(web, id, (int) Math.round(o.getDouble("w")), (int) Math.round(o.optDouble("max", 250)));
+                s = create(web, id, (int) Math.floor(o.getDouble("w") * d / getContext().getResources().getDisplayMetrics().density), (int) Math.round(o.optDouble("max", 250)));
                 if (s == null) continue;
                 slots.put(id, s);
             }
@@ -120,6 +125,7 @@ public class UiPlugin extends Plugin {
             s.y = Math.round((float) o.getDouble("y") * d);
             s.w = Math.round((float) o.getDouble("w") * d);
             s.h = Math.round((float) o.getDouble("h") * d);
+            s.radius = (float) o.optDouble("r", 0);
             position(s);
             s.placed = s.loaded && o.optBoolean("on", false);
         }
@@ -169,11 +175,21 @@ public class UiPlugin extends Plugin {
 
     private void position(Slot s) {
         AdSize size = s.view.getAdSize();
-        int aw = size != null ? size.getWidthInPixels(getContext()) : s.w;
+        // Reklama nikdy nepresiahne vyhradené miesto (dlaždicu).
+        int aw = Math.min(size != null ? size.getWidthInPixels(getContext()) : s.w, s.w);
         int ah = size != null ? size.getHeightInPixels(getContext()) : s.h;
         int x = s.x + Math.max(0, (s.w - aw) / 2);
         AbsoluteLayout.LayoutParams lp = new AbsoluteLayout.LayoutParams(aw, ah, x, s.y);
         s.view.setLayoutParams(lp);
+        // Spodné rohy zaoblené ako dlaždica (horné nadväzujú na hlavičku „Reklama“).
+        final float r = s.radius * density();
+        s.view.setOutlineProvider(new ViewOutlineProvider() {
+            @Override
+            public void getOutline(View view, Outline outline) {
+                outline.setRoundRect(0, -Math.round(r), view.getWidth(), view.getHeight(), r);
+            }
+        });
+        s.view.setClipToOutline(true);
     }
 
     /** Oreže reklamy na viditeľnú časť stránky (nad spodným menu) – volá sa pri každom posune. */
@@ -195,7 +211,7 @@ public class UiPlugin extends Plugin {
                 v.setVisibility(View.INVISIBLE);
                 continue;
             }
-            v.setClipBounds(new Rect(0, top, lp.width, bot));
+            v.setClipBounds(new Rect(0, top, Math.min(lp.width, s.w), bot));
             v.setVisibility(View.VISIBLE);
         }
     }

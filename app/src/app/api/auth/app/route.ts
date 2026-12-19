@@ -3,6 +3,7 @@ import { bad, handler } from "@/lib/api";
 import { googleLoginEnabled } from "@/lib/google";
 import { appLoginClaim, appLoginStart } from "@/lib/applogin";
 import { SITE_URL } from "@/lib/site";
+import { devicePrefs } from "@/lib/merge";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +19,8 @@ export const POST = handler(async (dev, b) => {
   }
   const r = appLoginClaim(String(b?.code ?? ""), dev);
   if (!r) return bad("code");
-  const res = NextResponse.json({ ok: true, ...r });
+  // Platformy a krajina účtu: appka si doplní tie, ktoré ešte nemá.
+  const res = NextResponse.json({ ok: true, ...r, prefs: await devicePrefs(r.kid) });
   res.headers.set("x-app-kid", r.kid);
   return res;
 }, { limit: [20, 60] });

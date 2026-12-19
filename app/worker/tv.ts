@@ -1,5 +1,5 @@
 /**
- * TV program: stiahne XMLTV pre každú krajinu (premenná TV_XMLTV_SK, TV_XMLTV_CZ…),
+ * TV program: SK/CZ z tvprogram.cz, ďalšie krajiny z verejného XMLTV (tvsources.ts) alebo vlastného (TV_XMLTV_SK…),
  * uloží relácie, ktoré vyzerajú ako film/seriál, a spáruje ich s titulmi v katalógu
  * (podľa názvu a roku, prípadne cez vyhľadávanie v TMDB).
  */
@@ -11,6 +11,7 @@ import { log, syncTitle } from "../src/lib/sync";
 import { tmdb, type Kind } from "../src/lib/tmdb";
 import { looksLikeTitle, normTitle, parseXmltv, type XChannel, type XProgramme } from "../src/lib/xmltv";
 import { grabSms } from "./tvsms";
+import { TV_SOURCES } from "./tvsources";
 
 const list = (v: string | undefined) => (v ?? "").split(/[,\n]+/).map((s) => s.trim()).filter(Boolean);
 const langsFor = (region: string) => {
@@ -74,12 +75,15 @@ type Row = {
 };
 
 /** Uloží stanice a relácie jednej krajiny (len tie, čo vyzerajú ako film/seriál alebo ich poznáme). */
-async function storeRegion(region: string, x: { channels: XChannel[]; programmes: XProgramme[] }, idx: Map<string, Cand[]>) {
-  const allow = list(process.env[`TV_CHANNELS_${region}`]).map((s) => s.toLowerCase());
+async function storeRegion(region: string, x: { channels: XChannel[]; programmes: XProgramme[] }, idx: Map<string, Cand[]>, defaults: string[] = []) {
+  const own = list(process.env[`TV_CHANNELS_${region}`]);
+  const allow = (own.length ? own : defaults).map((s) => s.toLowerCase());
   const days = Number(process.env.TV_DAYS ?? 8);
   const from = Date.now() - 86400_000, to = Date.now() + days * 86400_000;
   const ok = new Set(x.channels.filter((c) => !allow.length || allow.includes(c.id.toLowerCase()) || allow.includes(c.name.toLowerCase())).map((c) => c.id));
   const chans = x.channels.filter((c) => ok.has(c.id));
+  // Poradie staníc podľa zoznamu (hlavné stanice prvé).
+  if (allow.length) chans.sort((a, b) => allow.indexOf(a.id.toLowerCase()) - allow.indexOf(b.id.toLowerCase()));
   if (chans.length) {
     await sql`INSERT INTO tv_channels ${sql(chans.map((c) => ({ region, id: c.id, name: c.name, icon: c.icon })), "region", "id", "name", "icon")}
       ON CONFLICT (region, id) DO UPDATE SET name = EXCLUDED.name, icon = coalesce(EXCLUDED.icon, tv_channels.icon), updated_at = now()`;
@@ -134,7 +138,7 @@ async function searchTmdb(title: string, norm: string, year: number | null, seri
 /** Spáruje relácie bez titulu: najprv katalóg, potom pamäť minulých pokusov, nakoniec TMDB (s limitom). */
 export async function matchTv(idx?: Map<string, Cand[]>) {
   idx ??= await nameIndex();
-  let budget = Number(process.env.TV_TMDB_LOOKUPS ?? 200);
+  let budget = Number(process.env.TV_TMDB_LOOKUPS ?? 400);
   const todo = await sql<{ norm: string; year: number; series: boolean; title: string; region: string; category: string | null }[]>`
     SELECT norm, coalesce(year, 0) AS year, bool_or(season IS NOT NULL OR episode IS NOT NULL) AS series,
       min(title) AS title, min(region) AS region, min(category) AS category
@@ -163,23 +167,41 @@ export async function matchTv(idx?: Map<string, Cand[]>) {
 }
 
 const xmltvFor = (r: string) => list(process.env[`TV_XMLTV_${r}`]).length > 0;
-/** Vstavaný verejný zdroj (tvprogram.cz) pre SK a CZ, ak pre ne nie je zadaný vlastný XMLTV. Vypneš TV_BUILTIN=off. */
-const builtinRegions = () => process.env.TV_BUILTIN === "off" ? [] : (["SK", "CZ"] as const).filter((r) => REGIONS.includes(r) && !xmltvFor(r));
-export const tvConfigured = () => builtinRegions().length > 0 || REGIONS.some(xmltvFor);
+const builtinOff = () => process.env.TV_BUILTIN === "off";
+/** Vstavaný verejný zdroj (tvprogram.cz) pre SK a CZ (spoločný program), ak pre ne nie je zadaný vlastný XMLTV. */
+const builtinRegions = () => builtinOff() ? [] : (["SK", "CZ"] as const).filter((r) => REGIONS.includes(r) && !xmltvFor(r));
+/** Krajiny so vstavaným XMLTV (epgshare01) bez vlastného zdroja. */
+const sourceRegions = () => builtinOff() ? [] : Object.keys(TV_SOURCES).filter((r) => REGIONS.includes(r) && !xmltvFor(r));
+export const tvConfigured = () => builtinRegions().length > 0 || sourceRegions().length > 0 || REGIONS.some(xmltvFor);
+
+/** Má krajina program aspoň na 2 dni dopredu? (Inak ho treba stiahnuť hneď, nie až ráno.) */
+async function hasFuture(region: string) {
+  const [r] = await sql<{ ok: boolean }[]>`SELECT EXISTS (SELECT 1 FROM tv_airings WHERE region = ${region} AND starts_at > now() + interval '2 days') AS ok`;
+  return !!r?.ok;
+}
 
 export async function importTv() {
   if (!tvConfigured()) return { skipped: "TV program je vypnutý" };
   const idx = await nameIndex();
   const out: Record<string, unknown> = {};
+  const hour = Number(new Date().toLocaleString("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: "Europe/Prague" }));
+  const morning = hour >= 3 && hour < 9;
   const builtin = builtinRegions();
   if (builtin.length) {
     // Celý týždeň raz denne (ráno), inak len dnes a zajtra – web nezaťažujeme zbytočne.
-    const hour = Number(new Date().toLocaleString("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: "Europe/Prague" }));
-    const [{ n }] = await sql<{ n: number }[]>`SELECT count(*)::int AS n FROM tv_airings WHERE starts_at > now() + interval '2 days'`;
-    const days = hour >= 3 && hour < 9 || n === 0 ? Number(process.env.TV_SMS_DAYS ?? 5) : 2;
+    const [{ n }] = await sql<{ n: number }[]>`SELECT count(*)::int AS n FROM tv_airings WHERE region IN ('SK', 'CZ') AND starts_at > now() + interval '2 days'`;
+    const days = morning || n === 0 ? Number(process.env.TV_SMS_DAYS ?? 5) : 2;
     const g = await grabSms(days, log);
     for (const r of builtin) out[r] = { source: "tvprogram.cz", days, ...(await storeRegion(r, g.byRegion[r], idx)) };
     out.sourceErrors = g.errors;
+  }
+  // Ostatné krajiny: súbor sa obnovuje raz denne, sťahujeme ho ráno (alebo hneď, ak program chýba).
+  for (const region of sourceRegions()) {
+    if (!morning && (await hasFuture(region))) continue;
+    const src = TV_SOURCES[region];
+    out[region] = await load(src.url)
+      .then((xml) => storeRegion(region, parseXmltv(xml, langsFor(region)), idx, src.channels))
+      .catch((e) => { log(`TV ${region}:`, e.message); return { error: e.message }; });
   }
   for (const region of REGIONS) {
     if (!xmltvFor(region)) continue;

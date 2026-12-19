@@ -24,8 +24,8 @@ export async function mergeDevice(src: string, target: string) {
     // Účet zariadenia ide s údajmi (ak cieľ ešte účet nemá).
     await tx`UPDATE accounts SET device_id = ${target} WHERE device_id = ${src}
       AND NOT EXISTS (SELECT 1 FROM accounts WHERE device_id = ${target})`;
-    const [s] = await tx<{ premium_until: Date | null; play_token: string | null; play_product: string | null }[]>`
-      SELECT premium_until, play_token, play_product FROM devices WHERE id = ${src}`;
+    const [s] = await tx<{ premium_until: Date | null; play_token: string | null; play_product: string | null; platforms: Record<string, unknown> | null }[]>`
+      SELECT premium_until, play_token, play_product, platforms FROM devices WHERE id = ${src}`;
     const old = await tx<{ title_id: number }[]>`SELECT title_id FROM ratings WHERE device_id = ${src}`;
     await tx`DELETE FROM devices WHERE id = ${src}`;
     if (s) {
@@ -33,7 +33,8 @@ export async function mergeDevice(src: string, target: string) {
       await tx`UPDATE devices SET
           premium_until = GREATEST(premium_until, ${s.premium_until}),
           play_token = COALESCE(play_token, ${s.play_token}),
-          play_product = CASE WHEN play_token IS NULL THEN ${s.play_product} ELSE play_product END
+          play_product = CASE WHEN play_token IS NULL THEN ${s.play_product} ELSE play_product END,
+          platforms = ${sql.json((s.platforms ?? {}) as never)}::jsonb || platforms
         WHERE id = ${target}`;
     }
     const ids = [...new Set([...touched, ...old].map((r) => r.title_id))];
@@ -43,6 +44,23 @@ export async function mergeDevice(src: string, target: string) {
     if (ids.length) await tx`UPDATE titles t SET (user_avg, user_count) = (SELECT avg(value)::real, count(*)::int FROM ratings r WHERE r.title_id = t.id)
       WHERE t.id = ANY(${ids}::int[])`;
   });
+}
+
+/**
+ * Platformy (a krajina) uložené pri účte: po prihlásení ich nastavíme aj v prehliadači či appke
+ * (napr. nová inštalácia appky po prihlásení do účtu z webu). Pri zlúčení má prednosť účet.
+ */
+export async function devicePrefs(id: string) {
+  const [r] = await sql<{ platforms: Record<string, unknown> | null }[]>`SELECT platforms FROM devices WHERE id = ${id}`.catch(() => []);
+  const all = r?.platforms ?? {};
+  const plats: Record<string, string> = {};
+  for (const [k, v] of Object.entries(all)) {
+    if (!/^[A-Z]{2,6}$/.test(k) || !Array.isArray(v)) continue;
+    const ids = v.map(Number).filter((n) => Number.isInteger(n) && n > 0);
+    if (ids.length) plats[k] = ids.join(".");
+  }
+  const region = typeof all._region === "string" && /^[A-Z]{2,6}$/.test(all._region) ? all._region : null;
+  return { plats, region };
 }
 
 /** Cookie s id zariadenia (2 roky, len pre server). */
