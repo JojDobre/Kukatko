@@ -30,12 +30,45 @@
                 <data android:scheme="seeno" android:host="login" />
             </intent-filter>
 
-            <!-- Odkazy na web Seeno sa otvoria v appke (overené cez /.well-known/assetlinks.json). -->
+            <!-- Odkazy na web Seeno sa otvoria v appke (overené cez /.well-known/assetlinks.json).
+                 Len obrazovky, nie /api/ (prihlásenie Googlom musí zostať v prehliadači). -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="kukatko.renak.eu" />
+                <data android:path="/" />
+                <data android:pathPattern="/.." />
+                <data android:pathPrefix="/about" />
+                <data android:pathPattern="/../about.*" />
+                <data android:pathPrefix="/calendar" />
+                <data android:pathPattern="/../calendar.*" />
+                <data android:pathPrefix="/catalog" />
+                <data android:pathPattern="/../catalog.*" />
+                <data android:pathPrefix="/charts" />
+                <data android:pathPattern="/../charts.*" />
+                <data android:pathPrefix="/movie" />
+                <data android:pathPattern="/../movie.*" />
+                <data android:pathPrefix="/person" />
+                <data android:pathPattern="/../person.*" />
+                <data android:pathPrefix="/pick" />
+                <data android:pathPattern="/../pick.*" />
+                <data android:pathPrefix="/platform" />
+                <data android:pathPattern="/../platform.*" />
+                <data android:pathPrefix="/profile" />
+                <data android:pathPattern="/../profile.*" />
+                <data android:pathPrefix="/search" />
+                <data android:pathPattern="/../search.*" />
+                <data android:pathPrefix="/stats" />
+                <data android:pathPattern="/../stats.*" />
+                <data android:pathPrefix="/together" />
+                <data android:pathPattern="/../together.*" />
+                <data android:pathPrefix="/transfer" />
+                <data android:pathPattern="/../transfer.*" />
+                <data android:pathPrefix="/tv" />
+                <data android:pathPattern="/../tv.*" />
+                <data android:pathPrefix="/watchlist" />
+                <data android:pathPattern="/../watchlist.*" />
             </intent-filter>
 
         </activity>

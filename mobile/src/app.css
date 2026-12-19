@@ -1,2 +1,7 @@
 /* Písma sú súčasťou appky (na webe ich dodáva next/font). */
 :root{--font-onest:"Onest Variable";--font-mono:"Geist Mono"}
+
+/* Reklama v appke: kým sa nenačíta, dlaždica nezaberá miesto (žiadne prázdne okno ani skákanie). */
+.adt-app{transition:opacity .25s}
+.adt-app:not(.on){position:absolute;left:0;right:0;visibility:hidden;opacity:0;pointer-events:none}
+.adt-app .adt-box{min-height:0;margin:0 -16px -16px;border-radius:0 0 var(--r,22px) var(--r,22px)}
