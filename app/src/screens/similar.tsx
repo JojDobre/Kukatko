@@ -1,42 +1,18 @@
 import Link from "next/link";
-import { selectedPlats, userRegion } from "@/lib/prefs";
-import { genreMap, texts, type TitleFull } from "@/lib/queries";
-import { similarTo, type SimilarFilter } from "@/lib/detail";
+import type { SimilarFilter } from "@/lib/detail";
 import { img, tone } from "@/lib/format";
-import { dict, fmt } from "@/lib/i18n";
-import type { Lang } from "@/lib/locales";
+import { fmt } from "@/lib/i18n";
 import { platformStyle } from "@/lib/platforms";
-import { titleHref } from "@/lib/page";
-import { alternates } from "@/lib/seo";
-import { Fallback } from "./Poster";
-
-export function similarMetadata(t: TitleFull, lang: Lang, filtered = false) {
-  const d = dict(lang).similar;
-  const name = texts(t, lang).name;
-  return {
-    title: fmt(t.kind === "movie" ? d.titleMovie : d.titleTv, { name }),
-    description: fmt(d.metaDesc, { name }),
-    alternates: alternates(lang, (l) => `/${t.kind}/${t.tmdb_id}-${texts(t, l).slug}/similar`),
-    robots: filtered ? { index: false, follow: true } : undefined,
-  };
-}
+import { titleHref } from "@/lib/links";
+import { Fallback } from "@/components/Poster";
+import type { SimilarData } from "./similar.load";
+import type { ScreenProps } from "./types";
 
 const FILTERS: SimilarFilter[] = ["all", "tv", "movie", "mine"];
-export const isSimilarFilter = (s: unknown): s is SimilarFilter => typeof s === "string" && (FILTERS as string[]).includes(s);
 
 /** „Podobné ako X“: hlavička s plagátom, filtre a mriežka s dôvodom, prečo je titul podobný. */
-export default async function SimilarPage({ t, lang, filter = "all" }: { t: TitleFull; lang: Lang; filter?: SimilarFilter }) {
-  const d = dict(lang);
-  const tx = texts(t, lang);
-  const region = await userRegion(lang);
-  const ctx = { lang, region };
-  const plats = await selectedPlats(region);
-  const f: SimilarFilter = filter === "mine" && !plats.length ? "all" : filter;
-  const [rows, gm] = await Promise.all([
-    similarTo(t, ctx, { limit: 36, kind: f === "tv" || f === "movie" ? f : "all", providers: f === "mine" ? plats : [] }),
-    genreMap(lang),
-  ]);
-  const base = titleHref(lang, { kind: t.kind, tmdb_id: t.tmdb_id, slug: tx.slug });
+export default function SimilarView({ data, lang, d }: ScreenProps<SimilarData>) {
+  const { t, name, base, f, hasMine, rows, gm } = data;
   const labels: Record<SimilarFilter, string> = { all: d.dt.allKinds, tv: d.common.tvs, movie: d.common.movies, mine: d.dt.mine };
   const ld = { "@context": "https://schema.org", "@type": "ItemList", itemListElement: rows.slice(0, 20).map((r, i) => ({ "@type": "ListItem", position: i + 1, name: r.name })) };
   const poster = img(t.poster_path, "w185");
@@ -47,12 +23,12 @@ export default async function SimilarPage({ t, lang, filter = "all" }: { t: Titl
         <span className="simposter">{poster ? <img src={poster} alt="" /> : <Fallback id={t.id} />}</span>
         <span>
           <small className="lbl">{d.dt.similarTo}</small>
-          <h1>{tx.name}</h1>
-          <small className="muted">{fmt(d.similar.back, { name: tx.name })}</small>
+          <h1>{name}</h1>
+          <small className="muted">{fmt(d.similar.back, { name })}</small>
         </span>
       </Link>
       <nav className="w4 simf" aria-label={d.filters.title}>
-        {FILTERS.filter((x) => x !== "mine" || plats.length > 0).map((x) => (
+        {FILTERS.filter((x) => x !== "mine" || hasMine).map((x) => (
           <Link key={x} href={x === "all" ? `${base}/similar` : `${base}/similar?f=${x}`} scroll={false} replace className={`qchip${x === f ? " on" : ""}`} aria-current={x === f ? "page" : undefined}>
             {labels[x]}
           </Link>

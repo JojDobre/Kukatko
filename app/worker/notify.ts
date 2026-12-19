@@ -1,4 +1,5 @@
 import webpush from "web-push";
+import { FCM_PREFIX, fcmEnabled, sendFcm } from "../src/lib/fcm";
 import { sql } from "../src/lib/db";
 import { addDaysISO, epCode, fmtDate, todayISO } from "../src/lib/format";
 import { DEFAULT_LANG, href, isLang, loc, type Lang } from "../src/lib/locales";
@@ -123,7 +124,8 @@ export async function findJobs(now = new Date()): Promise<Job[]> {
 }
 
 export async function sendNotifications() {
-  if (!setupPush()) return log("VAPID kľúče chýbajú, push upozornenia preskakujem");
+  const vapid = setupPush(), fcm = fcmEnabled();
+  if (!vapid && !fcm) return log("Chýbajú VAPID kľúče aj Firebase, push upozornenia preskakujem");
   const jobs = await findJobs();
   let sent = 0, skipped = 0;
   for (const j of jobs) {
@@ -135,6 +137,15 @@ export async function sendNotifications() {
       SELECT endpoint, p256dh, auth FROM push_subscriptions WHERE device_id = ${j.device_id}`;
     const payload = JSON.stringify({ title: j.title, body: j.body, url: j.url, image: j.image, tag: `${j.title_id}:${j.key}` });
     for (const s of subs) {
+      // Natívna Android appka: Firebase Cloud Messaging.
+      if (s.endpoint.startsWith(FCM_PREFIX)) {
+        if (!fcm) continue;
+        const r = await sendFcm(s.endpoint.slice(FCM_PREFIX.length), { title: j.title, body: j.body, url: j.url, image: j.image, tag: `${j.title_id}:${j.key}` }).catch(() => false);
+        if (r === "gone") await sql`DELETE FROM push_subscriptions WHERE endpoint = ${s.endpoint}`;
+        else if (r) sent++;
+        continue;
+      }
+      if (!vapid) continue;
       try {
         await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { TTL: 86400 });
         sent++;

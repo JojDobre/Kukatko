@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import ChartDetail, { type ChartParams } from "@/components/charts/ChartDetail";
+import ChartView from "@/screens/chart";
+import { loadChart } from "@/screens/chart.load";
+type ChartParams = Record<string, string | undefined>;
 import { chartTitle, parseChartKey } from "@/lib/charts";
 import { page } from "@/lib/page";
 import { alternates } from "@/lib/seo";
@@ -27,6 +29,6 @@ export async function generateMetadata({ params, searchParams }: P): Promise<Met
 }
 
 export default async function Chart({ params, searchParams }: P) {
-  const { lang, ctx, sel, key } = await load(params);
-  return <ChartDetail lang={lang} ctx={ctx} sel={sel} sp={await searchParams} keyPath={key} />;
+  const pc = await page(params);
+  return <ChartView {...pc} data={await loadChart(pc, await params, await searchParams)} />;
 }

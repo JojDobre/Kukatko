@@ -7,24 +7,17 @@ import NavFx from "@/components/NavFx";
 import { Geist_Mono, Onest } from "next/font/google";
 import "../globals.css";
 import { TabBar, TopNav } from "@/components/Nav";
-import { userRegion } from "@/lib/prefs";
-import { tvHasData } from "@/lib/tvguide";
 import Toaster from "@/components/Toaster";
 import SWRegister from "@/components/SWRegister";
 import { SPLASH_SCRIPT, SplashGate, SplashScreen } from "@/components/Splash";
 import AdsClient from "@/components/ads/AdsClient";
 import Onboarding from "@/components/Onboarding";
-import { cookies } from "next/headers";
-import { providerList } from "@/lib/queries";
 import PrivacyLink from "@/components/PrivacyLink";
 import { I18nProvider } from "@/components/I18n";
-import { deviceId, isPremium } from "@/lib/device";
-import { sql } from "@/lib/db";
-import { addDaysISO, todayISO } from "@/lib/format";
 import { SITE, SITE_URL } from "@/lib/site";
-import { ALL_LOCALES, DEFAULT_LANG, GLOBAL, LANGS, REGIONS, href, isLang, regionName, type Lang } from "@/lib/locales";
-import { img } from "@/lib/format";
+import { ALL_LOCALES, DEFAULT_LANG, LANGS, href, isLang, type Lang } from "@/lib/locales";
 import { dict } from "@/lib/i18n";
+import { loadShell } from "@/screens/shell.load";
 
 const onest = Onest({ subsets: ["latin", "latin-ext"], variable: "--font-onest", display: "swap" });
 const mono = Geist_Mono({ subsets: ["latin", "latin-ext"], weight: ["500", "700"], variable: "--font-mono", display: "swap" });
@@ -59,42 +52,11 @@ export const viewport: Viewport = {
   ],
 };
 
-async function badgeCount(id: string | null) {
-  if (!id) return 0;
-  try {
-    const today = todayISO();
-    const [r] = await sql<{ n: number }[]>`SELECT count(*)::int AS n FROM follows f JOIN titles t ON t.id = f.title_id
-      WHERE f.device_id = ${id} AND t.next_air_date BETWEEN ${today} AND ${addDaysISO(today, 7)}`;
-    return r.n;
-  } catch { return 0; }
-}
-
-/**
- * Údaje pre sprievodcu prvým spustením. Posielame ich len zariadeniu, ktoré ešte nič nenastavilo
- * (žiadna cookie onb, krajina, platformy ani sledovaný titul), ostatným nič navyše.
- */
-async function onboardingData(dev: string | null, region: string, lang: Lang) {
-  const ck = await cookies();
-  const state = ck.get("onb")?.value;
-  // „run“ = sprievodca práve beží (užívateľ v ňom mení krajinu alebo platformy), nechávame ho zobrazený.
-  if (state !== "run" && (state || ck.get("region") || ck.getAll().some((c) => c.name.startsWith("plats_")))) return null;
-  if (dev && state !== "run") {
-    const [r] = await sql<{ x: boolean }[]>`SELECT EXISTS (SELECT 1 FROM follows WHERE device_id = ${dev}) AS x`.catch(() => [{ x: false }]);
-    if (r?.x) return null;
-  }
-  const provs = await providerList(region, 3).catch(() => []);
-  const regions = REGIONS.filter((c) => c !== GLOBAL).map((code) => ({ code, name: regionName(code, lang) }))
-    .sort((x, y) => x.name.localeCompare(y.name, lang));
-  return { region, regions, providers: provs.slice(0, 12).map((p) => ({ id: p.id, name: p.name, logo: img(p.logo_path, "w92"), count: p.count })) };
-}
-
 export default async function LangLayout({ children, params }: P & { children: React.ReactNode }) {
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   const d = dict(lang);
-  const dev = await deviceId();
-  const region = await userRegion(lang);
-  const [badge, premium, tv, onb] = await Promise.all([badgeCount(dev), isPremium(dev), tvHasData(region).catch(() => false), onboardingData(dev, region, lang)]);
+  const { badge, premium, tv, onb } = await loadShell(lang);
   const adsense = !premium ? process.env.ADSENSE_CLIENT : undefined;
   const umami = process.env.UMAMI_SCRIPT_URL && process.env.UMAMI_WEBSITE_ID;
   // Do prehliadača posielame len texty, ktoré používajú klientské komponenty.

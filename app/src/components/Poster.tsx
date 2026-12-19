@@ -4,7 +4,7 @@ import { daysUntil, epCode, hue, img, rel, tone } from "@/lib/format";
 import { platformStyle } from "@/lib/platforms";
 import { dict, fmt } from "@/lib/i18n";
 import type { Lang } from "@/lib/locales";
-import { titleHref } from "@/lib/page";
+import { titleHref } from "@/lib/links";
 import FollowButton from "./FollowButton";
 
 export type Metric = "score" | "imdb" | "tmdb" | "rt" | "users";

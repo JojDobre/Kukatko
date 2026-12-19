@@ -4,7 +4,7 @@ import { img, tone } from "@/lib/format";
 import { dict } from "@/lib/i18n";
 import type { Lang } from "@/lib/locales";
 import { platformStyle } from "@/lib/platforms";
-import { titleHref } from "@/lib/page";
+import { titleHref } from "@/lib/links";
 import { Fallback } from "./Poster";
 
 /** Jednoduchý zoznam titulov: plagát, názov, rok a typ, platformy a vpravo skóre (alebo vlastný obsah). */

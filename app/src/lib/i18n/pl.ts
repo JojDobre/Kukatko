@@ -398,6 +398,7 @@ const pl: Dict = {
     watched: "Obejrzane", markWatched: "Oznacz jako obejrzane", aired: "Emisja", notAired: "Jeszcze nie wyszło", noOverview: "Opis odcinka nie jest jeszcze dostępny.",
     reviews: "Recenzje odcinka", users: "użytkownicy", open: "Szczegóły odcinka",
   },
+  app: { offline: "Brak połączenia", offlineText: "Nie udało się wczytać danych. Sprawdź internet.", retry: "Spróbuj ponownie" },
 };
 
 export default pl;

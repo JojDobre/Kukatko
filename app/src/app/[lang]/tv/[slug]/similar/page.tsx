@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { permanentRedirect } from "next/navigation";
 import { page } from "@/lib/page";
-import { texts } from "@/lib/queries";
-import { loadTitle } from "@/components/TitlePage";
-import SimilarPage, { isSimilarFilter, similarMetadata } from "@/components/SimilarPage";
+import { loadTitle } from "@/lib/title";
+import { similarMetadata } from "@/lib/similar";
+import SimilarView from "@/screens/similar";
+import { loadSimilar } from "@/screens/similar.load";
 
 export const dynamic = "force-dynamic";
 type P = { params: Promise<{ lang: string; slug: string }>; searchParams: Promise<{ f?: string }> };
@@ -14,11 +14,6 @@ export async function generateMetadata({ params, searchParams }: P): Promise<Met
 }
 
 export default async function Page({ params, searchParams }: P) {
-  const { lang, h } = await page(params);
-  const { slug } = await params;
-  const t = await loadTitle("tv", slug);
-  const good = `${t.tmdb_id}-${texts(t, lang).slug}`;
-  if (slug !== good) permanentRedirect(h(`/tv/${good}/similar`));
-  const f = (await searchParams).f;
-  return <SimilarPage t={t} lang={lang} filter={isSimilarFilter(f) ? f : "all"} />;
+  const pc = await page(params);
+  return <SimilarView {...pc} data={await loadSimilar(pc, { kind: "tv", slug: (await params).slug }, await searchParams)} />;
 }

@@ -398,6 +398,7 @@ const cs: Dict = {
     watched: "Zhlédnuto", markWatched: "Označit jako zhlédnuté", aired: "Vysíláno", notAired: "Ještě nevyšlo", noOverview: "Popis dílu zatím není k dispozici.",
     reviews: "Recenze dílu", users: "uživatelé", open: "Detail dílu",
   },
+  app: { offline: "Bez připojení", offlineText: "Nepodařilo se načíst data. Zkontroluj internet.", retry: "Zkusit znovu" },
 };
 
 export default cs;

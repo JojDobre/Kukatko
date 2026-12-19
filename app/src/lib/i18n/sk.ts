@@ -397,6 +397,7 @@ const sk = {
     watched: "Pozreté", markWatched: "Označiť ako pozreté", aired: "Vysielané", notAired: "Ešte nevyšlo", noOverview: "Popis epizódy zatiaľ nie je k dispozícii.",
     reviews: "Recenzie epizódy", users: "užívatelia", open: "Detail epizódy",
   },
+  app: { offline: "Bez pripojenia", offlineText: "Nepodarilo sa načítať dáta. Skontroluj internet.", retry: "Skúsiť znova" },
 };
 
 export default sk;

@@ -1,12 +1,10 @@
 import Link from "next/link";
-import { chartList, daysOnTop } from "@/lib/chartdata";
-import { providerList, type Ctx } from "@/lib/queries";
-import { dict, fmt } from "@/lib/i18n";
+import { fmt } from "@/lib/i18n";
 import { hue, img, tone } from "@/lib/format";
 import { platformStyle } from "@/lib/platforms";
-import { href, type Lang } from "@/lib/locales";
-import { titleHref } from "@/lib/page";
-import { Arrow, Film, Flame, Star } from "../icons";
+import { href } from "@/lib/locales";
+import { titleHref } from "@/lib/links";
+import { Arrow, Film, Flame, Star } from "@/components/icons";
 import type { Card } from "@/lib/queries";
 
 const Poster = ({ s, w }: { s: Card; w: string }) => {
@@ -15,21 +13,13 @@ const Poster = ({ s, w }: { s: Card; w: string }) => {
 };
 
 /** Úvod rebríčkov: najväčší trend, tri rady s veľkými číslami a dlaždice ďalších rebríčkov. */
-export default async function ChartsHome({ lang, ctx }: { lang: Lang; ctx: Ctx }) {
-  const d = dict(lang);
+import type { ChartsData } from "./charts.load";
+import type { ScreenProps } from "./types";
+
+/** Úvod rebríčkov: najväčší trend, tri rady s veľkými číslami a dlaždice ďalších rebríčkov. */
+export default function ChartsView({ data, lang, d }: ScreenProps<ChartsData>) {
   const c = d.charts;
-  const none = { providers: [] as number[] };
-  const [trend, tv, movies, week, fresh, gone, provs] = await Promise.all([
-    chartList(ctx, "trending", { ...none, limit: 11 }),
-    chartList(ctx, "best-tv", { ...none, limit: 10 }),
-    chartList(ctx, "best-movies", { ...none, limit: 10 }),
-    chartList(ctx, "this-week", { ...none, limit: 3 }),
-    chartList(ctx, "new", { ...none, limit: 3 }),
-    chartList(ctx, "leaving", { ...none, limit: 3 }),
-    providerList(ctx.region, 3),
-  ]);
-  const top = trend[0];
-  const days = top ? await daysOnTop(ctx.region, "trending", top.id) : 0;
+  const { trend, tv, movies, week, fresh, gone, provs, top, days } = data;
   const ch = (key: string) => href(lang, `/charts/${key}`);
 
   const row = (title: string, icon: React.ReactNode, color: string, key: string, list: Card[]) => list.length > 0 && (

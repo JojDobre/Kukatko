@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { sql } from "@/lib/db";
 import { bad, handler } from "@/lib/api";
+import { FCM_PREFIX } from "@/lib/fcm";
 
 /** Verejný VAPID kľúč pre prehliadač (číta sa za behu, nie pri builde). */
 export function GET() {
@@ -8,6 +9,14 @@ export function GET() {
 }
 
 export const POST = handler(async (dev, b) => {
+  // Natívna appka posiela token Firebase (FCM) namiesto prihlásenia prehliadača.
+  if (typeof b?.fcm === "string") {
+    const t = b.fcm.trim();
+    if (!/^[\w:.-]{20,4096}$/.test(t)) throw bad("Neplatný token");
+    await sql`INSERT INTO push_subscriptions (endpoint, device_id, p256dh, auth) VALUES (${FCM_PREFIX + t}, ${dev}, '', '')
+      ON CONFLICT (endpoint) DO UPDATE SET device_id = EXCLUDED.device_id`;
+    return { ok: true };
+  }
   const endpoint = String(b?.endpoint ?? "");
   const p256dh = String(b?.keys?.p256dh ?? "");
   const auth = String(b?.keys?.auth ?? "");
@@ -18,6 +27,7 @@ export const POST = handler(async (dev, b) => {
 });
 
 export const DELETE = handler(async (dev, b) => {
-  await sql`DELETE FROM push_subscriptions WHERE endpoint = ${String(b?.endpoint ?? "")} AND device_id = ${dev}`;
+  const ep = typeof b?.fcm === "string" ? FCM_PREFIX + b.fcm : String(b?.endpoint ?? "");
+  await sql`DELETE FROM push_subscriptions WHERE endpoint = ${ep} AND device_id = ${dev}`;
   return { ok: true };
 });

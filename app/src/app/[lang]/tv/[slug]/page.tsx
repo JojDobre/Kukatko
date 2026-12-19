@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { page } from "@/lib/page";
-import TitlePage, { loadTitle, titleMetadata } from "@/components/TitlePage";
+import { loadTitle, titleMetadata } from "@/lib/title";
+import TitleView from "@/screens/title";
+import { loadTitleScreen } from "@/screens/title.load";
 
 export const dynamic = "force-dynamic";
 type P = { params: Promise<{ lang: string; slug: string }>; searchParams: Promise<{ tab?: string }> };
@@ -11,7 +13,6 @@ export async function generateMetadata({ params, searchParams }: P): Promise<Met
 }
 
 export default async function Page({ params, searchParams }: P) {
-  const { lang } = await page(params);
-  const { slug } = await params;
-  return <TitlePage t={await loadTitle("tv", slug)} lang={lang} slug={slug} tab={(await searchParams).tab} />;
+  const pc = await page(params);
+  return <TitleView {...pc} data={await loadTitleScreen(pc, { kind: "tv", slug: (await params).slug }, await searchParams)} />;
 }

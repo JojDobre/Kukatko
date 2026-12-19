@@ -4,10 +4,10 @@ import QRCode from "qrcode";
 import { randomInt } from "node:crypto";
 import { sql } from "@/lib/db";
 import { handler } from "@/lib/api";
-import { DEVICE_COOKIE, ensureDevice } from "@/lib/device";
+import { ensureDevice } from "@/lib/device";
 import { DEFAULT_LANG, href, isLang } from "@/lib/locales";
 import { SITE_URL } from "@/lib/site";
-import { deviceCookie, mergeDevice } from "@/lib/merge";
+import { setDevice, mergeDevice } from "@/lib/merge";
 
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // bez 0/O a 1/I, aby sa nepomýlili
 
@@ -38,7 +38,7 @@ export async function PUT(req: Request) {
     const target = row.device_id;
     await mergeDevice(dev, target);
     const res = NextResponse.json({ ok: true });
-    res.cookies.set(DEVICE_COOKIE, target, deviceCookie(SITE_URL.startsWith("https")));
+    setDevice(res, target, SITE_URL.startsWith("https"));
     return res;
   } catch (e) {
     if (e instanceof Response) return e;

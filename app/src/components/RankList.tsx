@@ -4,7 +4,7 @@ import { daysUntil, epCode, fmtDate, img, rel, tone } from "@/lib/format";
 import { dict, fmt } from "@/lib/i18n";
 import type { Lang } from "@/lib/locales";
 import { platformStyle } from "@/lib/platforms";
-import { titleHref } from "@/lib/page";
+import { titleHref } from "@/lib/links";
 import { Fallback, followHint } from "./Poster";
 import FollowButton from "./FollowButton";
 
