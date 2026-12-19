@@ -1,7 +1,7 @@
 import { deviceId, isPremium } from "@/lib/device";
 import { activePromo } from "@/lib/promo";
 import { selectedPlats } from "@/lib/prefs";
-import { catalog, followedIds, genreList, isKind, isSort, languageList, PAGE_SIZE, providerList, type KindOpt } from "@/lib/queries";
+import { catalog, followedIds, mineFirst, genreList, isKind, isSort, languageList, PAGE_SIZE, providerList, type KindOpt } from "@/lib/queries";
 import { page } from "@/lib/page";
 import { type Metric } from "@/components/Poster";
 import { type FilterState } from "@/lib/catalogUrl";
@@ -26,13 +26,14 @@ export async function loadCatalog({ lang, d, ctx, h }: ScreenBase, params: Route
   const only = /^\d{1,7}$/.test(sp.p ?? "") ? Number(sp.p) : null;
   const plats = only ? [only] : all ? [] : mine;
   const view = sp.view === "list" || sp.view === "grid" ? sp.view : (await cookies()).get("catview")?.value === "list" ? "list" : "grid";
-  const [{ rows, total }, provs, genres, langs, fol] = await Promise.all([
+  const [{ rows: raw, total }, provs, genres, langs, fol] = await Promise.all([
     catalog(ctx, { kind, sort, providers: plats, genre: genreIds, page: pg, decade, runtime, minScore, language }),
     providerList(ctx.region),
     genreList(ctx, kind),
     languageList(ctx, kind),
     followedIds(dev),
   ]);
+  const rows = mineFirst(raw, plats);
   const premium = await isPremium(dev);
   // Sponzorovaný plagát (F) len v mriežke na prvej strane.
   const sponsor = !premium && view === "grid" && pg === 1 && rows.length > 6 ? await activePromo(lang, "poster") : null;

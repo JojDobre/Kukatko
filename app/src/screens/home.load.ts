@@ -1,6 +1,6 @@
 import { deviceId, isPremium } from "@/lib/device";
 import { selectedPlats } from "@/lib/prefs";
-import { followedIds, newArrivals, providerList, topRated, upcoming, type Card } from "@/lib/queries";
+import { followedIds, mineFirst, newArrivals, providerList, topRated, upcoming, type Card } from "@/lib/queries";
 import { continueWatching, newCounts } from "@/lib/extra";
 import { activePromo } from "@/lib/promo";
 import { daysUntil, hue, img, todayISO, tone } from "@/lib/format";
@@ -24,7 +24,7 @@ export async function loadHome({ lang, d, ctx }: ScreenBase) {
   const dev = await deviceId();
   const plats = await selectedPlats(ctx.region);
   const today = todayISO();
-  const [up, topTv, topMovies, fol, premium, provs, cont, hasTv] = await Promise.all([
+  const [up0, topTv0, topMovies0, fol, premium, provs, cont, hasTv] = await Promise.all([
     upcoming(ctx, 12, plats),
     topRated(ctx, "tv", 10, plats),
     topRated(ctx, "movie", 10, plats),
@@ -34,6 +34,7 @@ export async function loadHome({ lang, d, ctx }: ScreenBase) {
     dev ? continueWatching(ctx, dev, today, 3) : Promise.resolve([]),
     tvHasData(ctx.region),
   ]);
+  const [up, topTv, topMovies] = [up0, topTv0, topMovies0].map((l) => mineFirst(l, plats));
   if (!up.length && !topTv.length && !topMovies.length) return { empty: true as const };
   const promo = premium ? null : await activePromo(lang);
 

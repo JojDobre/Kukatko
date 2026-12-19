@@ -300,3 +300,13 @@ export function genreTiles(c: Ctx, limit = 6) {
     return out;
   });
 }
+
+/**
+ * Pri filtri „Moje služby“ ukážeme na plagáte platformu, ktorú užívateľ má
+ * (titul môže byť aj na Netflixe, ale filter ho našiel kvôli inej službe).
+ */
+export function mineFirst<T extends { providers: { id: number }[] }>(rows: T[], ids: number[]): T[] {
+  if (!ids.length) return rows;
+  const rank = (id: number) => (ids.includes(id) ? 0 : 1);
+  return rows.map((r) => ({ ...r, providers: [...r.providers].sort((a, b) => rank(a.id) - rank(b.id)) }));
+}

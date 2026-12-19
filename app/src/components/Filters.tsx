@@ -2,6 +2,7 @@
 import { useRouter } from "next/navigation";
 import { prefsChanged } from "./Nav";
 import { useEffect, useState, useTransition } from "react";
+import { PrefetchKind } from "next/dist/client/components/router-reducer/router-reducer-types";
 import { platformStyle } from "@/lib/platforms";
 import { useI18n } from "./I18n";
 import { Check, Sliders, X } from "./icons";
@@ -59,6 +60,8 @@ export default function Filters({ state, sorts, providers, selected, region, gen
   const [, start] = useTransition();
   const [open, setOpen] = useState<null | "filters" | "sort">(null);
   const [draft, setDraft] = useState(state);
+  const [shown, setShown] = useState(state);
+  useEffect(() => { setShown(state); }, [JSON.stringify(state)]); // eslint-disable-line react-hooks/exhaustive-deps
   const [plats, setPlats] = useState(selected);
 
   useEffect(() => { setDraft(state); setPlats(selected); }, [JSON.stringify(state), selected.join(".")]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -81,24 +84,36 @@ export default function Filters({ state, sorts, providers, selected, region, gen
     fetch("/api/platforms", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ region, ids: next }) }).catch(() => {});
   }
   function go(s: FilterState, nextPlats = plats) {
-    if (nextPlats.join(".") !== selected.join(".")) { savePlats(nextPlats); s = { ...s, p: null }; }
-    start(() => { router.push(`${href("/catalog")}${catalogQuery(s)}`, { scroll: false }); prefsChanged(router); });
+    const platsChanged = nextPlats.join(".") !== selected.join(".");
+    if (platsChanged) { savePlats(nextPlats); s = { ...s, p: null }; }
+    setShown(s); // čip sa prepne hneď, kým sa načíta nový zoznam
+    start(() => {
+      router.push(`${href("/catalog")}${catalogQuery(s)}`, { scroll: false });
+      // Celú stránku obnovujeme len pri zmene platforiem (inak by sa zoznam načítaval dvakrát).
+      if (platsChanged) prefsChanged(router);
+    });
   }
   function apply() { setOpen(null); go({ ...draft, all: draft.all && plats.length > 0 ? draft.all : false }, plats); }
 
   // Rýchle čipy: typ, moje platformy, hodnotenie, novinky a 3 najväčšie žánre.
   const quickGenres = [...genres].sort((a, b) => b.count - a.count).slice(0, 3);
   const quick: { label: string; on: boolean; toggle: () => void }[] = [
-    { label: c.tvs, on: state.kind === "tv", toggle: () => go({ ...state, kind: state.kind === "tv" ? "all" : "tv", genre: null, runtime: null }) },
-    { label: c.movies, on: state.kind === "movie", toggle: () => go({ ...state, kind: state.kind === "movie" ? "all" : "movie", genre: null, runtime: null, sort: state.sort === "next" ? "score" : state.sort }) },
+    { label: c.tvs, on: shown.kind === "tv", toggle: () => go({ ...shown, kind: shown.kind === "tv" ? "all" : "tv", genre: null, runtime: null }) },
+    { label: c.movies, on: shown.kind === "movie", toggle: () => go({ ...shown, kind: shown.kind === "movie" ? "all" : "movie", genre: null, runtime: null, sort: shown.sort === "next" ? "score" : shown.sort }) },
   ];
-  if (selected.length) quick.push({ label: c.mine, on: !state.all, toggle: () => go({ ...state, all: !state.all }) });
-  quick.push({ label: fmt(f.scoreMin, { n: 80 }), on: state.score === 80, toggle: () => go({ ...state, score: state.score === 80 ? null : 80 }) });
-  quick.push({ label: c.recent, on: state.year === 2020, toggle: () => go({ ...state, year: state.year === 2020 ? null : 2020 }) });
+  if (selected.length) quick.push({ label: c.mine, on: !shown.all, toggle: () => go({ ...shown, all: !shown.all }) });
+  quick.push({ label: fmt(f.scoreMin, { n: 80 }), on: shown.score === 80, toggle: () => go({ ...shown, score: shown.score === 80 ? null : 80 }) });
+  quick.push({ label: c.recent, on: shown.year === 2020, toggle: () => go({ ...shown, year: shown.year === 2020 ? null : 2020 }) });
   for (const g of quickGenres) {
     const key = g.ids.join(".");
-    quick.push({ label: g.name, on: state.genre === key, toggle: () => go({ ...state, genre: state.genre === key ? null : key }) });
-  }
+    quick.push({ label: g.name, on: shown.genre === key, toggle: () => go({ ...shown, genre: shown.genre === key ? null : key }) });
+  }  // Seriály / Filmy sa najčastejšie prepínajú: pripravíme ich vopred, prepnutie je potom okamžité.
+  const kindUrls = (["tv", "movie"] as const).map((k) => `${href("/catalog")}${catalogQuery({ ...state, kind: state.kind === k ? "all" : k, genre: null, runtime: null })}`).join("|");
+  useEffect(() => {
+    const t = setTimeout(() => kindUrls.split("|").forEach((u) => router.prefetch(u, { kind: PrefetchKind.FULL })), 800);
+    return () => clearTimeout(t);
+  }, [kindUrls]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Ostatné aktívne filtre (z panelu), ktoré nie sú medzi rýchlymi čipmi – zrušia sa krížikom.
   const extra: { label: string; clear: () => void }[] = [];
   if (state.genre && !quickGenres.some((g) => g.ids.join(".") === state.genre)) extra.push({ label: genres.find((g) => g.ids.join(".") === state.genre)?.name ?? f.any, clear: () => go({ ...state, genre: null }) });
