@@ -55,7 +55,7 @@ public class BillingPlugin extends Plugin {
         }
         client.queryProductDetailsAsync(QueryProductDetailsParams.newBuilder().setProductList(list).build(), (r, res) -> {
             if (r.getResponseCode() != BillingClient.BillingResponseCode.OK) { call.reject(r.getDebugMessage()); return; }
-            cb.done(res);
+            cb.done(res.getProductDetailsList());
         });
     }
 
