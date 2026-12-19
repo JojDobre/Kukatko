@@ -13,6 +13,7 @@ async function start(next: string) {
   const r = await fetch("/api/auth/app", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ start: true, next }) }).catch(() => null);
   const j = r?.ok ? await r.json().catch(() => null) : null;
   if (j?.url) await Browser.open({ url: j.url });
+  else go(`${next}${next.includes("?") ? "&" : "?"}login=error`);
 }
 
 async function finish(url: URL) {
@@ -43,6 +44,10 @@ export function initLogin() {
     const u = new URL(url);
     if (u.protocol === "seeno:") { if (u.host === "login" || u.pathname.replace(/^\/+/, "") === "login") void finish(u); return; }
     // Odkaz na web Seeno (zdieľaný seriál, upozornenie z e-mailu…): otvoríme tú istú obrazovku v appke.
-    if (u.protocol === "https:") go(u.pathname + u.search + u.hash);
+    // /api/… a /out/… nie sú obrazovky (napr. návrat z Google) – tie patria prehliadaču.
+    if (u.protocol === "https:") {
+      if (/^\/(api|out)\//.test(u.pathname)) void Browser.open({ url: u.href });
+      else go(u.pathname + u.search + u.hash);
+    }
   });
 }

@@ -1,40 +1,32 @@
 import { Capacitor } from "@capacitor/core";
-import { AdMob, BannerAdPluginEvents, BannerAdPosition, BannerAdSize } from "@capacitor-community/admob";
+import { AdMob } from "@capacitor-community/admob";
 
 /**
- * Reklama v natívnej appke: AdMob banner na spodku obrazovky (spodné menu sa posunie nad neho,
- * rovnako ako pri kotvovej reklame na webe). Prémium reklamy nemá.
+ * AdMob v natívnej appke: len inicializácia a súhlas (GDPR, Google UMP). Samotné reklamy sú
+ * dlaždice medzi sekciami (AdSlot + ui.ts), žiadny pás na spodku obrazovky. Prémium reklamy nemá.
  * ID reklamnej jednotky príde pri zostavení (VITE_ADMOB_BANNER); bez neho testovacia reklama Google.
  */
-const TEST_BANNER = "ca-app-pub-3940256099942544/9214589741";
-const BANNER = (import.meta.env.VITE_ADMOB_BANNER as string | undefined) || TEST_BANNER;
-let started = false;
-let shown = false;
+const TEST_UNIT = "ca-app-pub-3940256099942544/9214589741";
+export const AD_UNIT = (import.meta.env.VITE_ADMOB_BANNER as string | undefined) || TEST_UNIT;
+export const AD_TESTING = AD_UNIT === TEST_UNIT;
 
-const setH = (h: number) => document.documentElement.style.setProperty("--anchor-h", `${Math.max(0, Math.round(h))}px`);
+let ready: Promise<boolean> | null = null;
 
-/** Zavolá sa, keď vieme, či je užívateľ prémiový (z /api/app/shell). */
-export async function syncAds(premium: boolean) {
-  if (!Capacitor.isNativePlatform()) return;
-  if (premium) {
-    if (shown) { shown = false; await AdMob.removeBanner().catch(() => {}); setH(0); }
-    return;
-  }
-  if (shown) return;
-  shown = true;
-  try {
-    if (!started) {
-      started = true;
+/** Pripraví AdMob (raz). Vráti, či sa smú zobrazovať reklamy. */
+export function adsReady(): Promise<boolean> {
+  if (!Capacitor.isNativePlatform()) return Promise.resolve(false);
+  ready ??= (async () => {
+    try {
       await AdMob.initialize();
-      await AdMob.addListener(BannerAdPluginEvents.SizeChanged, (s) => setH(s.height));
-      await AdMob.addListener(BannerAdPluginEvents.FailedToLoad, () => setH(0));
-      // Súhlas v EÚ (GDPR): formulár Google UMP, ak ho treba.
       const info = await AdMob.requestConsentInfo();
-      if (!info.canRequestAds && info.isConsentFormAvailable) await AdMob.showConsentForm();
+      if (!info.canRequestAds && info.isConsentFormAvailable) {
+        const after = await AdMob.showConsentForm();
+        return after.canRequestAds ?? true;
+      }
+      return info.canRequestAds ?? true;
+    } catch {
+      return false;
     }
-    await AdMob.showBanner({ adId: BANNER, adSize: BannerAdSize.ADAPTIVE_BANNER, position: BannerAdPosition.BOTTOM_CENTER, margin: 0, isTesting: BANNER === TEST_BANNER });
-  } catch {
-    shown = false;
-    setH(0);
-  }
+  })();
+  return ready;
 }
