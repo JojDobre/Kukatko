@@ -12,6 +12,7 @@ import { cleanup, fullSync, hourlySync, migrate } from "./sync";
 import { sendNotifications } from "./notify";
 import { importTv, tvConfigured } from "./tv";
 import { snapshotCharts } from "../src/lib/chartdata";
+import { canonicalizeStored } from "../src/lib/sync";
 import { REGIONS } from "../src/lib/locales";
 import { playEnabled } from "../src/lib/google";
 import { refreshPlaySubscriptions } from "../src/lib/play";
@@ -53,7 +54,7 @@ async function main() {
     }
   }
 
-  cron.schedule("15 3 * * *", () => run("Nočná synchronizácia", async () => { const r = await fullSync(); await cleanup(); await snapshotCharts(REGIONS); return r; }, process.env.HC_NIGHTLY_URL), { timezone: TZ });
+  cron.schedule("15 3 * * *", () => run("Nočná synchronizácia", async () => { const r = await fullSync(); await canonicalizeStored(); await cleanup(); await snapshotCharts(REGIONS); return r; }, process.env.HC_NIGHTLY_URL), { timezone: TZ });
   cron.schedule("5 * * * *", () => run("Hodinová obnova", async () => { await hourlySync(); await sendNotifications(); }, process.env.HC_HOURLY_URL), { timezone: TZ });
 
   if (playEnabled()) cron.schedule("25 6 * * *", () => run("Predplatné Google Play", refreshPlaySubscriptions), { timezone: TZ });
@@ -71,6 +72,7 @@ async function main() {
     const [{ n }] = await sql<{ n: number }[]>`SELECT count(*)::int AS n FROM tv_airings WHERE starts_at > now()`;
     if (n === 0) await run("TV program (prvý import)", importTv, process.env.HC_TV_URL);
   }
+  if (count > 0) await run("Zlúčenie variantov platforiem", canonicalizeStored);
   log(`Robot beží (časové pásmo ${TZ})`);
 }
 

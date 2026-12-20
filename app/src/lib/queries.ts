@@ -152,13 +152,13 @@ export function removedRecently(c: Ctx, limit: number, days = 14, providerId?: n
     ORDER BY a.removed_at DESC, t.popularity DESC LIMIT ${limit}`);
 }
 
-export function providerList(region: string, min = 3) {
-  return cached(`prov:${region}:${min}`, TTL, () => sql<{ id: number; name: string; logo_path: string | null; slug: string; count: number }[]>`
+export function providerList(region: string, min = 3, limit = min <= 1 ? 120 : 30) {
+  return cached(`prov:${region}:${min}:${limit}`, TTL, () => sql<{ id: number; name: string; logo_path: string | null; slug: string; count: number }[]>`
     SELECT (p->>'id')::int AS id, min(p->>'name') AS name, min(p->>'logo_path') AS logo_path,
       coalesce(min(pr.slug), min(p->>'name')) AS slug, count(*)::int AS count
     FROM titles t, jsonb_array_elements(t.providers->${region}) p
     LEFT JOIN providers pr ON pr.id = (p->>'id')::int
-    GROUP BY 1 HAVING count(*) >= ${min} ORDER BY count DESC LIMIT 20`);
+    GROUP BY 1 HAVING count(*) >= ${min} ORDER BY count DESC LIMIT ${limit}`);
 }
 
 /** Žánre v regióne. Pri „všetko“ sa rovnaké názvy zo seriálov a filmov zlúčia (ids = všetky ich id). */

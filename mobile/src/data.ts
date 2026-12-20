@@ -79,6 +79,7 @@ function persist(path: string, text: string) {
 
 /** Pri štarte: obrazovky uložené z minula sú hneď k dispozícii (a hneď sa obnovia zo siete). */
 export function hydrate() {
+  lastRegion = getCookie("region");
   try {
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i)!;
@@ -111,7 +112,16 @@ export function loadPage(path: string, force = false): Promise<PageRes> {
 export const prefetchPage = (path: string) => { void loadPage(path).catch(() => {}); };
 
 /** Po zmene nastavení alebo akcii (sledovanie, pozreté…): všetko je zastarané, obnovíme. */
+let lastRegion: string | undefined;
 export function refreshAll() {
+  // Iná krajina = všetky uložené obrazovky patria k starej krajine: zahodíme ich,
+  // obrazovky ukážu načítavanie namiesto starých dát.
+  const region = getCookie("region");
+  if (region !== lastRegion) {
+    lastRegion = region;
+    cache.clear();
+    try { Object.keys(localStorage).filter((k) => k.startsWith(KEY)).forEach((k) => localStorage.removeItem(k)); } catch {}
+  }
   for (const e of cache.values()) if (e.at !== -1) e.at = 0;
   shellAt = 0;
   emit();

@@ -9,6 +9,7 @@ import {
   collectionDetails, genreList, mapPerson, mapTitle, mergeSeason, personDetails, seasonDetails, titleDetails,
   type Kind, type TitleRow, type TmdbEpisode,
 } from "./tmdb";
+import { buildAliases, canonProviders, type Alias } from "./provcanon";
 
 export const log = (...a: unknown[]) => console.log(new Date().toISOString(), ...a);
 
@@ -22,7 +23,52 @@ export async function pool<T>(items: T[], limit: number, fn: (x: T) => Promise<v
   );
 }
 
-export async function upsertTitle(r: TitleRow): Promise<number> {
+/** Varianty platforiem → hlavná platforma (z tabuľky platforiem, obnova raz za 10 minút). */
+let aliasCache: { at: number; alias: Alias } | null = null;
+export async function providerAliases(): Promise<Alias> {
+  if (aliasCache && Date.now() - aliasCache.at < 600_000) return aliasCache.alias;
+  const rows = await sql<{ id: number; name: string; logo_path: string | null }[]>`SELECT id, name, logo_path FROM providers`;
+  aliasCache = { at: Date.now(), alias: buildAliases(rows) };
+  return aliasCache.alias;
+}
+
+/**
+ * Prepíše už uložené tituly a dostupnosť z variantov platforiem na hlavnú platformu
+ * (napr. „Apple TV Amazon Channel“ → „Apple TV“). Bezpečné spúšťať opakovane.
+ */
+export async function canonicalizeStored() {
+  aliasCache = null;
+  const alias = await providerAliases();
+  if (!alias.size) return 0;
+  const ids = [...alias.keys()];
+  let n = 0;
+  for (;;) {
+    const rows = await sql<{ id: number; providers: Record<string, any[]> }[]>`
+      SELECT id, providers FROM titles
+      WHERE EXISTS (SELECT 1 FROM unnest(provider_keys) k WHERE split_part(k, ':', 2)::int = ANY(${ids}::int[]))
+      LIMIT 500`;
+    if (!rows.length) break;
+    for (const r of rows) {
+      const c = canonProviders(r.providers, alias);
+      await sql`UPDATE titles SET providers = ${sql.json(c.providers as any)}, provider_keys = ${c.provider_keys} WHERE id = ${r.id}`;
+    }
+    n += rows.length;
+  }
+  const pairs = [...alias].map(([from, b]) => ({ from, to: b.id }));
+  await sql`INSERT INTO availability (title_id, region, provider_id, first_seen, last_seen, removed_at, initial)
+    SELECT a.title_id, a.region, m."to", a.first_seen, a.last_seen, a.removed_at, a.initial
+    FROM availability a JOIN jsonb_to_recordset(${sql.json(pairs)}) AS m("from" int, "to" int) ON m."from" = a.provider_id
+    ON CONFLICT (title_id, region, provider_id) DO UPDATE SET
+      first_seen = LEAST(availability.first_seen, EXCLUDED.first_seen),
+      last_seen = GREATEST(availability.last_seen, EXCLUDED.last_seen),
+      removed_at = CASE WHEN availability.removed_at IS NULL OR EXCLUDED.removed_at IS NULL THEN NULL ELSE GREATEST(availability.removed_at, EXCLUDED.removed_at) END`;
+  await sql`DELETE FROM availability WHERE provider_id = ANY(${ids}::int[])`;
+  log(`Platformy: varianty zlúčené v ${n} tituloch`);
+  return n;
+}
+
+export async function upsertTitle(raw: TitleRow): Promise<number> {
+  const r = { ...raw, ...canonProviders(raw.providers, await providerAliases()) };
   const [{ id }] = await sql<{ id: number }[]>`
     INSERT INTO titles (kind, tmdb_id, original_name, original_language, i18n, poster_path, backdrop_path, release_date, year,
       status, genre_ids, seasons, episodes, runtime, creators, "cast", providers, provider_keys, regions, watch_links, trailers,

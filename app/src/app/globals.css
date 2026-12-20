@@ -520,7 +520,7 @@ details>summary::-webkit-details-marker{display:none}
 .regplat .pchip{background:var(--tile2);padding-left:10px;cursor:pointer}
 .regplat .pchip .pdot{margin:0}
 .regplat .pchip .cnt{color:var(--muted);font:500 11.5px var(--font-mono),monospace}
-.regplat[aria-busy="true"]{opacity:.6}
+.regplat[aria-busy="true"]{opacity:.55;pointer-events:none;transition:opacity .2s}
 
 /* TV program */
 .tvg{gap:14px}
