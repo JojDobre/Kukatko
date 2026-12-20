@@ -2,6 +2,7 @@ import { deviceId } from "@/lib/device";
 import { selectedPlats } from "@/lib/prefs";
 import { followedIds, genreMap, genreTiles, search, searchPeople, trending, type Card } from "@/lib/queries";
 import { img } from "@/lib/format";
+import { addMissingFromTmdb } from "@/lib/searchmore";
 import type { RouteParams, ScreenBase, SearchParams } from "./types";
 
 const GCOL = ["#3A3A3C", "#E0A21F", "#1A3FA0", "#9B2C55", "#16A361", "#5B2BE0"];
@@ -11,6 +12,8 @@ export async function loadSearch({ lang, d, ctx, h }: ScreenBase, params: RouteP
   const q = (sp.q ?? "").trim().slice(0, 80);
   const dev = await deviceId();
   const has = q.length >= 2;
+  // Nové tituly, ktoré ešte nie sú v katalógu, pridáme z TMDB skôr, ako prehľadáme katalóg.
+  if (q.length >= 3) await addMissingFromTmdb(q, lang).catch(() => 0);
   const [rows, people, fol, gm, plats] = await Promise.all([
     has ? search(ctx, q) : Promise.resolve([] as Card[]), has ? searchPeople(q, 12) : Promise.resolve([]),
     followedIds(dev), genreMap(lang), selectedPlats(ctx.region),

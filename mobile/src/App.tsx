@@ -31,9 +31,16 @@ function Screen({ path, lang }: { path: string; lang: Lang }) {
   const { res, loading } = useScreen(path);
   const nav = useNavigate();
   const d = dict(lang);
+  const pathname = path.split("?")[0];
+  // Posledná zobrazená verzia tej istej obrazovky: pri zmene filtra, karty či hľadaného textu ju necháme
+  // na mieste (hlavička titulu, pole hľadania…) a kým prídu nové dáta, stmavne len časť, ktorá sa mení.
+  const last = useRef<{ pathname: string; res: NonNullable<typeof res> } | null>(null);
+  if (res && !loading && !res.redirect && res.ctx) last.current = { pathname, res };
   useEffect(() => { if (res?.redirect) void nav(res.redirect, { replace: true }); }, [res?.redirect, nav]);
-  if (loading || res?.redirect) return <Spinner />;
-  if (!res) {
+  const stale = (loading || res?.redirect) && last.current?.pathname === pathname ? last.current.res : null;
+  const shown = stale ?? (loading || res?.redirect ? null : res);
+  if (!shown) {
+    if (loading || res?.redirect) return <Spinner />;
     return (
       <section className="tile w4" style={{ textAlign: "center" }}>
         <h1 style={{ fontSize: 24 }}>{d.app.offline}</h1>
@@ -42,8 +49,8 @@ function Screen({ path, lang }: { path: string; lang: Lang }) {
       </section>
     );
   }
-  const View = VIEWS[res.screen];
-  if (!View || res.status === 404) {
+  const View = VIEWS[shown.screen];
+  if (!View || shown.status === 404) {
     return (
       <section className="tile w4">
         <h1 style={{ fontSize: 26 }}>404</h1>
@@ -51,7 +58,14 @@ function Screen({ path, lang }: { path: string; lang: Lang }) {
       </section>
     );
   }
-  return <View data={res.data} lang={lang} d={d} ctx={res.ctx!} h={(p: string) => href(lang, p)} />;
+  // Rovnaká štruktúra počas načítavania aj po ňom: React obrazovku nevymení (pole hľadania nestratí
+  // kurzor ani klávesnicu), len sa jej pridá trieda a koliesko.
+  return (
+    <div className={stale ? "scr scr-pending" : "scr"} aria-busy={stale ? true : undefined}>
+      <View data={shown.data} lang={lang} d={d} ctx={shown.ctx!} h={(p: string) => href(lang, p)} />
+      {stale && <div className="nav-spin" role="progressbar"><i /></div>}
+    </div>
+  );
 }
 
 /** Posun stránky: nová stránka hore, návrat späť na pôvodné miesto (karty menu si to riešia samy). */
@@ -83,7 +97,7 @@ function Shell() {
           <Link href={href(lang, "/")} className="logo"><i aria-hidden="true" />{SITE}</Link>
           <TopNav badge={shell?.badge ?? 0} tv={shell?.tv ?? false} />
         </header>
-        <PageFx key={path}><Screen path={path} lang={lang} /></PageFx>
+        <PageFx key={loc.pathname}><Screen path={path} lang={lang} /></PageFx>
         <footer className="foot">
           <span>{d.footer.data}: TMDB. {d.footer.tmdb} {d.footer.availability}: JustWatch.</span>
           <span className="frow"><Link href={href(lang, "/about")}>{d.footer.about}</Link></span>

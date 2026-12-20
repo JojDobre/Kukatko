@@ -28,7 +28,9 @@ export default function SearchBox({ initial }: { initial: string }) {
   const t = useRef<ReturnType<typeof setTimeout>>(undefined);
   const s = useRef<ReturnType<typeof setTimeout>>(undefined);
   const input = useRef<HTMLInputElement>(null);
-  useEffect(() => setQ(initial), [initial]);
+  // Text z adresy prevezmeme len vtedy, keď užívateľ práve nepíše (inak by oneskorená odpoveď
+  // prepísala, čo medzitým dopísal).
+  useEffect(() => { if (document.activeElement !== input.current) setQ(initial); }, [initial]);
   useEffect(() => {
     clearTimeout(s.current);
     s.current = setTimeout(() => saveRecent(q), 1500);
