@@ -28,6 +28,33 @@ export const AFFILIATE: Record<string, string> = {
   // "Netflix": "https://...",
 };
 
+const q = encodeURIComponent;
+/**
+ * Kam presne viesť „Pozerať na …“: vyhľadanie titulu priamo na platforme (v telefóne ho otvorí jej appka),
+ * pri platformách bez spoľahlivej adresy vyhľadávania aspoň ich úvodná stránka v danej krajine.
+ * Nič nenájdené = null (vtedy ostáva odkaz z TMDB/JustWatch).
+ */
+const LINKS: [RegExp, (name: string, region: string) => string][] = [
+  [/^netflix/i, (n) => `https://www.netflix.com/search?q=${q(n)}`],
+  [/^disney/i, (n) => `https://www.disneyplus.com/search?q=${q(n)}`],
+  [/^(hbo ?max|max)$/i, (n) => `https://www.hbomax.com/search?q=${q(n)}`],
+  [/^amazon prime video|^prime video|^amazon video/i, (n) => `https://www.primevideo.com/search/ref=atv_nb_sr?phrase=${q(n)}`],
+  [/^apple tv/i, (n) => `https://tv.apple.com/search?term=${q(n)}`],
+  [/^youtube/i, (n) => `https://www.youtube.com/results?search_query=${q(n)}`],
+  [/^google play/i, (n) => `https://play.google.com/store/search?q=${q(n)}&c=movies`],
+  [/^voyo/i, (_, r) => (r === "CZ" ? "https://voyo.nova.cz/" : "https://voyo.markiza.sk/")],
+  [/^oneplay/i, (n) => `https://www.oneplay.cz/vyhledat?q=${q(n)}`],
+  [/^skyshowtime/i, () => "https://www.skyshowtime.com/"],
+  [/^paramount/i, () => "https://www.paramountplus.com/"],
+  [/^mubi/i, (n) => `https://mubi.com/search/films?query=${q(n)}`],
+  [/^crunchyroll/i, (n) => `https://www.crunchyroll.com/search?q=${q(n)}`],
+];
+
+export function providerLink(provider: string, region: string, title: string): string | null {
+  const hit = LINKS.find(([re]) => re.test(provider.trim()));
+  return hit ? hit[1](title, region) : null;
+}
+
 /**
  * Orientačné mesačné ceny najlacnejšieho predplatného (bez požičovne) podľa krajiny.
  * Slúžia na výpočet „Oplatí sa ti?“ na stránke platformy. Ceny sa menia, preto ich

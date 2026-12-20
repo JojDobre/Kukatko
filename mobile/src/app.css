@@ -5,3 +5,9 @@
 .adt-app{transition:opacity .25s}
 .adt-app:not(.on){position:absolute;left:0;right:0;visibility:hidden;opacity:0;pointer-events:none}
 .adt-app .adt-box{min-height:0;margin:0 -16px -16px;border-radius:0 0 var(--r,22px) var(--r,22px)}
+
+/* Načítavanie v rámci tej istej obrazovky (filter, karta, hľadanie): mení sa len spodná časť. */
+.scr-pending .bento{transition:opacity .15s}
+.scr-pending .bento:not(.detail):not(:has(.cat2)){opacity:.45;pointer-events:none}
+.scr-pending .detail>.dtabs~*,
+.scr-pending .cgrid,.scr-pending .clist,.scr-pending .pager,.scr-pending .cat2 .empty{opacity:.35;pointer-events:none;transition:opacity .15s}

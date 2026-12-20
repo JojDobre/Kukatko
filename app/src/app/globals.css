@@ -1642,3 +1642,8 @@ html.in-app input,html.in-app textarea,html.in-app [contenteditable]{-webkit-use
 /* Jemné stlačenie kariet a plagátov pod prstom. */
 .pc,.ccell,.psm,a.tile,.pcard{transition:transform .15s ease}
 @media (hover:none){.pc:active,.ccell:active,.psm:active,a.tile:active,.pcard:active{transform:scale(.97)}}
+
+/* Správa zoznamu (Čo sledujem): rovnaká výška pri každej karte (seriály, filmy, Chcem vidieť…). */
+.wl-sheet{height:min(86vh,860px);height:min(86dvh,860px)}
+.wl-sheet .sheet-body{flex:1;min-height:0;overflow-y:auto}
+@media (max-width:760px){.wl-sheet{height:88vh;height:88dvh}}
