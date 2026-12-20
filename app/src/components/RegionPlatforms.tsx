@@ -1,6 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { platformStyle } from "@/lib/platforms";
 import { useI18n } from "./I18n";
 import { toast } from "./toast";
@@ -17,8 +17,18 @@ export default function RegionPlatforms({ regions, region, providers, selected }
   const router = useRouter();
   const [pending, start] = useTransition();
   const [plats, setPlats] = useState(selected);
+  // Prepínanie krajiny trvá (nové dáta všetkých obrazoviek): koliesko, kým nepríde nová krajina.
+  const [switching, setSwitching] = useState<string | null>(null);
+  useEffect(() => {
+    if (!switching) return;
+    if (region === switching) { setSwitching(null); return; }
+    const t = setTimeout(() => setSwitching(null), 15000);
+    return () => clearTimeout(t);
+  }, [region, switching]);
+  useEffect(() => setPlats(selected), [selected.join(".")]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function changeRegion(code: string) {
+    setSwitching(code);
     document.cookie = `region=${code}; path=/; max-age=31536000; samesite=lax`;
     // Zariadenie si krajinu zapamätá aj na serveri (upozornenia posiela podľa nej).
     await fetch("/api/region", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).catch(() => {});
@@ -34,12 +44,13 @@ export default function RegionPlatforms({ regions, region, providers, selected }
     if (res?.ok) prefsChanged(router);
   }
 
-  return (
-    <div className="tile w4 set regplat" aria-busy={pending}>
+  return (<>
+    {switching && <div className="nav-spin" role="progressbar" aria-label={p.region}><i /></div>}
+    <div className="tile w4 set regplat" aria-busy={pending || !!switching}>
       <div className="lbl"><span>{p.regionSection}</span></div>
       <label htmlFor="pRegion">
         <span>{p.region}<small>{p.regionHint}</small></span>
-        <select id="pRegion" className="sel" value={region} onChange={(e) => changeRegion(e.target.value)}>
+        <select id="pRegion" className="sel" value={switching ?? region} disabled={!!switching} onChange={(e) => changeRegion(e.target.value)}>
           {regions.map((r) => <option key={r.code} value={r.code}>{r.name}</option>)}
         </select>
       </label>
@@ -61,5 +72,5 @@ export default function RegionPlatforms({ regions, region, providers, selected }
         {providers.length > 0 && plats.length === 0 && <small>{p.platformsNone}</small>}
       </div>
     </div>
-  );
+  </>);
 }
