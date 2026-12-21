@@ -48,7 +48,7 @@ export function titleDetails(kind: Kind, id: number) {
   const vidLangs = [...new Set([...LANGS, "en"])].join(",");
   return tmdb(`/${kind}/${id}`, {
     language: "en-US",
-    append_to_response: "credits,watch/providers,external_ids,videos,translations,reviews,recommendations",
+    append_to_response: `credits,${kind === "tv" ? "aggregate_credits," : ""}watch/providers,external_ids,videos,translations,reviews,recommendations`,
     include_video_language: `${vidLangs},null`,
   });
 }
@@ -176,6 +176,30 @@ export function textsFor(d: any, kind: Kind, lang: Lang): Texts {
   return { name, overview: pick("overview"), tagline: pick("tagline"), slug: slugify(name) };
 }
 
+/** Najviac toľko hercov na titul (stránka „Herci“, filmografia hercov). */
+export const CAST_LIMIT = 40;
+
+/**
+ * Herci. Pri seriáloch „credits“ obsahuje len aktuálnu sériu (Breaking Bad 8 ľudí),
+ * preto berieme „aggregate_credits“ za všetky série, zoradené podľa počtu epizód.
+ */
+export function mapCast(d: any) {
+  const agg: any[] = d.aggregate_credits?.cast ?? [];
+  if (agg.length) {
+    return [...agg]
+      .sort((a, b) => (b.total_episode_count ?? 0) - (a.total_episode_count ?? 0) || a.order - b.order)
+      .slice(0, CAST_LIMIT)
+      .map((c) => {
+        const role = [...(c.roles ?? [])].sort((a: any, b: any) => (b.episode_count ?? 0) - (a.episode_count ?? 0))[0];
+        return { id: c.id, name: c.name, character: role?.character || null, profile_path: c.profile_path ?? null };
+      });
+  }
+  return [...(d.credits?.cast ?? [])]
+    .sort((a: any, b: any) => a.order - b.order)
+    .slice(0, CAST_LIMIT)
+    .map((c: any) => ({ id: c.id, name: c.name, character: c.character || null, profile_path: c.profile_path ?? null }));
+}
+
 /** Prevedie odpoveď TMDB na riadok tabuľky `titles`. Čistá funkcia, dá sa testovať. */
 export function mapTitle(kind: Kind, d: any, langs: Lang[] = LANGS, regions: string[] = COUNTRIES): TitleRow {
   const i18n: TitleRow["i18n"] = {};
@@ -239,10 +263,7 @@ export function mapTitle(kind: Kind, d: any, langs: Lang[] = LANGS, regions: str
     episodes: kind === "tv" ? d.number_of_episodes ?? null : null,
     runtime: kind === "movie" ? d.runtime || null : d.episode_run_time?.[0] || d.last_episode_to_air?.runtime || null,
     creators: [...new Set<string>(creators)].slice(0, 6),
-    cast: [...(d.credits?.cast ?? [])]
-      .sort((a: any, b: any) => a.order - b.order)
-      .slice(0, 15)
-      .map((c: any) => ({ id: c.id, name: c.name, character: c.character || null, profile_path: c.profile_path ?? null })),
+    cast: mapCast(d),
     providers,
     provider_keys: Object.entries(providers).flatMap(([r, list]) => list.map((p) => `${r}:${p.id}`)),
     regions: Object.keys(providers),
