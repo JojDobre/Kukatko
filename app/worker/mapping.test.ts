@@ -140,3 +140,16 @@ test("Preklady majú všetky kľúče", () => {
   const base = keys(sk).sort();
   for (const [name, d] of Object.entries({ cs, en, pl, hu, de })) assert.deepEqual(keys(d).sort(), base, `chýbajú kľúče v ${name}`);
 });
+
+test("herci seriálu zo všetkých sérií (aggregate_credits)", async () => {
+  const { mapCast } = await import("../src/lib/tmdb");
+  const cast = mapCast({
+    credits: { cast: [{ id: 1, name: "Iba posledná séria", order: 0 }] },
+    aggregate_credits: { cast: [
+      { id: 2, name: "Vedľajší", order: 5, total_episode_count: 3, roles: [{ character: "Hosť", episode_count: 3 }] },
+      { id: 3, name: "Hlavný", order: 9, total_episode_count: 62, roles: [{ character: "Malá", episode_count: 2 }, { character: "Walter White", episode_count: 60 }] },
+    ] },
+  });
+  assert.deepEqual(cast.map((c) => [c.id, c.character]), [[3, "Walter White"], [2, "Hosť"]]);
+  assert.equal(mapCast({ credits: { cast: Array.from({ length: 60 }, (_, i) => ({ id: i, name: "x", order: i })) } }).length, 40);
+});
