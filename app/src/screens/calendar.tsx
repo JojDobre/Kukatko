@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { type CalItem } from "@/lib/features";
-import { daysUntil, epCode, fmtDate, hue, img, rel } from "@/lib/format";
+import { daysUntil, epCode, fmtDate, hue, img, rel, epName } from "@/lib/format";
 import { fmt, plural } from "@/lib/i18n";
 import { platformStyle } from "@/lib/platforms";
 import { titleHref } from "@/lib/links";
@@ -58,7 +58,7 @@ export default function CalendarView({ data, lang, d, ctx, h }: ScreenProps<Cale
                   <span className="rk-t">
                     <em className={(daysUntil(m.date) ?? 9) <= 1 ? "hot" : ""}>{dayName(m.date)}</em>
                     <b>{m.name}</b>
-                    <small><span className="mono fg">{epCode(m.season, m.episode)}</span>{m.ep_name && <span className="calep">{m.ep_name}</span>}{badge(m)}</small>
+                    <small><span className="mono fg">{epCode(m.season, m.episode)}</span>{epName(m.ep_name) && <span className="calep">{epName(m.ep_name)}</span>}{badge(m)}</small>
                   </span>
                 </Link>
               ))}
@@ -110,7 +110,7 @@ export default function CalendarView({ data, lang, d, ctx, h }: ScreenProps<Cale
                   <Thumb s={{ id: it.title_id, poster_path: it.poster_path }} cls="rk-img" />
                   <span className="rk-t">
                     <b>{it.name}{it.followed && <i className="caldot" aria-label={d.home.watching} />}</b>
-                    <small>{it.kind === "movie" ? `${d.common.movie} · ${c.movieRelease}` : `${epCode(it.season, it.episode)}${it.ep_name ? ` · ${it.ep_name}` : ""}`}</small>
+                    <small>{it.kind === "movie" ? `${d.common.movie} · ${c.movieRelease}` : `${epCode(it.season, it.episode)}${epName(it.ep_name) ? ` · ${epName(it.ep_name)}` : ""}`}</small>
                   </span>
                   <span className="calr">
                     {(it.episode === 1 || it.kind === "movie") && <span className="chipday hot">{c.premiere}</span>}

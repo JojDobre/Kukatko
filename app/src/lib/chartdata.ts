@@ -1,3 +1,4 @@
+import { SORTS } from "./sorts";
 import { sql } from "./db";
 import { cached, TTL } from "./cache";
 import { newArrivals, removedRecently, upcoming, card, type Card, type Ctx } from "./queries";
@@ -40,7 +41,7 @@ export function chartList(c: Ctx, type: ChartType, o: ChartOpts): Promise<ChartI
       case "best": case "best-tv": case "best-movies":
         return sql<ChartItem[]>`SELECT ${card(c)} FROM titles t
           WHERE t.score IS NOT NULL AND (t.tmdb_votes >= 50 OR t.imdb_votes >= 1000) AND ${conds(c, o, kind)}
-          ORDER BY t.score DESC NULLS LAST, t.popularity DESC LIMIT ${o.limit}`;
+          ORDER BY ${sql.unsafe(SORTS.score)} LIMIT ${o.limit}`;
       case "trending":
         // Rast popularity za 7 dní; kým história nie je, zoradí sa podľa popularity.
         return sql<ChartItem[]>`

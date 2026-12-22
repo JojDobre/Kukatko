@@ -1,6 +1,6 @@
 import Link from "next/link";
 import PromoTile from "@/components/PromoTile";
-import { daysUntil, epCode, fmtDate, img, rel, tone, tvTime } from "@/lib/format";
+import { daysUntil, epCode, fmtDate, img, rel, tone, tvTime, epName } from "@/lib/format";
 import { fmt, plural } from "@/lib/i18n";
 import { titleHref } from "@/lib/links";
 import { Fallback, Thumb, followHint } from "@/components/Poster";
@@ -39,7 +39,7 @@ export default function HomeView({ data, lang, d, ctx, h }: ScreenProps<HomeData
         <span className="shade" />
         <span className="lbl"><span>{f.next_ep ? d.home.nextPremiere : d.home.topRated}</span><span>{f.providers[0]?.name ?? ""}</span></span>
         <h1 className="fh">{f.name}</h1>
-        {f.next_ep && <p>{epCode(f.next_ep.season, f.next_ep.episode)}{f.next_ep_name ? ` · ${f.next_ep_name}` : ""}</p>}
+        {f.next_ep && <p>{epCode(f.next_ep.season, f.next_ep.episode)}{epName(f.next_ep_name) ? ` · ${epName(f.next_ep_name)}` : ""}</p>}
         {f.next_ep && fd != null && (
           <div className="when">
             <div><b>{fd === 0 ? d.home.todayBig : fd}</b><small>{fd === 0 ? d.home.releasesToday : plural(d.common.days, fd, lang)}</small></div>
@@ -56,7 +56,7 @@ export default function HomeView({ data, lang, d, ctx, h }: ScreenProps<HomeData
             <Link prefetch={false} href={titleHref(lang, c0)} className="cw-poster" aria-label={c0.name}><Thumb s={c0} cls="" /></Link>
             <div className="cw-info">
               <Link prefetch={false} href={titleHref(lang, c0)} className="cw-t">{c0.name}</Link>
-              <span className="muted">{d.home.next} <b className="fg">{epCode(c0.next_season, c0.next_episode)}</b>{c0.next_name ? ` · ${c0.next_name}` : ""}</span>
+              <span className="muted">{d.home.next} <b className="fg">{epCode(c0.next_season, c0.next_episode)}</b>{epName(c0.next_name) ? ` · ${epName(c0.next_name)}` : ""}</span>
               {c0.season_total > 0 && c0.season_total <= 24 ? (
                 <div className="cw-dots" aria-hidden="true">
                   {Array.from({ length: c0.season_total }, (_, i) => <i key={i} className={i < c0.season_watched ? "on" : i === c0.season_watched ? "nx" : ""} />)}

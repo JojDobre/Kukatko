@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { type Card } from "@/lib/queries";
-import { daysUntil, epCode, fmtDate, hue, img, rel } from "@/lib/format";
+import { daysUntil, epCode, fmtDate, hue, img, rel, epName } from "@/lib/format";
 import { fmt, plural } from "@/lib/i18n";
 import { platformStyle } from "@/lib/platforms";
 import { titleHref } from "@/lib/links";
@@ -74,7 +74,7 @@ export default function WatchlistView({ data, lang, d, ctx, h }: ScreenProps<Wat
           {c0.unwatched > 1 && <span className="wl-new">{plural(w.toWatch, c0.unwatched, lang)}</span>}
           <div className="wl-hfoot">
             <b className="wl-ht">{c0.name}</b>
-            <span className="wl-hs"><b className="mono">{epCode(c0.next_season, c0.next_episode)}</b>{c0.next_name ? ` · ${c0.next_name}` : ""}{c0.providers[0] ? ` · ${c0.providers[0].name}` : ""}</span>
+            <span className="wl-hs"><b className="mono">{epCode(c0.next_season, c0.next_episode)}</b>{epName(c0.next_name) ? ` · ${epName(c0.next_name)}` : ""}{c0.providers[0] ? ` · ${c0.providers[0].name}` : ""}</span>
             <span className="wl-hbar"><i style={{ width: `${Math.round((c0.season_watched / Math.max(1, c0.season_total)) * 100)}%` }} /></span>
             <span className="wl-hact">
               <MarkWatched titleId={c0.id} season={c0.next_season} episode={c0.next_episode} variant="hero" label={w.markWatched} />
@@ -91,7 +91,7 @@ export default function WatchlistView({ data, lang, d, ctx, h }: ScreenProps<Wat
               <Link prefetch={false} href={titleHref(lang, s)} className="wl-qp"><Thumb s={s} cls="" /></Link>
               <Link href={`${titleHref(lang, s)}/season/${s.next_season}/episode/${s.next_episode}`} className="wl-qt">
                 <span className="wl-qn"><b>{s.name}</b>{s.unwatched > 1 && <em>{plural(w.toWatch, s.unwatched, lang)}</em>}</span>
-                <small><b className="mono">{epCode(s.next_season, s.next_episode)}</b>{s.next_name ? ` · ${s.next_name}` : ""}</small>
+                <small><b className="mono">{epCode(s.next_season, s.next_episode)}</b>{epName(s.next_name) ? ` · ${epName(s.next_name)}` : ""}</small>
                 {dotsOf(s.season_watched, s.season_total)}
               </Link>
               <MarkWatched titleId={s.id} season={s.next_season} episode={s.next_episode} variant="round" label={`${w.markWatched}: ${s.name} ${epCode(s.next_season, s.next_episode)}`} />

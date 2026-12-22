@@ -1,4 +1,4 @@
-import { slugify } from "./format";
+import { epName, slugify } from "./format";
 import { ALL_LOCALES, COUNTRIES, GLOBAL, LANGS, type Lang } from "./locales";
 
 const BASE = "https://api.themoviedb.org/3";
@@ -149,7 +149,7 @@ export function mapReviews(d: any): ExtReview[] {
 }
 
 const ep = (e: any): Ep | null =>
-  e ? { season: e.season_number, episode: e.episode_number, name: e.name ?? "", air_date: e.air_date || null } : null;
+  e ? { season: e.season_number, episode: e.episode_number, name: epName(e.name) ?? "", air_date: e.air_date || null } : null;
 
 /** Preklad z TMDB pre jazyk (pri angličtine uprednostní britskú/americkú verziu). */
 function translation(d: any, lang: string): any | null {
@@ -330,8 +330,6 @@ export type EpisodeRow = {
   guests: { id: number; name: string; character: string | null; profile_path: string | null }[];
 };
 
-// TMDB vracia „Episode 3“ / „Epizoda 3“, keď preklad chýba. Taký názov neukladáme.
-const GENERIC_NAME = /^(episode|epizóda|epizoda|odcinek|epizód|folge|rész|díl)\s*\d+$/i;
 
 /** Zlúči odpovede jednej sezóny v rôznych jazykoch do riadkov tabuľky `episodes`. Čistá funkcia. */
 export function mergeSeason(perLang: { lang: string; episodes: TmdbEpisode[] }[]): EpisodeRow[] {
@@ -350,7 +348,7 @@ export function mergeSeason(perLang: { lang: string; episodes: TmdbEpisode[] }[]
         };
         out.set(e.episode_number, row);
       }
-      if (e.name && !GENERIC_NAME.test(e.name.trim())) row.names[lang] = e.name;
+      if (epName(e.name)) row.names[lang] = e.name; // „Episode 3“ ani dátum namiesto názvu neukladáme
       // TMDB pri chýbajúcom preklade popisu vracia prázdny text.
       if (e.overview?.trim()) row.overviews[lang] = e.overview.trim();
       row.still_path ??= e.still_path ?? null;

@@ -114,7 +114,7 @@ export function topRated(c: Ctx, kind: Kind | null, limit: number, providers: nu
   return cached(`top:${c.lang}:${c.region}:${kind}:${limit}:${providers}`, TTL, () => sql<Card[]>`SELECT ${card(c)} FROM titles t
     WHERE t.score IS NOT NULL AND ${inRegion(c)} ${kind ? sql`AND t.kind = ${kind}` : sql``} ${onProviders(c, providers)}
       AND (t.tmdb_votes >= 50 OR t.imdb_votes >= 1000)
-    ORDER BY t.score DESC NULLS LAST, t.popularity DESC LIMIT ${limit}`);
+    ORDER BY ${sql.unsafe(SORTS.score)} LIMIT ${limit}`);
 }
 
 /** Najpopulárnejšie práve teraz (podľa popularity v TMDB). */

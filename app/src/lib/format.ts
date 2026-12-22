@@ -35,6 +35,20 @@ export function fmtDate(dateISO: string | null | undefined, lang: Lang, opts: In
   return new Date(String(dateISO).slice(0, 10) + "T12:00:00Z").toLocaleDateString(ALL_LOCALES[lang].intl, { ...opts, timeZone: "UTC" });
 }
 
+// TMDB pri chýbajúcom názve epizódy vracia „Episode 3“ / „Epizoda 3“ alebo dátum („Tuesday, December 22, 2026“).
+const MONTH = "(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?";
+export const GENERIC_EP_NAME = new RegExp(
+  "^(?:(?:episode|episodio|épisode|epizóda|epizoda|odcinek|epizód|folge|rész|díl|bölüm|ep\\.?)\\s*#?\\d+" +
+  `|(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day,?\\s+)?${MONTH}\\s+\\d{1,2},?\\s+\\d{4}` +
+  `|(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day,?\\s+)?\\d{1,2}\\.?\\s+${MONTH},?\\s+\\d{4}` +
+  "|\\d{4}-\\d{2}-\\d{2}|\\d{1,2}\\.\\s?\\d{1,2}\\.\\s?\\d{4}|tba|tbd)$", "i");
+
+/** Skutočný názov epizódy, alebo null, ak je to len náhradný text z TMDB. */
+export function epName(name: string | null | undefined): string | null {
+  const n = name?.trim();
+  return n && !GENERIC_EP_NAME.test(n) ? n : null;
+}
+
 export function epCode(season: number, episode: number) {
   return `S${String(season).padStart(2, "0")}E${String(episode).padStart(2, "0")}`;
 }

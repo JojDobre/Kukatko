@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { epCode, img, fmtDate, daysUntil, rel } from "@/lib/format";
+import { epCode, img, fmtDate, daysUntil, rel, epName } from "@/lib/format";
 import { fmt, plural } from "@/lib/i18n";
 import { titleHref } from "@/lib/links";
 import { loc, regionName, type Lang } from "@/lib/locales";
@@ -55,7 +55,7 @@ export default function PlatformView({ data, lang, d, ctx, h }: ScreenProps<Plat
             {going.map((s) => (
               <Link key={s.id} href={h(`/tv/${s.tmdb_id}-${s.slug}/season/${s.next_season}/episode/${s.next_episode}`)} className="wk-row">
                 <Thumb s={s} cls="" />
-                <span><b>{s.name}</b><small>{fmt(t.nextUp, { ep: epCode(s.next_season, s.next_episode) })}{s.next_name ? ` · ${s.next_name}` : ""}</small></span>
+                <span><b>{s.name}</b><small>{fmt(t.nextUp, { ep: epCode(s.next_season, s.next_episode) })}{epName(s.next_name) ? ` · ${epName(s.next_name)}` : ""}</small></span>
                 <span className="pbar" aria-hidden="true"><i style={{ width: `${Math.round((s.season_watched / Math.max(1, s.season_total)) * 100)}%` }} /></span>
               </Link>
             ))}
@@ -105,7 +105,7 @@ export default function PlatformView({ data, lang, d, ctx, h }: ScreenProps<Plat
               return (
                 <Link key={s.id} href={h(`/tv/${s.tmdb_id}-${s.slug}/season/${s.season}/episode/${s.episode}`)} className="wk-row">
                   <Thumb s={s} cls="" />
-                  <span><b>{s.name}</b><small>{epCode(s.season, s.episode)}{s.ep_name ? ` · ${s.ep_name}` : ""}</small></span>
+                  <span><b>{s.name}</b><small>{epCode(s.season, s.episode)}{epName(s.ep_name) ? ` · ${epName(s.ep_name)}` : ""}</small></span>
                   <span className={`chipday${n === 0 ? " hot" : ""}`}>{n < 0 ? fmtDate(s.air_date, lang) : rel(n, lang)}</span>
                 </Link>
               );

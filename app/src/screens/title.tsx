@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { texts, type Card, type TitleFull } from "@/lib/queries";
 import type { DetailTab } from "@/lib/detail";
-import { daysUntil, epCode, fmtDate, img, rel, todayISO } from "@/lib/format";
+import { daysUntil, epCode, fmtDate, img, rel, todayISO, epName } from "@/lib/format";
 import { fmt, plural, type Dict } from "@/lib/i18n";
 import { ALL_LOCALES, href, type Lang } from "@/lib/locales";
 import { platformStyle } from "@/lib/platforms";
@@ -82,8 +82,9 @@ export default function TitleView({ data, lang, d, ctx }: ScreenProps<TitleData>
       </section>
 
       <div className="tile w4 rline">
-        <a className="rcell" href={t.imdb_id ? `https://www.imdb.com/title/${t.imdb_id}/` : undefined} target="_blank" rel="noopener"><b className="mono">{t.imdb_rating?.toFixed(1) ?? "–"}</b><small>IMDb</small></a>
-        <span className="rcell"><b className="mono">{t.rt_rating != null ? `${t.rt_rating}%` : "–"}</b><small>RT</small></span>
+        {/* Chýbajúce hodnotenie z IMDb / Rotten Tomatoes neukazujeme ako prázdnu pomlčku. */}
+        {t.imdb_rating != null && <a className="rcell" href={t.imdb_id ? `https://www.imdb.com/title/${t.imdb_id}/` : undefined} target="_blank" rel="noopener"><b className="mono">{t.imdb_rating.toFixed(1)}</b><small>IMDb</small></a>}
+        {t.rt_rating != null && <span className="rcell"><b className="mono">{t.rt_rating}%</b><small>RT</small></span>}
         <span className="rcell"><b className="mono">{t.tmdb_rating != null && t.tmdb_votes >= 5 ? t.tmdb_rating.toFixed(1) : "–"}</b><small>TMDB</small></span>
         <Link className="rcell" href={`${base}?tab=reviews`} scroll={false}><b className="mono">{userPct != null ? `${userPct}%` : "–"}</b><small>{SITE}</small></Link>
       </div>
@@ -115,7 +116,7 @@ function NextEpCard({ t, d, lang, eps, base }: { t: TitleFull; d: Dict; lang: La
   const nd = daysUntil(t.next_air_date);
   if (t.kind !== "tv" || !t.next_ep || nd == null || nd < 0) return null;
   const e = eps.find((x) => x.season === t.next_ep!.season && x.episode === t.next_ep!.episode);
-  const name = t.next_ep.episode === 1 ? fmt(d.dt.premiere, { n: t.next_ep.season }) : e?.name ?? t.next_ep.name;
+  const name = t.next_ep.episode === 1 ? fmt(d.dt.premiere, { n: t.next_ep.season }) : epName(e?.name) ?? epName(t.next_ep.name);
   const still = img(e?.still_path ?? t.backdrop_path, "w342");
   return (
     <Link className="tile w4 nextep" href={`${base}/season/${t.next_ep.season}/episode/${t.next_ep.episode}`}>
