@@ -167,7 +167,9 @@ export async function syncCollection(titleId: number) {
   let job = collectionMemo.get(c.id);
   if (!job) {
     job = collectionDetails(c.id).then((d) => ({
-      id: d.id, name: d.name || c.name, parts_at: new Date().toISOString(),
+      id: d.id, name: d.name || c.name,
+      names: Object.fromEntries((d.translations?.translations ?? []).filter((x) => (LANGS as string[]).includes(x.iso_639_1) && x.data?.title).map((x) => [x.iso_639_1, x.data.title])),
+      parts_at: new Date().toISOString(),
       parts: (d.parts ?? []).map((p) => ({ tmdb_id: p.id, name: p.title, release_date: p.release_date || null, poster_path: p.poster_path ?? null }))
         .sort((a, b) => (a.release_date ?? "9999").localeCompare(b.release_date ?? "9999")),
     }));

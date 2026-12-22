@@ -17,6 +17,9 @@ import HeroActions, { WatchProgress } from "@/components/detail/HeroActions";
 import Clamp from "@/components/detail/Clamp";
 import { jobsText, RatingBox, WhereTile } from "@/components/detail/Blocks";
 import { Clock, Play, Star } from "@/components/icons";
+import AddToPlaylist from "@/components/playlists/AddToPlaylist";
+import { asRarity, type Rarity } from "@/lib/rarity";
+import { sagaPath } from "@/lib/sagaPath";
 import type { TitleData } from "./title.load";
 import type { ScreenProps } from "./types";
 
@@ -36,7 +39,7 @@ function statusOf(t: TitleFull, d: Dict, today: string): { text: string; tone: "
 }
 
 export default function TitleView({ data, lang, d, ctx }: ScreenProps<TitleData>) {
-  const { t, tx, base, tabs, cur, today, fol, genres, eps, reviews, premium, want, hidden, fav, seen, plats, ov, known, related } = data;
+  const { t, tx, base, tabs, cur, today, fol, genres, eps, reviews, premium, want, hidden, fav, seen, plats, ov, known, related, saga, owned, nick } = data;
   const region = ctx.region;
   const visibleReviews = reviews.filter((r) => r.status === "visible").length;
   const bg = img(t.backdrop_path, "w1280");
@@ -97,7 +100,7 @@ export default function TitleView({ data, lang, d, ctx }: ScreenProps<TitleData>
         ))}
       </nav>
 
-      {cur === "overview" && <Overview {...{ t, tx, d, lang, region, eps, genres, today, base, trailer, premium, plats, want, hidden, seen: seen.watched > 0 && t.kind === "movie", ...ov! }} />}
+      {cur === "overview" && <Overview {...{ t, tx, d, lang, region, eps, genres, today, base, trailer, premium, plats, want, hidden, seen: seen.watched > 0 && t.kind === "movie", saga, owned, nick, ...ov! }} />}
       {cur === "episodes" && <EpisodesTab {...{ t, d, lang, eps, today, base }} />}
       {cur === "cast" && <CastTab {...{ t, d, lang, known: known! }} />}
       {cur === "reviews" && <ReviewsTab {...{ t, d, lang, reviews }} />}
@@ -130,8 +133,29 @@ function NextEpCard({ t, d, lang, eps, base }: { t: TitleFull; d: Dict; lang: La
   );
 }
 
+/** „3. z 8 · Star Wars“ s odkazom na správne poradie. */
+function SagaStrip({ saga, d, lang }: { saga: NonNullable<TitleData["saga"]>; d: Dict; lang: Lang }) {
+  return (
+    <Link href={href(lang, sagaPath(saga))} className="tile w4 sgstrip">
+      <span className="sgt-fan sm" aria-hidden="true">{saga.posters.map((x, i) => <img key={x} src={img(x, "w185")!} alt="" loading="lazy" className={`f${i}`} />)}</span>
+      <span><small className="muted">{fmt(d.saga.part, { n: saga.n, t: saga.total })}</small><b>{saga.name}</b></span>
+      <span className="wl-chev" aria-hidden="true">›</span>
+    </Link>
+  );
+}
 
-function Overview({ t, tx, d, lang, region, eps, genres, today, base, trailer, premium, plats, want, hidden, seen, mine, hist, onTv }: Ov & {
+/** Vzácnosť karty do albumu. */
+function RarityStrip({ rarity, owned, d, lang }: { rarity: Rarity; owned: boolean; d: Dict; lang: Lang }) {
+  return (
+    <Link href={href(lang, "/album")} className={`tile w4 rstrip r-${rarity}`}>
+      <span className="rstrip-c" aria-hidden="true" />
+      <span><b>{d.album.rar[rarity]}</b><small className="muted">{owned ? d.album.has : d.album.get}</small></span>
+      <span className="wl-chev" aria-hidden="true">›</span>
+    </Link>
+  );
+}
+
+function Overview({ t, tx, d, lang, region, eps, genres, today, base, trailer, premium, plats, want, hidden, seen, mine, hist, onTv, saga, owned, nick }: Ov & Pick<TitleData, "saga" | "owned" | "nick"> & {
   t: TitleFull; tx: Tx; d: Dict; lang: Lang; region: string; eps: EpList; genres: string[]; today: string; base: string;
   trailer: string | undefined; premium: boolean; plats: number[]; want: boolean; hidden: boolean; seen: boolean;
 }) {
@@ -143,6 +167,7 @@ function Overview({ t, tx, d, lang, region, eps, genres, today, base, trailer, p
   return (
     <>
       <NextEpCard {...{ t, d, lang, eps, base }} />
+      {saga && <SagaStrip {...{ saga, d, lang }} />}
       {trailer && (
         <div className="tile w2">
           <a className="trailer" href={`https://www.youtube.com/watch?v=${trailer}`} target="_blank" rel="noopener">
@@ -169,8 +194,9 @@ function Overview({ t, tx, d, lang, region, eps, genres, today, base, trailer, p
       </div>
 
       <WhereTile {...{ t, d, lang, region, plats, onTv }}>
-        <TitleActions titleId={t.id} kind={t.kind} want={want} hidden={hidden} seen={seen} only="want" />
+        <TitleActions titleId={t.id} kind={t.kind} want={want} hidden={hidden} seen={seen} only="want"><AddToPlaylist titleId={t.id} nick={nick} /></TitleActions>
       </WhereTile>
+      {t.rarity && <RarityStrip {...{ rarity: asRarity(t.rarity), owned, d, lang }} />}
       <AdSlot variant="rect" lang={lang} hidden={premium} />
 
       <RatingBox {...{ d, lang, hist, total, avg }}>

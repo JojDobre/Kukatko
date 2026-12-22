@@ -20,6 +20,11 @@ import { loadAbout } from "./about.load";
 import { loadTitleScreen } from "./title.load";
 import { loadSimilar } from "./similar.load";
 import { loadEpisodeScreen } from "./episode.load";
+import { loadSagas } from "./sagas.load";
+import { loadSaga } from "./saga.load";
+import { loadPlaylists } from "./playlists.load";
+import { loadPlaylist } from "./playlist.load";
+import { loadAlbum } from "./album.load";
 import type { RouteParams, ScreenBase, SearchParams } from "./types";
 
 type Loader = (pc: ScreenBase, params: RouteParams, sp: SearchParams) => Promise<unknown>;
@@ -55,6 +60,11 @@ const ROUTES: { re: RegExp; screen: string; load: Loader }[] = [
   { re: /^\/(?<kind>tv|movie)\/(?<slug>[^/]+)$/, screen: "title", load: loadTitleScreen as Loader },
   { re: /^\/(?<kind>tv|movie)\/(?<slug>[^/]+)\/similar$/, screen: "similar", load: loadSimilar as Loader },
   { re: /^\/tv\/(?<slug>[^/]+)\/season\/(?<season>\d+)\/episode\/(?<episode>\d+)$/, screen: "episode", load: loadEpisodeScreen as Loader },
+  { re: /^\/sagas$/, screen: "sagas", load: loadSagas as Loader },
+  { re: /^\/saga\/(?<slug>[^/]+)$/, screen: "saga", load: loadSaga as Loader },
+  { re: /^\/playlists$/, screen: "playlists", load: loadPlaylists as Loader },
+  { re: /^\/playlist\/(?<id>\d+)$/, screen: "playlist", load: loadPlaylist as Loader },
+  { re: /^\/album$/, screen: "album", load: loadAlbum as Loader },
   { re: /^\/transfer$/, screen: "transfer", load: transfer },
 ];
 

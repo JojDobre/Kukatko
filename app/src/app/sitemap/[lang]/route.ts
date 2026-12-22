@@ -2,6 +2,7 @@ import { chartKeys } from "@/lib/charts";
 import { href, isLang, regionOf } from "@/lib/locales";
 import { providerList, sitemapPeople, sitemapTitles } from "@/lib/queries";
 import { sitemapEpisodes } from "@/lib/extra";
+import { sagaPath, sitemapSagas } from "@/lib/sagas";
 import { SITE_URL } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -13,17 +14,19 @@ export async function GET(_: Request, { params }: { params: Promise<{ lang: stri
   const { lang } = await params;
   if (!isLang(lang)) return new Response("Not found", { status: 404 });
   const ctx = { lang, region: regionOf(lang) };
-  const [titles, people, charts, provs, eps] = await Promise.all([
+  const [titles, people, charts, provs, eps, sagas] = await Promise.all([
     sitemapTitles(lang, 0, 40000).catch(() => []),
     sitemapPeople(8000).catch(() => []),
     chartKeys(ctx).catch(() => [] as string[]),
     providerList(ctx.region, 3).catch(() => []),
     sitemapEpisodes(lang, 15000).catch(() => []),
+    sitemapSagas().catch(() => []),
   ]);
   const u = (path: string, mod?: Date, freq = "daily") =>
     `<url><loc>${esc(SITE_URL + href(lang, path))}</loc>${mod ? `<lastmod>${mod.toISOString().slice(0, 10)}</lastmod>` : ""}<changefreq>${freq}</changefreq></url>`;
   const urls = [
-    u("/"), u("/catalog"), u("/catalog?kind=movie"), u("/charts"), u("/calendar"), u("/tv-program", undefined, "daily"), u("/pick", undefined, "weekly"),
+    u("/"), u("/catalog"), u("/catalog?kind=movie"), u("/charts"), u("/calendar"), u("/tv-program", undefined, "daily"), u("/pick", undefined, "weekly"), u("/sagas", undefined, "weekly"),
+    ...sagas.map((s) => u(sagaPath(s), undefined, "weekly")),
     u("/platforms"), ...provs.map((p) => u(`/platform/${p.slug}`)), u("/about", undefined, "monthly"),
     ...charts.map((k) => u(`/charts/${k}`)),
     ...titles.map((t) => u(`/${t.kind}/${t.tmdb_id}-${t.slug}`, t.synced_at)),

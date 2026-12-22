@@ -2,16 +2,17 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { useI18n } from "./I18n";
-import { toast } from "./toast";
+import { toast, watchedDone } from "./toast";
 import { Bookmark, Check, EyeOff } from "./icons";
 
 async function post(path: string, body: object) {
   const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => null);
+  if (r?.ok && path === "/api/watched") void watchedDone(r);
   return !!r?.ok;
 }
 
 /** Chcem vidieť, Nezaujíma ma a (pri filme) Videl som. */
-export default function TitleActions({ titleId, kind, want, hidden, seen, only }: { titleId: number; kind: "tv" | "movie"; want: boolean; hidden: boolean; seen: boolean; only?: "want" }) {
+export default function TitleActions({ titleId, kind, want, hidden, seen, only, children }: { titleId: number; kind: "tv" | "movie"; want: boolean; hidden: boolean; seen: boolean; only?: "want"; children?: React.ReactNode }) {
   const { d } = useI18n();
   const [w, setW] = useState(want);
   const [h, setH] = useState(hidden);
@@ -37,7 +38,7 @@ export default function TitleActions({ titleId, kind, want, hidden, seen, only }
   }
 
   if (only === "want")
-    return <div className="actions"><button className={`btn soft${w ? " on" : ""}`} aria-pressed={w} onClick={toggleWant}><Bookmark on={w} />{w ? d.want.on : d.want.add}</button></div>;
+    return <div className="actions"><button className={`btn soft${w ? " on" : ""}`} aria-pressed={w} onClick={toggleWant}><Bookmark on={w} />{w ? d.want.on : d.want.add}</button>{children}</div>;
   return (
     <div className="actions">
       <button className={`btn soft${w ? " on" : ""}`} aria-pressed={w} onClick={toggleWant}><Bookmark on={w} />{w ? d.want.on : d.want.add}</button>

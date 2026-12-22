@@ -308,6 +308,13 @@ Na výber je **Celý svet**, krajiny jazykov (SK, CZ, GB, PL, HU, DE), **USA** a
 
 Katalóg sa navyše **postupne dopĺňa**: každú noc pribudne `SYNC_BACKFILL_PAGES` ďalších strán (predvolene 20, t. j. až 400 titulov) pre každú krajinu jazyka a typ, až kým nemáme celú ponuku platforiem (TMDB vráti najviac 500 strán). Tituly mimo top zoznamu sa obnovujú raz za `SYNC_REFRESH_DAYS` dní (predvolene 3), pokračujúce a sledované seriály každú noc.
 
+
+## Série, spoločné playlisty a album
+
+- **Série** (`/sagas`, `/saga/…`): bežné filmové série prichádzajú z kolekcií TMDB samy, veľké svety (Marvel, Star Wars…) sú ručne v `app/src/lib/worlds.ts` v poradí podľa deja. Robot tabuľku `sagas` prestaví pri štarte a každú noc a doplní najviac `SYNC_SAGA_PARTS` chýbajúcich dielov (predvolene 300, `0` = vypnuté).
+- **Spoločné playlisty** (`/playlists`, `/playlist/…`): prístup má len člen, pozvánka je kód. Id zariadenia sa nikdy neposiela iným členom, lebo slúži ako prihlásenie.
+- **Album** (`/album`): vzácnosť karty počíta robot z počtu hlasov na TMDB a IMDb (`app/src/lib/album.ts`).
+
 ## TV program
 
 Sekcia **TV program** (`/tv-program`), dlaždica „Najlepšie filmy v TV dnes“ na domovskej stránke a riadok „V televízii“ pri titule. Je len pre **Slovensko a Česko**. V iných krajinách sa sekcia ani odkaz neukazujú.

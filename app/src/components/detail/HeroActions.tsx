@@ -2,12 +2,13 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { useI18n } from "../I18n";
-import { toast } from "../toast";
+import { toast, watchedDone } from "../toast";
 import { Check, EyeOff, Heart, Share } from "../icons";
 import FollowButton from "../FollowButton";
 
 async function post(path: string, body: object) {
   const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => null);
+  if (r?.ok && path === "/api/watched") void watchedDone(r);
   return !!r?.ok;
 }
 

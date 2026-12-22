@@ -25,7 +25,7 @@ export default function TogetherView({ data, lang, d, ctx, h }: ScreenProps<Toge
       </div>
     );
   }
-  const { t, code, kind, pair, matches, fol, me, friend, plats, meA, both, one, rest, forYou, fname, byId, shared } = data;
+  const { t, code, kind, matches, fol, me, friend, plats, meA, both, one, rest, forYou, fname, byId, shared } = data;
 
   const wMe = (m: { wa: boolean; wb: boolean }) => (meA ? m.wa : m.wb);
   const wFr = (m: { wa: boolean; wb: boolean }) => (meA ? m.wb : m.wa);

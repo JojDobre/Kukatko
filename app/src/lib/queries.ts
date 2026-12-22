@@ -24,7 +24,7 @@ export type TitleFull = {
   imdb_id: string | null; imdb_rating: number | null; rt_rating: number | null; user_avg: number | null; user_count: number;
   score: number | null; seasons_synced_at: Date | null;
   crew: CrewMember[]; videos: Video[]; collection: (Collection & { parts_at?: string }) | { id: number; name: string; parts?: undefined } | null;
-  ext_reviews: ExtReview[]; recs: number[]; popularity: number;
+  ext_reviews: ExtReview[]; recs: number[]; popularity: number; rarity: string | null;
 };
 
 /** Texty titulu v jazyku (s náhradou angličtinou a originálom). */
@@ -258,7 +258,7 @@ export async function myRating(deviceId: string | null, titleId: number) {
   return { value: r?.value ?? null, auto: r?.value == null && r?.n ? { value: r.avg!, n: r.n } : null };
 }
 
-export type Prefs = { episodes: boolean; seasons: boolean; availability: boolean; reminder: boolean };
+export type Prefs = { episodes: boolean; seasons: boolean; availability: boolean; reminder: boolean; playlists?: boolean };
 export const DEFAULT_PREFS: Prefs = { episodes: true, seasons: true, availability: true, reminder: true };
 
 export async function deviceInfo(deviceId: string | null) {

@@ -9,6 +9,7 @@ import MarkWatched from "@/components/home/MarkWatched";
 import WatchManage from "@/components/watch/WatchManage";
 import IcalRow from "@/components/watch/IcalRow";
 import { Arrow, Chart, Dice, EyeOff, Pencil, Play, Users } from "@/components/icons";
+import FunLinks from "@/components/FunLinks";
 import type { WatchlistData } from "./watchlist.load";
 import type { ScreenProps } from "./types";
 
@@ -29,6 +30,7 @@ export default function WatchlistView({ data, lang, d, ctx, h }: ScreenProps<Wat
           <div className="sh"><h2>{w.startWith}</h2></div>
           <div className="posters">{rec.map((s) => <Poster key={s.id} s={s} lang={lang} followed={false} />)}</div>
         </section>
+        <section className="tile w4 wl-acts"><FunLinks lang={lang} /></section>
         {sheet}
       </div>
     );
@@ -164,6 +166,7 @@ export default function WatchlistView({ data, lang, d, ctx, h }: ScreenProps<Wat
       </Link>
 
       <section className="tile w4 wl-acts">
+        <FunLinks lang={lang} />
         <Link href={h("/together")} className="wl-act">
           <span className="wl-aic" style={{ ["--c" as string]: "#5B2BE0" }}><Users /></span>
           <span className="wl-tt"><b>{w.togetherTitle}</b><small>{w.togetherSub}</small></span>

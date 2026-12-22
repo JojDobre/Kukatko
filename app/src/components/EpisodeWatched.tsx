@@ -2,7 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { useI18n } from "./I18n";
-import { toast } from "./toast";
+import { toast, watchedDone } from "./toast";
 import { Check } from "./icons";
 
 /** Tlačidlo „Pozreté“ na stránke epizódy. */
@@ -16,6 +16,7 @@ export default function EpisodeWatched({ titleId, season, episode, initial, disa
     setOn(next);
     const r = await fetch("/api/watched", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ titleId, season, episode, on: next }) }).catch(() => null);
     if (!r?.ok) { setOn(!next); return toast(d.follow.saveError); }
+    void watchedDone(r);
     start(() => router.refresh());
   }
   if (variant === "glass")

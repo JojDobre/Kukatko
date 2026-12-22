@@ -29,7 +29,8 @@ export function proxy(req: NextRequest) {
   // Natívna appka volá API z iného pôvodu (https://localhost). Svoje cookies (zariadenie, jazyk,
   // krajina, platformy) posiela v hlavičke x-app-cookies, lebo prehliadač cookies inej domény neposiela.
   const origin = req.headers.get("origin");
-  const app = !!origin && APP_ORIGIN.test(origin) && pathname.startsWith("/api/");
+  // Web spustený lokálne má tiež pôvod localhost, ale rovnaký ako server: to appka nie je.
+  const app = !!origin && APP_ORIGIN.test(origin) && new URL(origin).host !== req.headers.get("host") && pathname.startsWith("/api/");
   if (app) {
     const cors = (res: NextResponse) => {
       res.headers.set("Access-Control-Allow-Origin", origin!);
