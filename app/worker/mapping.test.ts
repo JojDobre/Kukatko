@@ -153,3 +153,9 @@ test("herci seriálu zo všetkých sérií (aggregate_credits)", async () => {
   assert.deepEqual(cast.map((c) => [c.id, c.character]), [[3, "Walter White"], [2, "Hosť"]]);
   assert.equal(mapCast({ credits: { cast: Array.from({ length: 60 }, (_, i) => ({ id: i, name: "x", order: i })) } }).length, 40);
 });
+
+test("náhradné názvy epizód (dátum, „Episode 3“) sa neukazujú", async () => {
+  const { epName } = await import("../src/lib/format");
+  for (const n of ["Tuesday, December 22, 2026", "December 22, 2026", "Episode 51", "Epizóda 3", "2026-12-22", "TBA"]) assert.equal(epName(n), null, n);
+  for (const n of ["Pilot", "Ozymandias", "1984", "December"]) assert.equal(epName(n), n);
+});

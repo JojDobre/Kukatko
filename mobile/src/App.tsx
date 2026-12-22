@@ -10,6 +10,7 @@ import { I18nProvider } from "@/components/I18n";
 import { dict } from "@/lib/i18n";
 import { ALL_LOCALES, DEFAULT_LANG, LANGS, href, isLang, type Lang } from "@/lib/locales";
 import { SITE } from "@/lib/site";
+import { Film, Home, Search } from "@/components/icons";
 import { useScreen, useShell, loadPage } from "./data";
 
 import { VIEWS } from "./views";
@@ -23,7 +24,33 @@ export function langOf(pathname: string): Lang {
 const LANG_LIST = LANGS.map((code) => ({ code, name: ALL_LOCALES[code].name }));
 
 function Spinner() {
-  return <div className="nav-spin" role="progressbar" aria-busy="true" style={{ position: "relative", minHeight: "50vh" }}><i /></div>;
+  return <div className="nav-spin" role="progressbar" aria-busy="true" style={{ position: "relative", minHeight: "calc(100dvh - 140px)" }}><i /></div>;
+}
+
+/** Neexistujúca stránka: rovnaká ako na webe (vyhľadávanie, domov, katalóg). */
+function NotFound({ lang }: { lang: Lang }) {
+  const n = dict(lang).notFound;
+  const nav = useNavigate();
+  return (
+    <div className="bento">
+      <div className="tile w4 nf">
+        <b className="nf-404" aria-hidden="true">404</b>
+        <h1>{n.title}</h1>
+        <p className="muted">{n.text}</p>
+        <form className="search nf-search" role="search" onSubmit={(e) => {
+          e.preventDefault();
+          const q = String(new FormData(e.currentTarget).get("q") ?? "").trim();
+          void nav(href(lang, q ? `/search?q=${encodeURIComponent(q)}` : "/search"));
+        }}>
+          <Search /><input name="q" type="search" enterKeyHint="search" placeholder={n.searchPh} aria-label={n.searchPh} />
+        </form>
+        <div className="nf-acts">
+          <Link className="btn soft" href={href(lang, "/")}><Home />{n.home}</Link>
+          <Link className="btn soft" href={href(lang, "/catalog")}><Film />{n.catalog}</Link>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 /** Jedna obrazovka: dáta zo servera (alebo z cache) + vzhľad z webu. */
@@ -50,14 +77,7 @@ function Screen({ path, lang }: { path: string; lang: Lang }) {
     );
   }
   const View = VIEWS[shown.screen];
-  if (!View || shown.status === 404) {
-    return (
-      <section className="tile w4">
-        <h1 style={{ fontSize: 26 }}>404</h1>
-        <p><Link href={href(lang, "/")}>{SITE}</Link></p>
-      </section>
-    );
-  }
+  if (!View || shown.status === 404) return <NotFound lang={lang} />;
   // Rovnaká štruktúra počas načítavania aj po ňom: React obrazovku nevymení (pole hľadania nestratí
   // kurzor ani klávesnicu), len sa jej pridá trieda a koliesko.
   return (

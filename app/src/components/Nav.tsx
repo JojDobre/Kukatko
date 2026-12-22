@@ -78,7 +78,12 @@ export function TabBar() {
     addEventListener("wheel", stop, { once: true, passive: true });
     return () => { stop(); removeEventListener("touchstart", stop); removeEventListener("wheel", stop); };
   }, [path]);
-  const active = pending ?? items.find((i) => isActive(path, i.href, home))?.href ?? null;
+  // Na stránke mimo kariet (detail titulu, herec…) ostane zvýraznená karta, z ktorej si prišiel,
+  // ako v natívnych appkách. Bublina tak pri otvorení detailu nezmizne a ikony neposkakujú.
+  const match = items.find((i) => isActive(path, i.href, home))?.href ?? null;
+  const lastTab = useRef<string | null>(match);
+  if (match) lastTab.current = match;
+  const active = pending ?? match ?? lastTab.current;
   const nav = useRef<HTMLElement>(null);
   const pill = useRef<HTMLSpanElement>(null);
   // Bublina plynule sleduje aktívnu položku aj počas toho, ako sa položka rozširuje o popis.

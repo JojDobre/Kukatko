@@ -34,5 +34,7 @@ export default defineConfig({
     "process.env.NODE_ENV": JSON.stringify(process.env.NODE_ENV ?? "production"),
   },
   server: { port: 5173, fs: { allow: [here(".."), here("../app")] } },
-  build: { outDir: "dist", target: "es2022", sourcemap: false, chunkSizeWarningLimit: 2000 },
+  // Minifikátor CSS z dvojice „backdrop-filter“ + „-webkit-backdrop-filter“ nechá len tú poslednú,
+  // preto je v globals.css štandardná vždy druhá (Android WebView pozná len ju).
+  build: { outDir: "dist", target: "es2022", cssTarget: ["chrome100"], sourcemap: false, chunkSizeWarningLimit: 2000 },
 });

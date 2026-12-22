@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { epName } from "@/lib/format";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 import { Check } from "./icons";
@@ -74,7 +75,7 @@ export default function Episodes({ titleId, base, eps, startSeason, today, dateF
                 {e.still_path ? <img src={`https://image.tmdb.org/t/p/w185${e.still_path}`} alt="" loading="lazy" /> : <span className="mono">{e.episode}</span>}
               </Link>
               <Link href={href} className="epname">
-                <span className="eptitle"><span className="mono muted">E{String(e.episode).padStart(2, "0")}</span> {e.name ?? `${d.title.episodes} ${e.episode}`}</span>
+                <span className="eptitle"><span className="mono muted">E{String(e.episode).padStart(2, "0")}</span> {epName(e.name) ?? `${d.title.episodes} ${e.episode}`}</span>
                 <small className="mono">{e.air_date ? dateFmt[e.air_date] ?? e.air_date : "–"}{up ? ` · ${w.notAired}` : ""}</small>
               </Link>
               {e.score != null && <span className="epscore mono" style={{ color: tone(e.score) }}>{e.score}</span>}
