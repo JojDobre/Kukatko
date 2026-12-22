@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 import { Check } from "./icons";
 import { useI18n } from "./I18n";
-import { toast } from "./toast";
+import { toast, watchedDone } from "./toast";
 
 export type EpRow = { season: number; episode: number; name: string | null; air_date: string | null; watched: boolean; still_path: string | null; score: number | null };
 
@@ -38,6 +38,7 @@ export default function Episodes({ titleId, base, eps, startSeason, today, dateF
     setState(nextState);
     const r = await fetch("/api/watched", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ titleId, ...body }) }).catch(() => null);
     if (!r?.ok) { setState(prev); toast(d.follow.saveError); return; }
+    void watchedDone(r);
     start(() => router.refresh());
   }
   const toggle = (e: EpRow) => {

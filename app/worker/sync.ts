@@ -1,8 +1,11 @@
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { sql } from "../src/lib/db";
-import { discoverPage, type Kind } from "../src/lib/tmdb";
+import { discoverPage, tmdbConfigured, type Kind } from "../src/lib/tmdb";
 import { omdbByImdbId } from "../src/lib/omdb";
+import { fixPlaylists } from "../src/lib/playlists";
+import { buildSagas, missingParts } from "../src/lib/sagas";
+import { computeRarity } from "../src/lib/album";
 import { todayISO } from "../src/lib/format";
 import { COUNTRIES, MAIN_REGIONS } from "../src/lib/locales";
 import { log, markRemoved, pool, syncAllSeasons, syncGenres, syncTitle } from "../src/lib/sync";
@@ -164,4 +167,20 @@ export async function cleanup() {
   await sql`DELETE FROM devices d WHERE last_seen < now() - interval '400 days'
     AND NOT EXISTS (SELECT 1 FROM follows f WHERE f.device_id = d.id)
     AND (premium_until IS NULL OR premium_until < now())`;
+  await fixPlaylists();
+}
+
+/** Série a vzácnosť kariet. Chýbajúce diely sérií postupne doplní do katalógu (SYNC_SAGA_PARTS za noc). */
+export async function syncSagas(download = true) {
+  let n = await buildSagas();
+  const limit = Number(process.env.SYNC_SAGA_PARTS ?? 300);
+  if (download && tmdbConfigured() && limit > 0) {
+    const miss = await missingParts(limit);
+    if (miss.length) {
+      await syncMany(miss.map((x) => ({ kind: x.kind, id: x.tmdb_id })), "Chýbajúce diely sérií");
+      n = await buildSagas();
+    }
+  }
+  const r = await computeRarity();
+  log(`Série: ${n}, zmenená vzácnosť kariet: ${r}`);
 }

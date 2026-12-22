@@ -5,7 +5,7 @@ import { toast } from "./toast";
 import { useI18n } from "./I18n";
 import { currentSubscription, disablePush, enablePush, pushSupported } from "./push-client";
 
-type Prefs = { episodes: boolean; seasons: boolean; availability: boolean; reminder: boolean };
+type Prefs = { episodes: boolean; seasons: boolean; availability: boolean; reminder: boolean; playlists?: boolean };
 
 export default function Settings({ initial, premium, premiumEnabled, part = "all" }: { initial: Prefs; premium: boolean; premiumEnabled: boolean; part?: "all" | "notify" | "theme" }) {
   const { d } = useI18n();
@@ -68,6 +68,7 @@ export default function Settings({ initial, premium, premiumEnabled, part = "all
         {row("pEp", p.episodes, p.episodesHint, prefs.episodes, (v) => savePref("episodes", v))}
         {row("pSeason", p.seasons, p.seasonsHint, prefs.seasons, (v) => savePref("seasons", v))}
         {row("pAvail", p.availability, p.availabilityHint, prefs.availability, (v) => savePref("availability", v))}
+        {row("pPl", d.pl.notify, d.pl.notifyHint, prefs.playlists !== false, (v) => savePref("playlists", v))}
         {premiumEnabled && row("pRem", p.reminder, premium ? p.reminderHint : `${p.reminderHint} (${p.premiumOnly})`, premium && prefs.reminder, (v) => savePref("reminder", v), !premium)}
       </div>}
       {part !== "notify" && <div className="tile w2 set">

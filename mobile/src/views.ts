@@ -20,6 +20,11 @@ import AboutView from "@/screens/about";
 import TitleView from "@/screens/title";
 import SimilarView from "@/screens/similar";
 import EpisodeView from "@/screens/episode";
+import SagasView from "@/screens/sagas";
+import SagaView from "@/screens/saga";
+import PlaylistsView from "@/screens/playlists";
+import PlaylistView from "@/screens/playlist";
+import AlbumView from "@/screens/album";
 
 /** Obrazovky appky podľa názvu, ktorý vráti server (/api/app/page). */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -44,4 +49,9 @@ export const VIEWS: Record<string, ComponentType<ScreenProps<any>>> = {
   title: TitleView,
   similar: SimilarView,
   episode: EpisodeView,
+  sagas: SagasView,
+  saga: SagaView,
+  playlists: PlaylistsView,
+  playlist: PlaylistView,
+  album: AlbumView,
 };

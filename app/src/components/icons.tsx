@@ -85,3 +85,8 @@ export const Heart = () => <I d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3
 export const Brain = () => <I d="M12 5a3 3 0 0 0-5.8 1A3 3 0 0 0 4 11a3 3 0 0 0 1.5 5A3.5 3.5 0 0 0 12 18zM12 5a3 3 0 0 1 5.8 1A3 3 0 0 1 20 11a3 3 0 0 1-1.5 5A3.5 3.5 0 0 1 12 18zM12 5v15" />;
 export const Clock = () => <I d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2" />;
 export const Back = () => <I d="M15 5l-7 7 7 7" />;
+export const Plus = () => <I d="M12 5v14M5 12h14" size={18} />;
+export const ListPlus = () => <I d="M4 6h12M4 12h8M4 18h8M18 12v8M14 16h8" size={18} />;
+export const Up = () => <I d="M6 15l6-6 6 6" size={18} />;
+export const Cards = () => <I d="M9 4h10v14H9zM9 7l-5 1.5L7.5 20l5-1.5" />;
+export const Layers = () => <I d="M12 3l9 5-9 5-9-5zM3 12.5l9 5 9-5M3 17l9 5 9-5" />;

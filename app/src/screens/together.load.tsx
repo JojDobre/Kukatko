@@ -49,6 +49,7 @@ export async function loadTogether({ lang, d, ctx, h }: ScreenBase, params: Rout
   const provNames = new Map<number, string>();
   for (const m of matches) for (const p of m.providers) provNames.set(p.id, p.name);
   const shared = (plats.both.length ? plats.both : plats.all).map((id) => provNames.get(id)).filter((x): x is string => !!x);
-  return { early: false as const, t, code, kind, pair, matches, fol, me, friend, plats, meA, both, one, rest, forYou, fname, byId, shared };
+  // `pair` (id zariadení) sa von nesmie dostať: id zariadenia je zároveň prihlásenie.
+  return { early: false as const, t, code, kind, matches, fol, me, friend, plats, meA, both, one, rest, forYou, fname, byId, shared };
 }
 export type TogetherData = Awaited<ReturnType<typeof loadTogether>>;

@@ -13,6 +13,7 @@ import PlayPremium from "@/components/profile/PlayPremium";
 import Logout from "@/components/profile/Logout";
 import DeleteData from "@/components/profile/DeleteData";
 import { Bell, Calendar, Download, Globe, GoogleG, Info, Langs, Logout as LogoutIc, Moon, Trash, Qr, Sync, Tv, User } from "@/components/icons";
+import { Cards, Layers, ListPlus } from "@/components/icons";
 import type { ProfileData } from "./profile.load";
 import type { ScreenProps } from "./types";
 
@@ -64,6 +65,12 @@ export default function ProfileView({ data, lang, d, ctx, h }: ScreenProps<Profi
           manageUrl={g.manage} />
       )}
 
+      <section className="tile w4 pf-list">
+        <ProfileRow icon={<Cards />} color="#B7791F" title={d.album.title} value={counts.cards || null} href={h("/album")} />
+        <ProfileRow icon={<ListPlus />} color="#FF5A1F" title={d.pl.title} value={counts.playlists || null} href={h("/playlists")} />
+        <ProfileRow icon={<Layers />} color="#1399C6" title={d.saga.title} href={h("/sagas")} />
+      </section>
+
       <h2 className="pf-gt w4">{a.gContent}</h2>
       <section className="tile w4 pf-list">
         <ProfileRow icon={<Globe />} color="#1399C6" title={p.region} value={regionName(ctx.region, lang)}>{regionUi}</ProfileRow>
@@ -91,7 +98,7 @@ export default function ProfileView({ data, lang, d, ctx, h }: ScreenProps<Profi
       <section className="tile w4 pf-list">
         <ProfileRow icon={<Qr />} color="#3A3A3C" title={p.transfer} initialOpen={!!sp.code}><Transfer initialCode={sp.code} /></ProfileRow>
         <ProfileRow icon={<Calendar />} color="#1A3FA0" title={d.ical.title}><IcalBox /></ProfileRow>
-        <ProfileRow icon={<Download />} color="#9B2C55" title={d.importer.title}><ImportBox /></ProfileRow>
+        <ProfileRow icon={<Download />} color="#9B2C55" title={d.importer.title} initialOpen={sp.import === "1"}><ImportBox /></ProfileRow>
       </section>
 
       <section className="tile w4 pf-list">

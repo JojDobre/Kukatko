@@ -9,6 +9,7 @@ import FollowButton from "@/components/FollowButton";
 import { hue, img, tone } from "@/lib/format";
 import { platformStyle } from "@/lib/platforms";
 import { titleHref } from "@/lib/links";
+import { Layers } from "@/components/icons";
 import type { CatalogData } from "./catalog.load";
 import type { ScreenProps } from "./types";
 
@@ -27,7 +28,7 @@ export default function CatalogView({ data, lang, d, ctx, h }: ScreenProps<Catal
       <div className="tile w4 cat2">
         <div className="cat2-head">
           <h1>{d.catalog.title}<small>{total}</small></h1>
-          <ViewToggle state={state} />
+          <span className="cat2-r"><Link className="btn soft" href={h("/sagas")}><Layers />{d.saga.title}</Link><ViewToggle state={state} /></span>
         </div>
         <Filters state={state} sorts={Object.keys(SORTS)} providers={provs} selected={mine} region={ctx.region} genres={genres} languages={langs} />
         {!rows.length ? <div className="empty">{d.catalog.empty}</div> : view === "grid" ? (

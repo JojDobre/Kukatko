@@ -67,8 +67,9 @@ export function seasonDetails(id: number, season: number, lang: Lang) {
 }
 
 export function collectionDetails(id: number) {
-  return tmdb<{ id: number; name: string; parts: { id: number; title: string; release_date?: string; poster_path?: string | null }[] }>(
-    `/collection/${id}`, { language: "en-US" });
+  return tmdb<{ id: number; name: string; parts: { id: number; title: string; release_date?: string; poster_path?: string | null }[];
+    translations?: { translations: { iso_639_1: string; data: { title?: string } }[] } }>(
+    `/collection/${id}`, { language: "en-US", append_to_response: "translations" });
 }
 
 export function genreList(kind: Kind, lang: Lang) {

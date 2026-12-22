@@ -44,10 +44,12 @@ export async function loginWithGoogle(u: GoogleUser, deviceId: string, browser: 
 
 /** Počty do karty profilu. */
 export async function deviceCounts(deviceId: string | null) {
-  if (!deviceId) return { follows: 0, want: 0, ratings: 0 };
-  const [r] = await sql<{ follows: number; want: number; ratings: number }[]>`SELECT
+  if (!deviceId) return { follows: 0, want: 0, ratings: 0, cards: 0, playlists: 0 };
+  const [r] = await sql<{ follows: number; want: number; ratings: number; cards: number; playlists: number }[]>`SELECT
     (SELECT count(*)::int FROM follows WHERE device_id = ${deviceId}) AS follows,
     (SELECT count(*)::int FROM want WHERE device_id = ${deviceId}) AS want,
-    (SELECT count(*)::int FROM ratings WHERE device_id = ${deviceId}) AS ratings`;
+    (SELECT count(*)::int FROM ratings WHERE device_id = ${deviceId}) AS ratings,
+    (SELECT count(*)::int FROM album_cards WHERE device_id = ${deviceId}) AS cards,
+    (SELECT count(*)::int FROM playlist_members WHERE device_id = ${deviceId}) AS playlists`;
   return r;
 }

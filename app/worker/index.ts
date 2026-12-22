@@ -1,6 +1,7 @@
 /**
  * Robot, ktorý beží stále (v Dockeri ako služba `worker`):
  *  - každú noc o 03:15 stiahne seriály a filmy z TMDB a hodnotenia z OMDb,
+ *    a prepočíta série (lib/sagas.ts) a vzácnosť kariet v albume (lib/album.ts),
  *  - každú hodinu obnoví seriály s práve vychádzajúcou epizódou a pošle upozornenia,
  *  - každých 6 hodín stiahne TV program (ak je nastavený TV_XMLTV_*),
  *  - každé ráno skontroluje predplatné z Google Play (obnovenie, zrušenie).
@@ -8,7 +9,7 @@
  */
 import cron from "node-cron";
 import { sql } from "../src/lib/db";
-import { cleanup, fullSync, hourlySync, migrate } from "./sync";
+import { cleanup, fullSync, hourlySync, migrate, syncSagas } from "./sync";
 import { sendNotifications } from "./notify";
 import { importTv, tvConfigured } from "./tv";
 import { snapshotCharts } from "../src/lib/chartdata";
@@ -54,7 +55,7 @@ async function main() {
     }
   }
 
-  cron.schedule("15 3 * * *", () => run("Nočná synchronizácia", async () => { const r = await fullSync(); await canonicalizeStored(); await cleanup(); await snapshotCharts(REGIONS); return r; }, process.env.HC_NIGHTLY_URL), { timezone: TZ });
+  cron.schedule("15 3 * * *", () => run("Nočná synchronizácia", async () => { const r = await fullSync(); await canonicalizeStored(); await syncSagas(); await cleanup(); await snapshotCharts(REGIONS); return r; }, process.env.HC_NIGHTLY_URL), { timezone: TZ });
   cron.schedule("5 * * * *", () => run("Hodinová obnova", async () => { await hourlySync(); await sendNotifications(); }, process.env.HC_HOURLY_URL), { timezone: TZ });
 
   if (playEnabled()) cron.schedule("25 6 * * *", () => run("Predplatné Google Play", refreshPlaySubscriptions), { timezone: TZ });
@@ -73,6 +74,7 @@ async function main() {
     if (n === 0) await run("TV program (prvý import)", importTv, process.env.HC_TV_URL);
   }
   if (count > 0) await run("Zlúčenie variantov platforiem", canonicalizeStored);
+  if (count > 0) await run("Série a vzácnosť kariet", syncSagas);
   log(`Robot beží (časové pásmo ${TZ})`);
 }
 

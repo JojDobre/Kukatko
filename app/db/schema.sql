@@ -420,3 +420,66 @@ CREATE INDEX IF NOT EXISTS titles_search_cast_idx ON titles USING gin (search_ca
 -- v10: reklamy. Kde sa odporúčaný box zobrazí: tile = dlaždica na Domove,
 -- sheet = panel zospodu pri prechode medzi stránkami, poster = sponzorovaný plagát v katalógu.
 ALTER TABLE promos ADD COLUMN IF NOT EXISTS placement text NOT NULL DEFAULT 'tile';
+
+-- v11: série, zdieľané playlisty a zberateľský album.
+-- Séria = veľký svet (lib/worlds.ts, id = kľúč) alebo filmová kolekcia z TMDB (id = číslo). Prepočítava robot.
+CREATE TABLE IF NOT EXISTS sagas (
+  id         text PRIMARY KEY,
+  world      boolean NOT NULL DEFAULT false,
+  name       text NOT NULL,
+  names      jsonb NOT NULL DEFAULT '{}',         -- {"sk": "…"} z TMDB
+  slug       text NOT NULL,
+  parts      jsonb NOT NULL,                      -- [{kind, tmdb_id, name, date, year, poster_path}] v poradí podľa deja (kolekcia: podľa vydania)
+  keys       text[] NOT NULL,                     -- ["movie:11", "tv:4194"] na vyhľadanie série podľa titulu
+  search     text NOT NULL DEFAULT '',
+  popularity real NOT NULL DEFAULT 0,
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS sagas_keys_idx ON sagas USING gin (keys);
+CREATE INDEX IF NOT EXISTS sagas_pop_idx  ON sagas (popularity DESC);
+
+-- Zdieľané playlisty. Pozvánka = code; vlastník je člen s rolou owner.
+CREATE TABLE IF NOT EXISTS playlists (
+  id          serial PRIMARY KEY,
+  code        text NOT NULL UNIQUE,
+  name        text NOT NULL,
+  members_add boolean NOT NULL DEFAULT true,      -- môžu pridávať aj ostatní členovia?
+  created_at  timestamptz NOT NULL DEFAULT now(),
+  updated_at  timestamptz NOT NULL DEFAULT now()
+);
+-- device_id je prihlasovací údaj, von (do prehliadača iných členov) ide vždy len id člena.
+CREATE TABLE IF NOT EXISTS playlist_members (
+  id          serial PRIMARY KEY,
+  playlist_id integer NOT NULL REFERENCES playlists(id) ON DELETE CASCADE,
+  device_id   uuid    NOT NULL REFERENCES devices(id)   ON DELETE CASCADE,
+  role        text    NOT NULL DEFAULT 'member' CHECK (role IN ('owner', 'member')),
+  name        text    NOT NULL,
+  joined_at   timestamptz NOT NULL DEFAULT now(),
+  notified_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (playlist_id, device_id)
+);
+CREATE INDEX IF NOT EXISTS playlist_members_device_idx ON playlist_members (device_id);
+CREATE TABLE IF NOT EXISTS playlist_items (
+  playlist_id integer NOT NULL REFERENCES playlists(id) ON DELETE CASCADE,
+  title_id    integer NOT NULL REFERENCES titles(id)    ON DELETE CASCADE,
+  added_by    integer REFERENCES playlist_members(id)   ON DELETE SET NULL,
+  created_at  timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (playlist_id, title_id)
+);
+CREATE TABLE IF NOT EXISTS playlist_votes (
+  playlist_id integer NOT NULL,
+  title_id    integer NOT NULL,
+  member_id   integer NOT NULL REFERENCES playlist_members(id) ON DELETE CASCADE,
+  PRIMARY KEY (playlist_id, title_id, member_id),
+  FOREIGN KEY (playlist_id, title_id) REFERENCES playlist_items(playlist_id, title_id) ON DELETE CASCADE
+);
+
+-- Zberateľský album: vzácnosť karty počíta robot z hlasov na IMDb a TMDB (lib/album.ts).
+ALTER TABLE titles ADD COLUMN IF NOT EXISTS rarity text;   -- common | uncommon | rare | legendary | premiere
+CREATE INDEX IF NOT EXISTS titles_rarity_idx ON titles (rarity) WHERE rarity = 'legendary';
+CREATE TABLE IF NOT EXISTS album_cards (
+  device_id uuid    NOT NULL REFERENCES devices(id) ON DELETE CASCADE,
+  title_id  integer NOT NULL REFERENCES titles(id)  ON DELETE CASCADE,
+  earned_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (device_id, title_id)
+);
