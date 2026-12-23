@@ -4,7 +4,9 @@ import type { Dict } from "@/lib/i18n/sk";
 import { fmt, plural } from "@/lib/i18n";
 import type { Lang } from "@/lib/locales";
 
-type Ctx = { lang: Lang; d: Dict; defaultLang: Lang; langs: { code: Lang; name: string }[] };
+type Ctx = { lang: Lang; d: Dict; defaultLang: Lang; langs: { code: Lang; name: string }[];
+  /** Len appka: prepne jazyk bez nového načítania. Na webe chýba, tam je to obyčajný odkaz. */
+  switchTo?: (url: string) => void };
 const I18nCtx = createContext<Ctx | null>(null);
 
 export function I18nProvider({ value, children }: { value: Ctx; children: React.ReactNode }) {

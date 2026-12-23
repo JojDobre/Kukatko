@@ -153,6 +153,8 @@ export function loadShell(lang: string) {
   }).catch(() => {}).finally(() => { shellBusy = false; shellAt = Date.now(); emit(); });
   return shellP;
 }
+/** Po zmene jazyka: okolie (krajina, menu, sprievodca) sa načíta znova. */
+export const refreshShell = () => { shellAt = 0; shellP = null; };
 export function useShell(lang: string) {
   useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f); }, () => version);
   if (!shell) {

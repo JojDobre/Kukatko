@@ -11,7 +11,9 @@ const web = (p: string) => here(`../app/src/${p}`);
  */
 export default defineConfig({
   plugins: [react()],
-  base: "./",
+  // Absolútne cesty: appka sa môže načítať nanovo aj z adresy /en/profile (odhlásenie, prenos zariadenia…).
+  // Relatívne by sa súbory hľadali v /en/assets/ a ostala by prázdna obrazovka.
+  base: "/",
   resolve: {
     alias: [
       { find: /^(?:@\/components\/|\.\/)push-client$/, replacement: here("src/native/push-client.ts") },

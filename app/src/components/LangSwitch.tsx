@@ -6,7 +6,7 @@ import { useI18n } from "./I18n";
 
 /** Prepínač jazyka. Každý jazyk je napísaný po svojom (Slovenčina, Čeština, Deutsch…). */
 export default function LangSwitch() {
-  const { lang, langs, defaultLang, d } = useI18n();
+  const { lang, langs, defaultLang, d, switchTo } = useI18n();
   const [open, setOpen] = useState(false);
   const path = usePathname();
   const box = useRef<HTMLDivElement>(null);
@@ -34,7 +34,9 @@ export default function LangSwitch() {
             <a key={l.code} role="menuitemradio" aria-checked={l.code === lang} href={to(l.code)} hrefLang={l.code} lang={l.code}
               onClick={(e) => {
                 document.cookie = `lang=${l.code}; path=/; max-age=31536000; samesite=lax`;
-                e.currentTarget.href = to(l.code) + location.search; // zachová filtre v adrese
+                const url = to(l.code) + location.search; // zachová filtre v adrese
+                e.currentTarget.href = url;
+                if (switchTo) { e.preventDefault(); setOpen(false); if (l.code !== lang) switchTo(url); }
               }}>
               <span>{l.name}</span><span className="ck">{l.code === lang && <Check />}</span>
             </a>

@@ -11,7 +11,7 @@ import { dict } from "@/lib/i18n";
 import { ALL_LOCALES, DEFAULT_LANG, LANGS, href, isLang, type Lang } from "@/lib/locales";
 import { SITE } from "@/lib/site";
 import { Film, Home, Search } from "@/components/icons";
-import { useScreen, useShell, loadPage } from "./data";
+import { getCookie, loadPage, refreshShell, useScreen, useShell } from "./data";
 
 import { VIEWS } from "./views";
 
@@ -108,7 +108,18 @@ function Shell() {
   const d = dict(lang);
   const shell = useShell(lang);
   useScrollMemory();
-  const i18n = useMemo(() => ({ lang, d, defaultLang: DEFAULT_LANG, langs: LANG_LIST }), [lang, d]);
+  const nav = useNavigate();
+  const i18n = useMemo(() => ({
+    lang, d, defaultLang: DEFAULT_LANG, langs: LANG_LIST,
+    switchTo: (url: string) => { refreshShell(); void nav(url, { replace: true }); },
+  }), [lang, d, nav]);
+  // Návrat späť na obrazovku spred zmeny jazyka: ukážeme ju v jazyku, ktorý je zvolený teraz.
+  useLayoutEffect(() => {
+    const want = getCookie("lang");
+    if (!isLang(want) || want === lang) return;
+    const bare = lang === DEFAULT_LANG ? loc.pathname : loc.pathname.slice(lang.length + 1) || "/";
+    void nav(href(want, bare) + loc.search, { replace: true, state: loc.state });
+  }, [lang, loc, nav]);
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
   return (
     <I18nProvider value={i18n}>
