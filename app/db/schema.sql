@@ -483,3 +483,8 @@ CREATE TABLE IF NOT EXISTS album_cards (
   earned_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (device_id, title_id)
 );
+
+-- v12: štíhly index pre katalóg, rebríčky a počty. Databáza číta len jeho pár MB namiesto celej tabuľky titulov
+-- (na pomalom disku rozdiel sekúnd). Funguje naplno po VACUUM, ten robí robot po štarte a po nočnej synchronizácii.
+CREATE INDEX IF NOT EXISTS titles_slim_idx ON titles (kind, id)
+  INCLUDE (score, popularity, tmdb_votes, imdb_votes, tmdb_rating, imdb_rating, rt_rating, year, runtime, release_date, next_air_date, original_language, regions, genre_ids);

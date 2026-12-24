@@ -11,6 +11,8 @@ services:
   db:
     image: postgres:16-alpine
     restart: unless-stopped
+    # Viac pamäte pre databázu (predvolených 128 MB je pre celý katalóg málo). Na malom VPS zníž v .env.
+    command: postgres -c shared_buffers=${PG_SHARED_BUFFERS:-256MB} -c effective_cache_size=${PG_CACHE_SIZE:-1GB} -c work_mem=16MB
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-kukatko}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Nastav POSTGRES_PASSWORD v .env}
