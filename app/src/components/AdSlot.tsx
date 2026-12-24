@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { dict } from "@/lib/i18n";
 import { href, type Lang } from "@/lib/locales";
+import { playEnabled } from "@/lib/google";
 import AdIns from "./ads/AdIns";
 
 /**
@@ -30,7 +31,7 @@ export default function AdSlot({ variant, lang, hidden = false }: { variant: AdV
     <aside className={`tile w4 adt adt-${variant}`} aria-label={d.label}>
       <div className="adt-head">
         <span className="adt-label">{d.label}</span>
-        <Link href={href(lang, "/profile")} className="adt-off">{d.noAds}</Link>
+        {playEnabled() && <Link href={href(lang, "/profile")} className="adt-off">{d.noAds}</Link>}
       </div>
       <div className="adt-box">
         <AdIns client={client} slot={slot} format={layoutKey ? "fluid" : variant === "rect" ? "rectangle" : "auto"} layoutKey={layoutKey} />

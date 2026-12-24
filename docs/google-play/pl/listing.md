@@ -14,7 +14,7 @@ Seeno: gdzie oglądać seriale
 Sprawdź, gdzie obejrzeć serial lub film. Kalendarz odcinków, śledzenie i tipy.
 ```
 
-## Úplný popis (1634/4000)
+## Úplný popis (2003/4000)
 
 ```
 Seeno podpowie ci, w którym serwisie streamingowym znajdziesz serial lub film, który chcesz obejrzeć. I zadba o to, żeby nie ominął cię żaden nowy odcinek.
@@ -36,6 +36,12 @@ NIE WIESZ, CO OBEJRZEĆ?
 • Sprawdź, co wkrótce znika z serwisu
 • „Oglądajcie razem”: zaproś znajomego i znajdźcie tytuł dla was obojga
 
+WSPÓLNE PLAYLISTY I SERIE
+• Utwórz playlistę, zaproś rodzinę lub znajomych i głosujcie, co obejrzeć
+• Przy każdym tytule widzisz, kto z was ma go w swoim serwisie, a kto już go widział
+• Serie filmowe we właściwej kolejności: według premiery, a wielkie światy także według fabuły
+• Album kart: za każdy obejrzany do końca tytuł dostajesz kartę, a te słynne są rzadsze
+
 TWOJE STATYSTYKI
 • Ile godzin obejrzałeś, ulubione gatunki i serwisy
 • Czy subskrypcja się opłaca, na podstawie tego, co naprawdę w niej oglądasz
@@ -51,18 +57,18 @@ Seeno nie jest powiązane z żadnym serwisem streamingowym i niczego nie odtwarz
 Dane o filmach i serialach pochodzą z TMDB. Ten produkt korzysta z API TMDB, ale nie jest zatwierdzony ani certyfikowany przez TMDB. Dane o dostępności w serwisach pochodzą z JustWatch.
 ```
 
-## Poznámky k vydaniu (136/500)
+## Poznámky k vydaniu (216/500)
 
 Vlož do poľa *Release notes* (Play Console podľa značiek priradí text jazyku):
 
 ```
 <pl-PL>
-Pierwsze wydanie aplikacji Seeno w Google Play. Sprawdź, gdzie obejrzeć seriale i filmy, odhaczaj odcinki i nie przegap żadnej premiery.
+Nowość: wspólne playlisty z głosowaniem, serie filmowe we właściwej kolejności i album kart za obejrzane tytuły. Aplikacja została zbudowana od nowa, otwiera się szybciej i pokazuje główne ekrany także bez internetu.
 </pl-PL>
 ```
 
 ## Grafika v tomto priečinku
 
-- `1-home.png` až `8-stats.png`: snímky telefónu 1080×1920 (nahraj v tomto poradí)
-- `feature-graphic.png`: hlavný obrázok 1024×500
+- `1-home.jpg` až `8-stats.jpg`: snímky telefónu 1080×1920 (nahraj v tomto poradí)
+- `feature-graphic.jpg`: hlavný obrázok 1024×500
 - ikona je spoločná: `../icon-512.png`

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { dict } from "@/lib/i18n";
 import { href, type Lang } from "@/lib/locales";
+import { useShell } from "../data";
 import { adsNative, registerAd } from "./ui";
 
 /**
@@ -16,6 +17,7 @@ export default function AdSlot({ variant, lang, hidden = false }: { variant: AdV
   const box = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<"wait" | "loaded" | "failed">("wait");
   const [h, setH] = useState(MAX[variant]);
+  const canBuy = useShell(lang)?.canBuy;
 
   useEffect(() => {
     if (hidden || !box.current) return;
@@ -31,7 +33,7 @@ export default function AdSlot({ variant, lang, hidden = false }: { variant: AdV
     <aside className={`tile w4 adt adt-${variant} adt-app${state === "loaded" ? " on" : ""}`} aria-label={d.label}>
       <div className="adt-head">
         <span className="adt-label">{d.label}</span>
-        <Link href={href(lang, "/profile")} className="adt-off">{d.noAds}</Link>
+        {canBuy && <Link href={href(lang, "/profile")} className="adt-off">{d.noAds}</Link>}
       </div>
       <div className="adt-box" ref={box} style={{ height: h }} />
     </aside>

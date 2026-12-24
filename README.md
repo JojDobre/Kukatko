@@ -224,13 +224,13 @@ Ako to funguje: účet má jedno „hlavné“ zariadenie, ku ktorému patria v�
 ### Prémium cez Google Play (predvolene vypnuté)
 Prémium (bez reklám, pripomienka deň vopred) sa predáva ako mesačné predplatné v Android appke a platí sa cez Google Play, ako v každej inej appke. Na webe sa ukáže odkaz na appku. Kto si prémium kúpi v appke a prihlási sa cez Google, má ho aj na webe a na ďalších zariadeniach.
 
-1. Najprv vydaj Android appku (pozri nižšie). Pri `bubblewrap init` odpovedz **áno** na otázku o Play Billing, alebo v `twa-manifest.json` nastav `"features": { "playBilling": { "enabled": true } }` a appku znova zostav.
+1. Android appka musí byť nahratá v Play Console (stačí uzavretý test). Platby Google Play už obsahuje.
 2. V Play Console otvor *Monetize → Products → Subscriptions*, vytvor predplatné s id `premium` (alebo iným, potom ho daj do `PLAY_PRODUCT_ID`) a základný plán *mesačne* za 1,99 €. Aktivuj ho.
 3. V Google Cloud Console (ten istý projekt ako prihlásenie) zapni *Google Play Android Developer API*, vytvor *Service account* a stiahni jeho kľúč (JSON).
 4. V Play Console v *Users and permissions* pozvi e-mail servisného účtu a daj mu práva *View financial data* a *Manage orders and subscriptions*.
 5. Do `.env` doplň `PREMIUM_ENABLED=true`, `PREMIUM_PRICE_LABEL`, `PLAY_PRODUCT_ID` a `GOOGLE_PLAY_SERVICE_ACCOUNT` (obsah JSON kľúča v base64: `base64 -w0 kluc.json`). Reštartuj web aj worker.
 
-Ako to funguje: appka zaplatí cez Google Play (Digital Goods API), web overí nákup u Google a potvrdí ho. Worker každé ráno skontroluje predplatné, ktorým sa blíži koniec, takže obnovenie predĺži prémium a zrušenie ho ukončí. Po preinštalovaní appky sa zaplatené prémium obnoví samo. Na testovanie pridaj v Play Console *License testing* svoj Google účet, platby sa vtedy nestrhávajú.
+Ako to funguje: appka zaplatí cez Google Play (Google Play Billing), web overí nákup u Google a potvrdí ho. Worker každé ráno skontroluje predplatné, ktorým sa blíži koniec, takže obnovenie predĺži prémium a zrušenie ho ukončí. Po preinštalovaní appky sa zaplatené prémium obnoví samo. Na testovanie pridaj v Play Console *License testing* svoj Google účet, platby sa vtedy nestrhávajú.
 
 **Pravidlá Google Play:** digitálne predplatné v Android appke musí ísť cez platby Google Play, preto web nepoužíva iný platobný systém.
 
@@ -254,24 +254,7 @@ Potom v `Caddyfile` odkomentuj blok `stats.{$DOMAIN}`, nasmeruj subdoménu na VP
 
 Podrobný návod na zverejnenie (texty v 6 jazykoch, obrázky, Data safety, testeri) je v [`docs/google-play/NAVOD.md`](docs/google-play/NAVOD.md).
 
-Web je PWA, takže appka je len obal okolo webu (Trusted Web Activity). Zmeny na webe sa v appke prejavia hneď, bez nového vydania.
-
-1. Na svojom PC nainštaluj Node.js a Bubblewrap:
-   ```bash
-   npm i -g @bubblewrap/cli
-   ```
-2. Vytvor projekt appky z manifestu webu:
-   ```bash
-   bubblewrap init --manifest https://tvojadomena.sk/manifest.webmanifest
-   ```
-   Ako *package name* zadaj napr. `dobree.seeno`. Bubblewrap vytvorí aj podpisový kľúč. **Kľúč a heslo si zálohuj.** Bez nich appku už neaktualizuješ.
-3. Zostav appku:
-   ```bash
-   bubblewrap build
-   ```
-4. Do `.env` doplň `TWA_PACKAGE` a `TWA_SHA256` (odtlačok kľúča) a reštartuj web. Over, že `https://tvojadomena.sk/.well-known/assetlinks.json` vracia tvoje údaje.
-5. V Google Play Console (jednorazovo 25 $) nahraj `app-release-bundle.aab`. Ak používaš *Play App Signing*, pridaj do `TWA_SHA256` aj odtlačok z *Setup → App signing*, oddelený čiarkou.
-6. Nové osobné vývojárske účty musia pred zverejnením spraviť uzavretý test s aspoň 12 testermi počas 14 dní.
+Appka je natívna (Capacitor, priečinok `mobile/`): vzhľad a kód má v sebe, zo servera berie údaje cez `/api/app/*`. Zostavuje ju GitHub Actions (*Actions → Android → Run workflow*). Ako je poskladaná a ako zapnúť Firebase a AdMob, opisuje [`docs/nativna-appka.md`](docs/nativna-appka.md), obrazovky v Play Console [`docs/google-play/PLAY-CONSOLE.md`](docs/google-play/PLAY-CONSOLE.md).
 
 ## Vývoj na vlastnom PC
 

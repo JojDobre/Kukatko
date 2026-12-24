@@ -6,10 +6,24 @@ Podrobný postup obrazovku po obrazovke, od nového účtu po zverejnenie. Ku ka
 >
 > Google rozhranie občas mení. Ak niečo vyzerá inak, hľadaj podľa významu. Ak Console žiada niečo, čo tu nie je (napr. iný počet testerov), platí to, čo ukazuje Console.
 
+## Už mám uzavretý test. Čo zmeniť?
+
+Appka už nie je obal webu, ale skutočná Android appka s reklamami AdMob a upozorneniami Firebase. Ak si Console vypĺňal podľa staršej verzie tohto návodu, skontroluj tieto štyri miesta (*App content*):
+
+| Kde | Ako to má byť |
+|---|---|
+| **Ads** (G3) | **Yes** |
+| **Advertising ID** (G10) | **Yes**, účel *Advertising or marketing*, *Analytics*, *Fraud prevention*. Pri odpovedi „No“ Console odmietne verziu, ktorá má povolenie `AD_ID`. |
+| **Data safety** (G11) | pribudla približná poloha, diagnostika, reklamné ID a prezývka v playliste |
+| **Zápis v obchode** (F) | nové texty a snímky 5 až 7 (playlist, série, album) |
+
+Potom nahraj nové zostavenie do toho istého uzavretého testu (časť *Ďalšie verzie*). Beh testerov sa tým nepreruší, testeri len dostanú aktualizáciu.
+
 Súvisiace súbory:
 - texty pre obchod: `sk/listing.md`, `cs/listing.md`, `en/listing.md`, `pl/listing.md`, `hu/listing.md`, `de/listing.md`,
 - obrázky: `<jazyk>/1-home.jpg` … `8-stats.jpg`, `<jazyk>/feature-graphic.jpg`, `icon-512.png`,
-- zostavenie appky a kľúč: `NAVOD.md`, krok 3.
+- zostavenie appky a kľúč: `NAVOD.md`, krok 3,
+- Firebase a AdMob: `../nativna-appka.md`, časti 1 a 2.
 
 ---
 
@@ -17,7 +31,7 @@ Súvisiace súbory:
 
 | # | Čo | Kde | Trvanie |
 |---|---|---|---|
-| A | Server a zostavenie verzie 1.0.0 | VPS, GitHub | 15 min |
+| A | Server a zostavenie appky | VPS, GitHub | 15 min |
 | B | Vývojársky účet | play.google.com/console | 15 min + čakanie na overenie (dni) |
 | C | Vytvorenie appky | Play Console → *Create app* | 5 min |
 | D | Interný test (prvé nahratie) | *Test and release → Testing → Internal testing* | 10 min |
@@ -55,16 +69,16 @@ V prehliadači over, že sa tieto adresy načítajú:
 | `https://kukatko.renak.eu/profile?del=1` | okno „Zmazať účet a údaje“ (táto adresa ide do Play) |
 | `https://kukatko.renak.eu/.well-known/assetlinks.json` | JSON s `dobree.seeno` a odtlačkom |
 
-### A2. Zostavenie verzie 1.0.0
+### A2. Zostavenie appky
 
 1. Workflow musí byť vo vetve `main` (merge `funkcie-v2` → `main`).
 2. GitHub → *Actions* → vľavo **Android** → vpravo **Run workflow**.
-   - **Verzia appky:** `1.0.0`
-   - **Číslo zostavenia:** nechaj prázdne
+   - **Verzia appky:** napr. `2.0.0` (vždy vyplň; automatické zostavenia po zmene kódu majú verziu `0.0.0` a do Play nepatria)
+   - **Číslo zostavenia:** nechaj prázdne (použije sa 100 + číslo behu, samo rastie)
 3. Počkaj 5–10 minút, kým beh dostane zelenú fajku.
 4. Otvor beh a dole v **Artifacts** stiahni `seeno-android-release` (ZIP). V ňom:
-   - `seeno-1.0.0-release.aab`: nahráš do Play,
-   - `seeno-1.0.0-release.apk`: na skúšku do vlastného telefónu.
+   - `seeno-2.0.0-release.aab`: nahráš do Play,
+   - `seeno-2.0.0-release.apk`: na skúšku do vlastného telefónu.
 
 Ak sa artefakt volá `seeno-android-test`, GitHub nevidí tvoj kľúč (Secrets). Takýto súbor do Play **nenahrávaj**.
 
@@ -109,12 +123,12 @@ Interný test je súkromný, vidíš ho len ty a pozvaní. Slúži na kontrolu a
    - **Create email list**, názov `Ja`, pridaj svoj e-mail (ten, ktorý máš na telefóne v Google Play), **Save changes**.
 2. Záložka **Releases → Create new release**.
 3. **App integrity / Play App Signing:** nechaj predvolené **Use Google-generated key** (Google drží hlavný kľúč, ty máš upload kľúč). Potvrď.
-4. **App bundles → Upload:** nahraj `seeno-1.0.0-release.aab`.
-5. **Release name:** vyplní sa sám (`1 (1.0.0)`), nechaj tak.
+4. **App bundles → Upload:** nahraj `seeno-2.0.0-release.aab`.
+5. **Release name:** vyplní sa sám (`<číslo> (2.0.0)`), nechaj tak.
 6. **Release notes:** skopíruj bloky z časti *Poznámky k vydaniu* zo všetkých `listing.md`, za sebou do jedného poľa:
    ```
    <sk-SK>
-   Prvé vydanie appky Seeno v Google Play. …
+   Novinka: spoločné playlisty s hlasovaním…
    </sk-SK>
    <cs-CZ>
    …
@@ -128,7 +142,7 @@ Interný test je súkromný, vidíš ho len ty a pozvaní. Slúži na kontrolu a
 
 ## E. Prepojenie appky s webom
 
-Bez tohto kroku sa appka otvorí s lištou s adresou ako obyčajný prehliadač.
+Vďaka tomuto kroku sa odkazy na `kukatko.renak.eu` (napr. pozvánka do playlistu) otvoria rovno v appke. Bez neho sa otvoria v prehliadači, appka samotná funguje aj tak.
 
 1. Otvor stránku **Podpisovanie aplikácií** (*App signing*). Dostaneš sa na ňu cez sekciu **Chránené službou Google Play** (*Protected by Google Play*, v starších verziách *App integrity*).
 2. Na stránke sú tri časti:
@@ -141,7 +155,7 @@ Bez tohto kroku sa appka otvorí s lištou s adresou ako obyčajný prehliadač.
    ```
    Odtlačok Googlu potrebujú appky stiahnuté z Google Play. Tvoj odtlačok potrebuje APK z GitHubu, keď ho nainštaluješ priamo do telefónu.
 4. Reštartuj web (`docker compose up -d`) a otvor `https://kukatko.renak.eu/.well-known/assetlinks.json`. Musí tam byť `dobree.seeno` a oba odtlačky.
-5. V telefóne appku odinštaluj, počkaj pár minút a nainštaluj znova z interného testu. Hore nesmie byť lišta s adresou. Telefón si overenie pamätá, preto preinštalovanie.
+5. V telefóne appku odinštaluj, počkaj pár minút a nainštaluj znova z interného testu. Pošli si správou odkaz `https://kukatko.renak.eu/saga` a klikni naň: má sa otvoriť appka. Telefón si overenie pamätá, preto preinštalovanie.
 
 ---
 
@@ -214,8 +228,7 @@ Voliteľne: ak chceš, aby nemecký zápis videli aj v Rakúsku a Švajčiarsku 
   (Prihlásenie cez Google je voliteľné, všetko funguje aj bez neho.)
 
 ### G3. Ads
-- Máš na serveri vyplnené `ADSENSE_CLIENT` (zobrazujú sa reklamy)? → **Yes, my app contains ads**.
-- Nie? → **No, my app does not contain ads**. Keď reklamy zapneš neskôr, toto zmeň skôr, ako sa ukážu.
+- **Yes, my app contains ads.** Appka ukazuje reklamy Google AdMob.
 
 ### G4. Content rating (hodnotenie obsahu)
 1. **Start questionnaire**, e-mail: tvoj kontaktný.
@@ -229,7 +242,7 @@ Voliteľne: ak chceš, aby nemecký zápis videli aj v Rakúsku a Švajčiarsku 
 | Vulgárne výrazy | **No** | recenzie sú moderované |
 | Drogy, alkohol, tabak | **No** | |
 | Hazard, simulované hazardné hry | **No** | |
-| Can users interact or exchange content? (používateľský obsah) | **Yes** | používatelia píšu verejné recenzie |
+| Can users interact or exchange content? (používateľský obsah) | **Yes** | používatelia píšu verejné recenzie a zdieľajú playlisty s pozvanými |
 | Je obsah moderovaný / dá sa nahlásiť a zablokovať? | **Yes** | tlačidlo nahlásenia + administrácia |
 | Shares user's current physical location | **No** | |
 | Allows users to purchase digital goods | **Yes**, ak máš Prémium; inak **No** | |
@@ -256,8 +269,8 @@ Voliteľne: ak chceš, aby nemecký zápis videli aj v Rakúsku a Švajčiarsku 
 - **No**.
 
 ### G10. Advertising ID
-- **Does your app use advertising ID?** → **No**.
-  Appka je obal webu a nepýta si povolenie `AD_ID`. Reklamy AdSense bežia vo webovom obsahu, nie cez reklamné ID appky.
+- **Does your app use advertising ID?** → **Yes**.
+- Účel: **Advertising or marketing**, **Analytics**, **Fraud prevention, security, and compliance** (všetko robí AdMob).
 
 ### G11. Data safety
 
@@ -275,19 +288,19 @@ Potom zaškrtni typy údajov a pri každom vyplň detail:
 
 | Kategória → typ | Collected | Shared | Spracúva sa len dočasne? | Povinné? | Účel |
 |---|---|---|---|---|---|
-| **Personal info → Name** | Yes | No | No | Optional (len s Google) | Account management |
+| **Location → Approximate location** (AdMob ju odhaduje z IP adresy) | Yes | Yes | No | Required | Advertising or marketing, Analytics, Fraud prevention |
+| **Personal info → Name** (meno z Google, prezývka v playliste) | Yes | No | No | Optional | Account management, App functionality |
 | **Personal info → Email address** | Yes | No | No | Optional | Account management |
 | **Personal info → Other info** (URL profilovej fotky z Google) | Yes | No | No | Optional | Account management |
-| **App activity → App interactions** (sledované, pozreté, hodnotenia, Chcem vidieť) | Yes | No | No | Required | App functionality, Personalization |
-| **App activity → Other user-generated content** (recenzie) | Yes | No | No | Optional | App functionality |
-| **Device or other IDs → Device or other IDs** (náhodné ID zariadenia v cookie, push token) | Yes | No | No | Required | App functionality |
-| **Financial info → Purchase history** (len ak máš Prémium) | Yes | No | No | Optional | App functionality |
+| **App activity → App interactions** (sledované, pozreté, hodnotenia; AdMob: interakcie s reklamou) | Yes | Yes | No | Required | App functionality, Personalization, Advertising or marketing, Analytics, Fraud prevention |
+| **App activity → Other user-generated content** (recenzie, playlisty a hlasy v nich) | Yes | No | No | Optional | App functionality |
+| **App info and performance → Diagnostics** (AdMob) | Yes | Yes | No | Required | Advertising or marketing, Analytics, Fraud prevention |
+| **Device or other IDs → Device or other IDs** (náhodné ID zariadenia, token upozornení Firebase, reklamné ID) | Yes | Yes | No | Required | App functionality, Advertising or marketing, Analytics, Fraud prevention |
+| **Financial info → Purchase history** (len ak máš zapnuté Prémium) | Yes | No | No | Optional | App functionality |
 
-**Ak sú zapnuté reklamy AdSense**, zmeň:
-- *Device or other IDs*: **Shared: Yes**, účel aj **Advertising or marketing**,
-- *App activity → App interactions*: **Shared: Yes** (s Google kvôli reklamám), účel **Advertising or marketing**.
+„Shared“ znamená odovzdané Googlu kvôli reklamám. To, že prezývku a playlist vidia pozvaní ľudia, sa ako zdieľanie neuvádza, lebo to robí sám používateľ. Zdroj pre AdMob: <https://developers.google.com/admob/android/privacy/play-data-disclosure>.
 
-Nezaškrtávaj: polohu, kontakty, fotky a videá, súbory, zvuk, kalendár, SMS, zdravie, finančné údaje okrem histórie nákupov.
+Nezaškrtávaj: presnú polohu, kontakty, fotky a videá, súbory, zvuk, kalendár, SMS, zdravie, finančné údaje okrem histórie nákupov.
 
 Na konci **Next → Save**. Pred odoslaním ti Console ukáže náhľad sekcie, ako ju uvidia ľudia.
 
@@ -317,7 +330,7 @@ Google vyžaduje, aby nový osobný účet pred zverejnením otestoval appku s *
 2. **Countries / regions:** rovnaké ako v časti H.
 3. **Testers → Create email list**, názov `Testeri`, pridaj aspoň **12 e-mailov** ľudí s Androidom (účty, ktoré majú v telefóne v Google Play). Odporúčam 15–20, keby niekto vypadol.
 4. **Feedback URL or email:** tvoj e-mail.
-5. **Releases → Create new release → Add from library** → vyber `1 (1.0.0)` z interného testu. Poznámky k vydaniu ako v D6. **Save → Review → Start rollout to Closed testing.**
+5. **Releases → Create new release → Add from library** → vyber `<číslo> (2.0.0)` z interného testu. Poznámky k vydaniu ako v D6. **Save → Review → Start rollout to Closed testing.**
 6. Prvé vydanie do uzavretého testu prejde **kontrolou Googlu** (zvyčajne hodiny až pár dní).
 7. Po schválení skopíruj na záložke Testers odkaz **Join on Android/web** a pošli ho testerom. Každý musí:
    - otvoriť odkaz v telefóne (prihlásený tým e-mailom, ktorý si pridal),
@@ -327,7 +340,7 @@ Google vyžaduje, aby nový osobný účet pred zverejnením otestoval appku s *
 8. Popros testerov, nech appku pár razy otvoria a napíšu ti pripomienky. Odpovede použiješ v žiadosti v kroku J.
 9. Na *Dashboard* uvidíš počítadlo testerov a dní.
 
-Ak počas testu niečo opravíš na webe, appku netreba nahrávať znova, prejaví sa to hneď.
+Opravy na serveri (údaje, preklady odpovedí, rýchlosť) sa prejavia hneď. Zmena vzhľadu alebo funkcií appky sa k testerom dostane až s novým zostavením.
 
 ---
 
@@ -343,7 +356,7 @@ Ak počas testu niečo opravíš na webe, appku netreba nahrávať znova, prejav
    - **Koľko inštalácií očakávaš v prvom roku:** reálny odhad.
    - **Je appka pripravená na produkciu:** áno, a čo si overil.
 3. Odošli. Odpoveď príde zvyčajne do 7 dní e-mailom.
-4. Po schválení: *Test and release → **Production → Create new release → Add from library*** → vyber `1 (1.0.0)`.
+4. Po schválení: *Test and release → **Production → Create new release → Add from library*** → vyber `<číslo> (2.0.0)`.
 5. Poznámky k vydaniu ako v D6, **Next → Save → Go to overview → Send for review**.
    - **Managed publishing** (*Publishing overview*): ak ho zapneš, appka po schválení počká na tvoje kliknutie *Publish*. Hodí sa, ak chceš zverejnenie načasovať.
 6. Kontrola Googlu trvá zvyčajne 1–7 dní. Potom je appka verejne v Google Play.
@@ -365,10 +378,10 @@ Ak chceš predávať Prémium:
 
 ## Ďalšie verzie
 
-1. GitHub → *Actions → Android → Run workflow*, verzia napr. `1.0.1`.
-2. Play Console → *Production* (alebo najprv *Internal testing*) → **Create new release** → nahraj nový `.aab`, poznámky k vydaniu → **Send for review**.
+1. GitHub → *Actions → Android → Run workflow* z vetvy `main`, **vyplň verziu**, napr. `2.1.0`. Číslo zostavenia nechaj prázdne.
+2. Z behu stiahni `seeno-android-release` a v Play Console otvor *Closed testing* (po zverejnení *Production*) → **Create new release** → nahraj `.aab`, vlož poznámky k vydaniu → **Send for review**.
 
-Zmeny webu sa v appke prejavia hneď a nová verzia sa nahráva len pri zmene ikony, názvu, farieb alebo nastavení v `android/twa-manifest.json`.
+Vzhľad a kód sú priamo v appke, preto novú verziu nahraj po každej zmene obrazoviek. Zmeny údajov na serveri sa prejavia bez nej. **Najprv vždy nasaď server**, až potom appku, aby nová appka nedostala staré údaje.
 
 ---
 
@@ -378,7 +391,7 @@ Zmeny webu sa v appke prejavia hneď a nová verzia sa nahráva len pri zmene ik
 - [ ] `assetlinks.json` ukazuje `dobree.seeno` a oba odtlačky
 - [ ] Účet overený, poplatok zaplatený
 - [ ] Appka vytvorená (slovenčina, App, Free)
-- [ ] Interný test nahratý, appka v telefóne bez lišty s adresou
+- [ ] Interný test nahratý, appka otestovaná v telefóne
 - [ ] Hlavný zápis + 6 prekladov (texty, feature graphic, 8 snímok)
 - [ ] Store settings: Entertainment, e-mail, web
 - [ ] App content: Privacy policy, App access, Ads, Content rating, Target audience, News, Health, Financial, Government, Advertising ID, Data safety
