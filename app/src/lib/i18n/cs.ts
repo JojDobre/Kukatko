@@ -141,6 +141,7 @@ const cs: Dict = {
     contactTitle: "Kontakt",
     write: "Napiš nám",
     privacySettings: "Nastavení soukromí",
+    privacyNone: "Nastavení reklam se ve tvé zemi nedá měnit nebo se teď nepodařilo načíst. Zkus to později.",
     updated: "Platné od {date}",
     controller: "Provozovatelem a správcem osobních údajů je {name}.",
     contactLine: "S dotazy k údajům nám napiš na {email}.",
@@ -191,6 +192,8 @@ const cs: Dict = {
           "Bez registrace ukládáme náhodný identifikátor zařízení a to, co v aplikaci uděláš: sledované tituly, Chci vidět, skryté tituly, zhlédnuté epizody, hodnocení, recenze, zemi a platformy. Nespojujeme to s tvým jménem.",
           "Pokud se přihlásíš přes Google, uložíme e-mail, jméno a profilovou fotku z účtu Google a seznam prohlížečů, ve kterých jsi přihlášený. Heslo ani jiné údaje z Google nevidíme.",
           "Pokud zapneš upozornění, uložíme adresu pro doručení push zpráv, kterou vytvoří tvůj prohlížeč. U Prémia dostaneme od Google Play jen potvrzení nákupu a datum platnosti, platební údaje nevidíme.",
+          "Pokud vytvoříš společný playlist nebo se k němu přidáš, ostatní členové uvidí jméno, které zadáš, fotku z účtu Google (pokud jsi přihlášený), které tituly jsi přidal, pro které hlasuješ, které ze seznamu už máš zhlédnuté a na kterých tvých platformách se dají pustit. Po odchodu z playlistu tě už neuvidí. V „Sledujte spolu“ vidí druhý člověk vaše společné tipy.",
+          "Mobilní aplikace zobrazuje reklamy přes Google AdMob, který může použít reklamní identifikátor telefonu. V zemích EU, ve Švýcarsku a ve Spojeném království se tě nejdřív zeptá na souhlas a změníš ho v Nastavení soukromí. Upozornění do telefonu doručuje Google Firebase, kterému předáme doručovací adresu tvého telefonu a text upozornění.",
           "Údaje zpracováváme, aby fungovaly funkce, které používáš (plnění služby a oprávněný zájem); reklamní cookies jen s tvým souhlasem. Údaje neprodáváme. Zpracovává je náš poskytovatel hostingu a Google (přihlášení, Google Play, reklamy).",
           "Údaje uchováváme, dokud službu používáš, a na požádání je smažeme. Máš právo na přístup, opravu, výmaz, přenositelnost, námitku a stížnost u dozorového úřadu (v Česku Úřad pro ochranu osobních údajů). Žádost vyřídíme do 30 dní.",
         ],
@@ -201,7 +204,7 @@ const cs: Dict = {
         body: [
           "Nezbytné cookies (bez souhlasu): kid – identifikátor zařízení; bid – identifikátor prohlížeče při přihlášení; lang, region a plats_* – jazyk, země a tvoje platformy; catview – zobrazení katalogu; gauth – krátkodobý údaj během přihlášení přes Google; app – rozlišení mobilní aplikace.",
           "V úložišti prohlížeče si pamatujeme vzhled (světlý nebo tmavý) a poslední hledání. Neopouštějí tvoje zařízení.",
-          "Reklamní a měřicí cookies Google AdSense se použijí jen s tvým souhlasem. Souhlas můžeš kdykoli změnit v Nastavení soukromí. S Prémiem se reklamy nezobrazují.",
+          "Reklamní a měřicí cookies Google AdSense (web) a AdMob (aplikace) se použijí jen s tvým souhlasem. Souhlas můžeš kdykoli změnit v Nastavení soukromí. S Prémiem se reklamy nezobrazují.",
         ],
       },
       {

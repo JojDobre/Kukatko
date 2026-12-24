@@ -18,7 +18,7 @@ V návode používam doménu `kukatko.renak.eu`. Ak web presunieš na inú domé
 | [Google Cloud Console](https://console.cloud.google.com) | projekt, prihlasovacia obrazovka, OAuth klient | prihlásenie |
 | Google Cloud Console | servisný účet a jeho kľúč | overovanie platieb |
 | [Google Play Console](https://play.google.com/console) | appka, predplatné `premium`, oprávnenia, testeri | platby |
-| Tvoj PC | Bubblewrap: zostavenie Android appky s platbami | platby |
+| Tvoj PC | skúška nákupu v appke z testu | platby |
 | VPS: súbor `.env` | kľúče a zapnutie funkcií | oboje |
 
 Odporúčané poradie: najprv **časť A (prihlásenie)**, lebo sa dá vyskúšať hneď na webe. Potom **časť B (platby)**, ktorá potrebuje appku v Google Play.
@@ -126,34 +126,12 @@ Toto je okno, ktoré užívateľ uvidí pri „Prihlásiť sa cez Google“.
 ### Čo musí platiť skôr, než začneš
 
 - Máš **účet v Google Play Console** (jednorazovo 25 $).
-- Máš **Android appku** zostavenú cez Bubblewrap (README, časť *Android appka na Google Play*).
+- Máš **Android appku** nahratú v Play Console (`docs/google-play/PLAY-CONSOLE.md`).
 - Na predaj predplatného potrebuješ v Play Console vyplnený **platobný profil** (*Setup → Payments profile*), inak sa produkty nedajú aktivovať.
 
-### B1. Zostav appku so zapnutými platbami
+### B1. Appka
 
-Appka je obal okolo webu (Trusted Web Activity). Aby v nej fungovali platby Google Play, musí byť zostavená s podporou Play Billing.
-
-1. Na svojom PC prejdi do priečinka s projektom appky, tam kde je `twa-manifest.json`.
-2. Otvor `twa-manifest.json` a doplň (alebo uprav) časť `features`:
-   ```json
-   "features": {
-     "playBilling": {
-       "enabled": true
-     }
-   }
-   ```
-   Ak appku zakladáš odznova cez `bubblewrap init`, na otázku o **Play Billing** odpovedz **áno**.
-3. Zvýš číslo verzie appky:
-   ```bash
-   bubblewrap update --appVersionName=1.1
-   ```
-4. Zostav appku:
-   ```bash
-   bubblewrap build
-   ```
-5. Nový súbor `app-release-bundle.aab` nahraj do Play Console, aspoň do **interného testu** (*Testing → Internal testing → Create new release*).
-
-Overenie: `twa-manifest.json` musí mať `"startUrl": "/?zdroj=app"` (Bubblewrap ho prevezme z manifestu webu). Podľa toho web spozná, že beží v appke, a ukáže tlačidlo na platbu.
+Platby cez Google Play Billing sú už súčasťou natívnej appky, nič v nej nenastavuješ. Aby sa v Play Console dalo vytvoriť predplatné, musí byť v niektorom teste nahraté aspoň jedno jej zostavenie. Uzavretý test stačí.
 
 ### B2. Vytvor predplatné v Play Console
 
@@ -217,7 +195,7 @@ Pozor: nové oprávnenia servisného účtu môžu začať fungovať až **po ni
    GOOGLE_PLAY_SERVICE_ACCOUNT=ewogICJ0eXBlIjogInNlcnZpY2VfYWNjb3VudCIs...
    TWA_PACKAGE=dobree.seeno
    ```
-   `TWA_PACKAGE` je *package name* appky z Bubblewrap. Pravdepodobne ho už máš kvôli `assetlinks.json`.
+   `TWA_PACKAGE` je *package name* appky. Pravdepodobne ho už máš kvôli `assetlinks.json`.
 3. Súbor JSON potom zo servera zmaž (`rm kukatko-play-xxxx.json`). V `.env` už je.
 4. Reštartuj web aj worker:
    ```bash
@@ -229,6 +207,8 @@ Pozor: nové oprávnenia servisného účtu môžu začať fungovať až **po ni
    ```
 
 `PREMIUM_PRICE_LABEL` sa ukazuje na webe. V appke sa cena načíta priamo z Google Play v mene a cene danej krajiny.
+
+Kým nie je `PREMIUM_ENABLED=true` aj platný `GOOGLE_PLAY_SERVICE_ACCOUNT`, ponuka Prémia ani odkaz „Bez reklám s Prémiom“ pri reklamách sa nikde neukážu. Predplatné v Play Console preto aktivuj ako prvé a server zapni až potom. Po zapnutí doplň v Data safety **Purchase history** a v hodnotení obsahu digitálne nákupy.
 
 ### B5. Testovanie bez skutočného platenia
 
@@ -289,5 +269,5 @@ SITE_URL=https://kukatko.renak.eu
 | `app/src/lib/play.ts` | priradenie nákupu zariadeniu, ranná kontrola predplatného |
 | `app/src/app/api/auth/…` | `/api/auth/google` (začiatok), `/callback` (návrat), `/api/auth/logout` |
 | `app/src/app/api/premium/play/route.ts` | príjem potvrdenky z appky |
-| `app/src/components/profile/PlayPremium.tsx` | tlačidlo nákupu v appke (Digital Goods API + Payment Request) |
+| `app/src/components/profile/PlayPremium.tsx` | tlačidlo nákupu v appke (cez natívny Google Play Billing, `BillingPlugin.java`) |
 | `app/db/schema.sql` | tabuľky `accounts`, `account_logins`, stĺpce `devices.play_token` a `play_product` |

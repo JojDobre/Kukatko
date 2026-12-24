@@ -14,7 +14,7 @@ Seeno: kde sledovat seriály
 Zjisti, kde sledovat seriály a filmy. Kalendář epizod, odškrtávání a tipy.
 ```
 
-## Úplný popis (1522/4000)
+## Úplný popis (1848/4000)
 
 ```
 Seeno ti řekne, na které streamovací službě najdeš seriál nebo film, který chceš vidět. A postará se, aby ti neutekla žádná nová epizoda.
@@ -36,6 +36,12 @@ NEVÍŠ, CO SLEDOVAT?
 • Přehled, co ze služby brzy odchází
 • „Sledujte spolu“: pozvi kamaráda a najděte titul, který baví oba
 
+SPOLEČNÉ PLAYLISTY A SÉRIE
+• Vytvoř playlist, pozvi rodinu či kamarády a hlasujte, co si pustíte
+• U každého titulu vidíš, kdo z vás ho má na své službě a kdo ho už viděl
+• Filmové série ve správném pořadí: podle vydání, velké světy i podle děje
+• Album karet: za každý dokoukaný titul získáš kartu, ty slavné jsou vzácnější
+
 TVOJE STATISTIKY
 • Kolik hodin máš za sebou, oblíbené žánry a služby
 • Jestli se ti předplatné vyplatí podle toho, co na něm opravdu sleduješ
@@ -51,18 +57,18 @@ Seeno není propojené s žádnou streamovací službou a nic nepřehrává. Jen
 Údaje o filmech a seriálech poskytuje TMDB. Tento produkt používá TMDB API, ale není schválen ani certifikován TMDB. Údaje o dostupnosti na službách pocházejí od JustWatch.
 ```
 
-## Poznámky k vydaniu (134/500)
+## Poznámky k vydaniu (211/500)
 
 Vlož do poľa *Release notes* (Play Console podľa značiek priradí text jazyku):
 
 ```
 <cs-CZ>
-První vydání aplikace Seeno v Google Play. Zjisti, kde sledovat seriály a filmy, odškrtávej epizody a nenech si utéct žádnou premiéru.
+Novinka: společné playlisty s hlasováním, filmové série ve správném pořadí a sběratelské album karet za dokoukané tituly. Aplikace je celá předělaná, otevírá se rychleji a hlavní obrazovky ukáže i bez internetu.
 </cs-CZ>
 ```
 
 ## Grafika v tomto priečinku
 
-- `1-home.png` až `8-stats.png`: snímky telefónu 1080×1920 (nahraj v tomto poradí)
-- `feature-graphic.png`: hlavný obrázok 1024×500
+- `1-home.jpg` až `8-stats.jpg`: snímky telefónu 1080×1920 (nahraj v tomto poradí)
+- `feature-graphic.jpg`: hlavný obrázok 1024×500
 - ikona je spoločná: `../icon-512.png`

@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { sql } from "@/lib/db";
 import { deviceId, isPremium } from "@/lib/device";
 import { addDaysISO, img, todayISO } from "@/lib/format";
+import { playEnabled } from "@/lib/google";
 import { GLOBAL, REGIONS, regionName, type Lang } from "@/lib/locales";
 import { userRegion } from "@/lib/prefs";
 import { providerList } from "@/lib/queries";
@@ -41,6 +42,6 @@ export async function loadShell(lang: Lang) {
   const dev = await deviceId();
   const region = await userRegion(lang);
   const [badge, premium, tv, onb] = await Promise.all([badgeCount(dev), isPremium(dev), tvHasData(region).catch(() => false), onboardingData(dev, region, lang)]);
-  return { region, badge, premium, tv, onb };
+  return { region, badge, premium, canBuy: playEnabled(), tv, onb };
 }
 export type ShellData = Awaited<ReturnType<typeof loadShell>>;

@@ -1,7 +1,7 @@
 import type { RouteParams, ScreenBase, SearchParams } from "./types";
 
 /** Dátum, od ktorého platia podmienky a zásady (pri zmene textov ho posuň). */
-const EFFECTIVE = "2026-12-04";
+const EFFECTIVE = "2026-12-24";
 
 export async function loadAbout({ lang, d, ctx, h }: ScreenBase, params: RouteParams, sp: SearchParams) {
   

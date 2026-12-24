@@ -14,7 +14,7 @@ Seeno: sorozatok és filmek
 Megmutatja, hol nézheted a sorozatokat és filmeket. Epizódnaptár és tippek.
 ```
 
-## Úplný popis (1634/4000)
+## Úplný popis (2006/4000)
 
 ```
 A Seeno megmutatja, melyik streamingszolgáltatón találod meg a sorozatot vagy filmet, amit látni szeretnél. És gondoskodik róla, hogy egy új epizódról se maradj le.
@@ -36,6 +36,12 @@ NEM TUDOD, MIT NÉZZ?
 • Lásd, mi tűnik el hamarosan egy szolgáltatóról
 • „Nézzétek együtt”: hívj meg egy barátot, és találjatok olyan címet, ami mindkettőtöknek tetszik
 
+KÖZÖS LISTÁK ÉS FILMSOROZATOK
+• Hozz létre egy listát, hívd meg a családot vagy a barátokat, és szavazzatok, mit nézzetek
+• Minden címnél látod, kinek érhető el a saját szolgáltatóján, és ki látta már
+• Filmsorozatok a megfelelő sorrendben: megjelenés, a nagy univerzumoknál történet szerint is
+• Kártyaalbum: minden végignézett címért kártyát kapsz, a híresek ritkábbak
+
 STATISZTIKÁID
 • Hány órát néztél, kedvenc műfajok és szolgáltatók
 • Megéri-e az előfizetés aszerint, amit valóban nézel rajta
@@ -51,18 +57,18 @@ A Seeno nem kapcsolódik egyetlen streamingszolgáltatóhoz sem, és semmit nem 
 A filmek és sorozatok adatait a TMDB biztosítja. Ez a termék a TMDB API-t használja, de a TMDB nem hagyta jóvá és nem tanúsította. Az elérhetőségi adatok a JustWatch-tól származnak.
 ```
 
-## Poznámky k vydaniu (143/500)
+## Poznámky k vydaniu (213/500)
 
 Vlož do poľa *Release notes* (Play Console podľa značiek priradí text jazyku):
 
 ```
 <hu-HU>
-A Seeno első kiadása a Google Playen. Nézd meg, hol érhetők el a sorozatok és filmek, pipáld ki a részeket, és ne maradj le egy premierről sem.
+Újdonság: közös listák szavazással, filmsorozatok a megfelelő sorrendben és kártyaalbum a végignézett címekért. Az alkalmazás teljesen megújult, gyorsabban indul, és a fő képernyőket internet nélkül is megmutatja.
 </hu-HU>
 ```
 
 ## Grafika v tomto priečinku
 
-- `1-home.png` až `8-stats.png`: snímky telefónu 1080×1920 (nahraj v tomto poradí)
-- `feature-graphic.png`: hlavný obrázok 1024×500
+- `1-home.jpg` až `8-stats.jpg`: snímky telefónu 1080×1920 (nahraj v tomto poradí)
+- `feature-graphic.jpg`: hlavný obrázok 1024×500
 - ikona je spoločná: `../icon-512.png`

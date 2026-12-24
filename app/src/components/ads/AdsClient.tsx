@@ -20,9 +20,9 @@ const store = {
  *  - E: vlastný panel „Odporúčané“ zospodu medzi stránkami (bez Google reklám), max. raz za deň,
  *       nikdy v prvý deň používania a nikdy pri prvom otvorení
  */
-export default function AdsClient({ sheet }: { sheet: boolean }) {
+export default function AdsClient({ sheet, canBuy }: { sheet: boolean; canBuy: boolean }) {
   useAnchorFit();
-  return sheet ? <PromoSheet /> : null;
+  return sheet ? <PromoSheet canBuy={canBuy} /> : null;
 }
 
 function useAnchorFit() {
@@ -45,7 +45,7 @@ function useAnchorFit() {
   }, []);
 }
 
-function PromoSheet() {
+function PromoSheet({ canBuy }: { canBuy: boolean }) {
   const { lang, d, href, fmt } = useI18n();
   const path = usePathname();
   const first = useRef(true);
@@ -108,7 +108,7 @@ function PromoSheet() {
         </div>
         {promo.body && <p>{promo.body}</p>}
         <a className="btn adsheet-cta" href={`/out/promo/${promo.id}`} target="_blank" rel="sponsored noopener" onClick={() => setOpen(false)}>{d.promo.cta}</a>
-        <Link className="adsheet-off" href={href("/profile")} onClick={() => setOpen(false)}>{d.promo.noAds}</Link>
+        {canBuy && <Link className="adsheet-off" href={href("/profile")} onClick={() => setOpen(false)}>{d.promo.noAds}</Link>}
       </div>
     </div>
   );

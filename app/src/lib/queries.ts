@@ -42,6 +42,20 @@ export const card = (c: Ctx) => sql`t.id, t.kind, t.tmdb_id,
   (SELECT e.names->>${c.lang} FROM episodes e WHERE e.title_id = t.id
      AND e.season = (t.next_ep->>'season')::int AND e.episode = (t.next_ep->>'episode')::int) AS next_ep_name`;
 
+/**
+ * Karty v danom poradí. Dlhé zoznamy sa počítajú v dvoch krokoch: najprv len id (triedenie bez veľkých
+ * stĺpcov, spoločné pre všetky jazyky krajiny), potom texty pár vybraných titulov v jazyku užívateľa.
+ */
+export async function cardsInOrder<T extends object = object>(c: Ctx, picked: ({ id: number } & T)[]): Promise<(Card & T)[]> {
+  if (!picked.length) return [];
+  const rows = await sql<Card[]>`SELECT ${card(c)} FROM titles t WHERE t.id = ANY(${picked.map((p) => p.id)}::int[])`;
+  const byId = new Map(rows.map((r) => [r.id, r]));
+  return picked.flatMap((p) => { const r = byId.get(p.id); return r ? [{ ...r, ...p }] : []; });
+}
+/** Dvojkroková cache: `ids` platí pre krajinu, výsledok pre krajinu a jazyk. */
+export const cachedCards = <T extends object>(c: Ctx, key: string, ids: () => Promise<({ id: number } & T)[]>, ttl = TTL) =>
+  cached(`${key}:${c.region}:${c.lang}`, ttl, async () => cardsInOrder<T>(c, await cached(`${key}:${c.region}`, ttl, ids)));
+
 const inRegion = (c: Ctx) => sql`t.regions @> ARRAY[${c.region}]::text[]`;
 const onProviders = (c: Ctx, providers: number[]) =>
   providers.length ? sql`AND t.provider_keys && ${providers.map((p) => `${c.region}:${p}`)}::text[]` : sql``;
@@ -74,7 +88,7 @@ export function languageList(c: Ctx, kind: KindOpt) {
 }
 
 export function catalog(c: Ctx, o: CatalogOpts) {
-  return cached(`cat:${c.lang}:${c.region}:${JSON.stringify(o)}`, TTL, () => catalogRaw(c, o));
+  return catalogRaw(c, o);
 }
 
 export type CatalogOpts = {
@@ -93,11 +107,13 @@ async function catalogRaw(c: Ctx, o: CatalogOpts) {
     ${o.language ? sql`AND t.original_language = ${o.language}` : sql``}
     ${o.minScore ? sql`AND t.score >= ${o.minScore}` : sql``}`;
   const offset = (Math.max(1, o.page) - 1) * PAGE_SIZE;
-  const [rows, [{ count }]] = await Promise.all([
-    sql<Card[]>`SELECT ${card(c)} FROM titles t WHERE ${cond} ORDER BY ${sql.unsafe(SORTS[sort])} LIMIT ${PAGE_SIZE} OFFSET ${offset}`,
-    sql<{ count: number }[]>`SELECT count(*)::int AS count FROM titles t WHERE ${cond}`,
+  const { page: _page, sort: _sort, ...filter } = o;
+  const today = sort === "next" || sort === "new" ? `${sort}${todayISO()}` : "";
+  const [rows, total] = await Promise.all([
+    cachedCards(c, `cati:${JSON.stringify(o)}`, () => sql<{ id: number }[]>`SELECT t.id FROM titles t WHERE ${cond} ORDER BY ${sql.unsafe(SORTS[sort])} LIMIT ${PAGE_SIZE} OFFSET ${offset}`),
+    cached(`catn:${c.region}:${today}:${JSON.stringify(filter)}`, TTL, async () => (await sql<{ count: number }[]>`SELECT count(*)::int AS count FROM titles t WHERE ${cond}`)[0].count),
   ]);
-  return { rows, total: count };
+  return { rows: rows as Card[], total };
 }
 
 export function upcoming(c: Ctx, limit: number, providers: number[] = [], ids?: number[], days?: number) {
@@ -111,7 +127,7 @@ export function upcoming(c: Ctx, limit: number, providers: number[] = [], ids?: 
 }
 
 export function topRated(c: Ctx, kind: Kind | null, limit: number, providers: number[] = []) {
-  return cached(`top:${c.lang}:${c.region}:${kind}:${limit}:${providers}`, TTL, () => sql<Card[]>`SELECT ${card(c)} FROM titles t
+  return cachedCards(c, `top:${kind}:${limit}:${providers}`, () => sql<{ id: number }[]>`SELECT t.id FROM titles t
     WHERE t.score IS NOT NULL AND ${inRegion(c)} ${kind ? sql`AND t.kind = ${kind}` : sql``} ${onProviders(c, providers)}
       AND (t.tmdb_votes >= 50 OR t.imdb_votes >= 1000)
     ORDER BY ${sql.unsafe(SORTS.score)} LIMIT ${limit}`);
@@ -119,7 +135,7 @@ export function topRated(c: Ctx, kind: Kind | null, limit: number, providers: nu
 
 /** Najpopulárnejšie práve teraz (podľa popularity v TMDB). */
 export function trending(c: Ctx, kind: Kind | null, limit: number, providers: number[] = []) {
-  return cached(`trend:${c.lang}:${c.region}:${kind}:${limit}:${providers}`, TTL, () => sql<Card[]>`SELECT ${card(c)} FROM titles t
+  return cachedCards(c, `trend:${kind}:${limit}:${providers}`, () => sql<{ id: number }[]>`SELECT t.id FROM titles t
     WHERE ${inRegion(c)} ${kind ? sql`AND t.kind = ${kind}` : sql``} ${onProviders(c, providers)}
     ORDER BY t.popularity DESC LIMIT ${limit}`);
 }
@@ -154,22 +170,24 @@ export function removedRecently(c: Ctx, limit: number, days = 14, providerId?: n
 
 export function providerList(region: string, min = 3, limit = min <= 1 ? 120 : 30) {
   return cached(`prov:${region}:${min}:${limit}`, TTL, () => sql<{ id: number; name: string; logo_path: string | null; slug: string; count: number }[]>`
-    SELECT (p->>'id')::int AS id, min(p->>'name') AS name, min(p->>'logo_path') AS logo_path,
-      coalesce(min(pr.slug), min(p->>'name')) AS slug, count(*)::int AS count
-    FROM titles t, jsonb_array_elements(t.providers->${region}) p
-    LEFT JOIN providers pr ON pr.id = (p->>'id')::int
-    GROUP BY 1 HAVING count(*) >= ${min} ORDER BY count DESC LIMIT ${limit}`);
+    SELECT pr.id, pr.name, pr.logo_path, pr.slug, k.count FROM (
+      SELECT split_part(x, ':', 2)::int AS id, count(*)::int AS count
+      FROM titles t, unnest(t.provider_keys) x WHERE t.regions @> ARRAY[${region}]::text[] AND x LIKE ${`${region}:%`} GROUP BY 1 HAVING count(*) >= ${min}
+    ) k JOIN providers pr ON pr.id = k.id ORDER BY k.count DESC, pr.id LIMIT ${limit}`);
 }
 
 /** Žánre v regióne. Pri „všetko“ sa rovnaké názvy zo seriálov a filmov zlúčia (ids = všetky ich id). */
 export function genreList(c: Ctx, kind: KindOpt) {
-  return cached(`genres:${c.lang}:${c.region}:${kind}`, TTL, () => sql<{ ids: number[]; name: string; count: number }[]>`
-    SELECT array_agg(DISTINCT g.id ORDER BY g.id) AS ids, coalesce(gl.name, ge.name, g.id::text) AS name, sum(g.count)::int AS count FROM (
-      SELECT t.kind, unnest(t.genre_ids) AS id, count(*)::int AS count FROM titles t WHERE ${kindCond(kind)} AND ${inRegion(c)} GROUP BY 1, 2
-    ) g
+  return cached(`genres:${c.lang}:${c.region}:${kind}`, TTL, async () => {
+    const n = await cached(`genren:${c.region}:${kind}`, TTL, () => sql<{ kind: string; id: number; count: number }[]>`
+      SELECT t.kind, unnest(t.genre_ids) AS id, count(*)::int AS count FROM titles t WHERE ${kindCond(kind)} AND ${inRegion(c)} GROUP BY 1, 2`);
+    return sql<{ ids: number[]; name: string; count: number }[]>`
+    SELECT array_agg(DISTINCT g.id ORDER BY g.id) AS ids, coalesce(gl.name, ge.name, g.id::text) AS name, sum(g.count)::int AS count
+    FROM unnest(${n.map((r) => r.kind)}::text[], ${n.map((r) => r.id)}::int[], ${n.map((r) => r.count)}::int[]) AS g(kind, id, count)
     LEFT JOIN genres gl ON gl.kind = g.kind AND gl.id = g.id AND gl.lang = ${c.lang}
     LEFT JOIN genres ge ON ge.kind = g.kind AND ge.id = g.id AND ge.lang = 'en'
-    GROUP BY 2 ORDER BY 2`);
+    GROUP BY 2 ORDER BY 2`;
+  });
 }
 
 /** Všetky názvy žánrov pre jazyk: kľúč „kind:id“. */

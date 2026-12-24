@@ -58,8 +58,9 @@ fungujú ďalej ako doteraz.
 AdSense v appke Google nedovoľuje, preto appka používa **AdMob**. Kým nezadáš svoje ID,
 appka ukazuje **testovacie reklamy Google** (nezarábajú, ale vidíš, kde budú). Web používa AdSense ďalej.
 
-Reklama je banner na spodku obrazovky, spodné menu sa posunie nad neho. Používatelia s prémiom reklamu nevidia.
-Pri prvom spustení sa ľuďom z EÚ ukáže formulár súhlasu Google (GDPR).
+Reklamy sú dlaždice medzi sekciami (Domov, detail titulu, katalóg). Používatelia s prémiom reklamu nevidia.
+Pri prvom spustení sa ľuďom z EÚ ukáže formulár súhlasu Google (GDPR). Voľbu môžu neskôr zmeniť v **O stránke → ochrana súkromia**.
+Formulár sa ukáže, len ak ho v AdMob vytvoríš a zverejníš (krok 4).
 
 1. <https://admob.google.com> → **Apps → Add app** → Android → „Is the app listed on Google Play?“ **Yes** → nájdi Seeno.
 2. Skopíruj **App ID** (tvar `ca-app-pub-1234567890123456~1234567890`).
@@ -90,6 +91,9 @@ Server už má `/.well-known/assetlinks.json`. Do `.env` daj do `TWA_SHA256` odt
 - odtlačok upload kľúča (vypíše ho workflow v súhrne behu),
 - odtlačok **Play App Signing** kľúča: Play Console → appka → **Test and release → App integrity → App signing**.
 
+V appke sa otvárajú aj odkazy na playlisty (pozvánky), série a album. Zoznam ciest je v
+`mobile/android/app/src/main/AndroidManifest.xml`, novú obrazovku tam treba doplniť.
+
 ---
 
 ## 6. Zostavenie appky (GitHub Actions)
@@ -108,10 +112,8 @@ Ak v súhrne behu vidíš „podpísané dočasným kľúčom“, chýbajú tajo
 ## 7. Nahratie do Google Play
 
 1. Play Console → Seeno → **Test and release → Production** (alebo najprv **Internal testing**) → **Create new release**.
-2. Nahraj `.aab`, do poznámok napíš napr. „Nová rýchlejšia appka, funguje aj bez internetu.“
-3. **Data safety** (Obsah appky → Bezpečnosť údajov): pribudli reklamy AdMob a upozornenia Firebase.
-   Uveď, že appka zbiera **identifikátor reklamy / zariadenia** (reklama, analytika) a **ID zariadenia pre upozornenia**.
-   V otázke „Obsahuje appka reklamy?“ zvoľ **Áno**.
+2. Nahraj `.aab`, poznámky k vydaniu skopíruj z `google-play/<jazyk>/listing.md`.
+3. Skontroluj formuláre **Ads**, **Advertising ID** a **Data safety** podľa `google-play/PLAY-CONSOLE.md` (G3, G10, G11).
 4. **Odoslať na kontrolu.**
 
 ## Vývoj na počítači

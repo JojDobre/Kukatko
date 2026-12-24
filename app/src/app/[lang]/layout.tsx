@@ -56,7 +56,7 @@ export default async function LangLayout({ children, params }: P & { children: R
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   const d = dict(lang);
-  const { badge, premium, tv, onb } = await loadShell(lang);
+  const { badge, premium, canBuy, tv, onb } = await loadShell(lang);
   const adsense = !premium ? process.env.ADSENSE_CLIENT : undefined;
   const umami = process.env.UMAMI_SCRIPT_URL && process.env.UMAMI_WEBSITE_ID;
   // Do prehliadača posielame len texty, ktoré používajú klientské komponenty.
@@ -94,7 +94,7 @@ export default async function LangLayout({ children, params }: P & { children: R
             </footer>
           </div>
           <TabBar />
-          {!premium && <AdsClient sheet />}
+          {!premium && <AdsClient sheet canBuy={canBuy} />}
           {onb && <Onboarding site={SITE} {...onb} />}
           <Suspense fallback={null}><NavFx /></Suspense>
           <Toaster />

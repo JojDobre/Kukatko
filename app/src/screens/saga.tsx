@@ -18,7 +18,8 @@ export default function SagaView({ data, lang, d, h }: ScreenProps<SagaData>) {
   return (
     <div className="bento">
       <section className="tile w4 sgh">
-        <span className="sgt-fan" aria-hidden="true">{fan.map((x, i) => <img key={x} src={img(x, "w342")!} alt="" className={`f${i}`} />)}</span>
+        <span className="sgt-fan" aria-hidden="true">{fan.length ? fan.map((x, i) => <img key={x} src={img(x, "w342")!} alt="" className={`f${i}`} />)
+          : parts.slice(0, 3).map((p, i) => <span key={p.key} className={`f${i}`}><Fallback id={p.card?.id ?? p.tmdb_id} /></span>)}</span>
         <div className="sgh-t">
           <h1 className="sg-h1">{name}</h1>
           <small className="muted">{done > 0 ? fmt(t.progress, { w: done, t: parts.length }) : plural(t.parts, parts.length, lang)}</small>

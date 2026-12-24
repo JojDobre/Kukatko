@@ -140,6 +140,7 @@ const sk = {
     contactTitle: "Kontakt",
     write: "Napíš nám",
     privacySettings: "Nastavenia súkromia",
+    privacyNone: "Nastavenia reklám sa v tvojej krajine nedajú meniť alebo sa teraz nepodarilo načítať. Skús to neskôr.",
     updated: "Platné od {date}",
     controller: "Prevádzkovateľom a správcom osobných údajov je {name}.",
     contactLine: "S otázkami k údajom nám napíš na {email}.",
@@ -190,6 +191,8 @@ const sk = {
           "Bez registrácie ukladáme náhodný identifikátor zariadenia a to, čo v aplikácii urobíš: sledované tituly, Chcem vidieť, skryté tituly, pozreté epizódy, hodnotenia, recenzie, krajinu a platformy. Nespájame to s tvojím menom.",
           "Ak sa prihlásiš cez Google, uložíme e-mail, meno a profilovú fotku z účtu Google a zoznam prehliadačov, v ktorých si prihlásený. Heslo ani iné údaje z Google nevidíme.",
           "Ak zapneš upozornenia, uložíme adresu na doručenie push správ, ktorú vytvorí tvoj prehliadač. Pri Prémiu dostaneme od Google Play len potvrdenie nákupu a dátum platnosti, platobné údaje nevidíme.",
+          "Ak vytvoríš spoločný playlist alebo sa k nemu pridáš, ostatní členovia uvidia meno, ktoré si zadáš, fotku z účtu Google (ak si prihlásený), ktoré tituly si pridal, za ktoré hlasuješ, ktoré zo zoznamu už máš pozreté a na ktorých tvojich platformách sa dajú pozrieť. Po odchode z playlistu ťa už neuvidia. V „Pozerajte spolu“ vidí druhý človek vaše spoločné tipy.",
+          "Mobilná aplikácia zobrazuje reklamy cez Google AdMob, ktorý môže použiť reklamný identifikátor telefónu. V krajinách EÚ, vo Švajčiarsku a v Spojenom kráľovstve sa ťa najprv spýta na súhlas a zmeníš ho v Nastaveniach súkromia. Upozornenia do telefónu doručuje Google Firebase, ktorému odovzdáme doručovaciu adresu tvojho telefónu a text upozornenia.",
           "Údaje spracúvame, aby fungovali funkcie, ktoré používaš (plnenie služby a oprávnený záujem); reklamné cookies len s tvojím súhlasom. Údaje nepredávame. Spracúva ich náš poskytovateľ hostingu a Google (prihlásenie, Google Play, reklamy).",
           "Údaje uchovávame, kým službu používaš, a na požiadanie ich zmažeme. Máš právo na prístup, opravu, vymazanie, prenosnosť, námietku a sťažnosť na dozornom orgáne (na Slovensku Úrad na ochranu osobných údajov SR). Žiadosť vybavíme do 30 dní.",
         ],
@@ -200,7 +203,7 @@ const sk = {
         body: [
           "Nevyhnutné cookies (bez súhlasu): kid – identifikátor zariadenia; bid – identifikátor prehliadača pri prihlásení; lang, region a plats_* – jazyk, krajina a tvoje platformy; catview – zobrazenie katalógu; gauth – krátkodobý údaj počas prihlásenia cez Google; app – rozlíšenie mobilnej aplikácie.",
           "V úložisku prehliadača si pamätáme vzhľad (svetlý alebo tmavý) a posledné hľadania. Neopúšťajú tvoje zariadenie.",
-          "Reklamné a merací cookies Google AdSense sa použijú len s tvojím súhlasom. Súhlas môžeš kedykoľvek zmeniť cez Nastavenia súkromia. S Prémiom sa reklamy nezobrazujú.",
+          "Reklamné a merací cookies Google AdSense (web) a AdMob (aplikácia) sa použijú len s tvojím súhlasom. Súhlas môžeš kedykoľvek zmeniť cez Nastavenia súkromia. S Prémiom sa reklamy nezobrazujú.",
         ],
       },
       {

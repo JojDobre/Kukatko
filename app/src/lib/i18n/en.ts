@@ -141,6 +141,7 @@ const en: Dict = {
     contactTitle: "Contact",
     write: "Write to us",
     privacySettings: "Privacy settings",
+    privacyNone: "Ad settings can't be changed in your country or couldn't be loaded right now. Try again later.",
     updated: "Effective from {date}",
     controller: "The operator and data controller is {name}.",
     contactLine: "For questions about your data, write to {email}.",
@@ -191,6 +192,8 @@ const en: Dict = {
           "Without an account we store a random device identifier and what you do in the app: followed titles, Want to watch, hidden titles, watched episodes, ratings, reviews, your country and platforms. We don't link this to your name.",
           "If you sign in with Google, we store your email, name and profile picture from your Google account and the list of browsers where you're signed in. We never see your password or other Google data.",
           "If you turn on notifications, we store the push delivery address your browser creates. For Premium, Google Play only sends us a purchase confirmation and expiry date; we never see payment details.",
+          "If you create or join a shared playlist, other members see the name you enter, your Google account photo (if you're signed in), the titles you added, your votes, which titles on the list you've already watched and which of your platforms carry them. Once you leave the playlist they no longer see you. In “Watch together” the other person sees your shared picks.",
+          "The mobile app shows ads through Google AdMob, which may use your phone's advertising ID. In the EU, Switzerland and the United Kingdom it asks for your consent first, and you can change it in Privacy settings. Phone notifications are delivered by Google Firebase, which receives your phone's delivery address and the notification text.",
           "We process data so the features you use work (performance of the service and legitimate interest); advertising cookies only with your consent. We don't sell data. It is processed by our hosting provider and Google (sign-in, Google Play, ads).",
           "We keep data while you use the service and delete it on request. You have the right to access, rectification, erasure, portability, objection and to lodge a complaint with a supervisory authority. We handle requests within 30 days.",
         ],
@@ -201,7 +204,7 @@ const en: Dict = {
         body: [
           "Essential cookies (no consent needed): kid – device identifier; bid – browser identifier for sign-in; lang, region and plats_* – language, country and your platforms; catview – catalogue view; gauth – short-lived value during Google sign-in; app – detects the mobile app.",
           "In browser storage we remember your theme (light or dark) and recent searches. They never leave your device.",
-          "Google AdSense advertising and measurement cookies are only used with your consent. You can change your consent at any time in Privacy settings. Premium shows no ads.",
+          "Google AdSense (web) and AdMob (app) advertising and measurement cookies are only used with your consent. You can change your consent at any time in Privacy settings. Premium shows no ads.",
         ],
       },
       {
