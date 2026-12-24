@@ -22,6 +22,7 @@ export default defineConfig({
       { find: /^next\/dist\/client\/components\/router-reducer\/router-reducer-types$/, replacement: here("src/shims/prefetch-kind.ts") },
       { find: /^next\/script$/, replacement: here("src/shims/script.tsx") },
       { find: /^(next\/headers|next\/server|server-only|postgres|web-push|@\/lib\/db)$/, replacement: here("src/shims/server.ts") },
+      { find: /^@\/components\/PrivacyLink$/, replacement: here("src/native/PrivacyLink.tsx") },
       { find: /^@\/components\/AdSlot$/, replacement: here("src/native/AdSlot.tsx") },
       { find: /^@\//, replacement: web("") },
     ],

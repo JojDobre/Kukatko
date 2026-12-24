@@ -30,3 +30,22 @@ export function adsReady(): Promise<boolean> {
   })();
   return ready;
 }
+
+/**
+ * Zmena súhlasu s reklamami (Google to v EÚ vyžaduje): znovu otvorí formulár z AdMob.
+ * Vráti false, ak sa v krajine nevyžaduje alebo sa nedá načítať.
+ */
+export async function openPrivacyOptions(): Promise<boolean> {
+  if (!Capacitor.isNativePlatform()) return false;
+  try {
+    await adsReady();
+    const info = await AdMob.requestConsentInfo();
+    if (String(info.privacyOptionsRequirementStatus) !== "REQUIRED") return false;
+    await AdMob.showPrivacyOptionsForm();
+    // Nová voľba platí hneď: ak už reklamy nesmieme načítať, ui.ts ich skryje.
+    const after = await AdMob.requestConsentInfo();
+    ready = Promise.resolve(after.canRequestAds ?? true);
+    dispatchEvent(new Event("seeno:consent"));
+    return true;
+  } catch { return false; }
+}

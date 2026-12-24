@@ -1,7 +1,7 @@
 import { SORTS } from "./sorts";
 import { sql } from "./db";
 import { cached, TTL } from "./cache";
-import { newArrivals, removedRecently, upcoming, card, type Card, type Ctx } from "./queries";
+import { newArrivals, removedRecently, upcoming, card, cachedCards, type Card, type Ctx } from "./queries";
 import type { ChartType } from "./charts";
 
 export type Period = "all" | "year" | "5y" | number; // number = desaťročie, napr. 1990
@@ -39,18 +39,18 @@ export function chartList(c: Ctx, type: ChartType, o: ChartOpts): Promise<ChartI
     const byGenreKind = (rows: ChartItem[]) => rows.filter((r) => (!kind || r.kind === kind) && (!o.genre?.length || r.genre_ids.some((g) => o.genre!.includes(g))));
     switch (type) {
       case "best": case "best-tv": case "best-movies":
-        return sql<ChartItem[]>`SELECT ${card(c)} FROM titles t
+        return cachedCards(c, `ci:${type}:${JSON.stringify({ ...o, kind })}`, () => sql<{ id: number }[]>`SELECT t.id FROM titles t
           WHERE t.score IS NOT NULL AND (t.tmdb_votes >= 50 OR t.imdb_votes >= 1000) AND ${conds(c, o, kind)}
-          ORDER BY ${sql.unsafe(SORTS.score)} LIMIT ${o.limit}`;
+          ORDER BY ${sql.unsafe(SORTS.score)} LIMIT ${o.limit}`, 300);
       case "trending":
         // Rast popularity za 7 dní; kým história nie je, zoradí sa podľa popularity.
-        return sql<ChartItem[]>`
+        return cachedCards<{ growth: number | null }>(c, `ci:trending:${JSON.stringify({ ...o, kind })}`, () => sql<{ id: number; growth: number | null }[]>`
           WITH prev AS (SELECT title_id, popularity FROM title_pop WHERE day = (SELECT max(day) FROM title_pop WHERE day <= current_date - 7))
-          SELECT ${card(c)}, CASE WHEN p.popularity > 0 THEN round(((t.popularity - p.popularity) / p.popularity * 100)::numeric)::int END AS growth
+          SELECT t.id, CASE WHEN p.popularity > 0 THEN round(((t.popularity - p.popularity) / p.popularity * 100)::numeric)::int END AS growth
           FROM titles t LEFT JOIN prev p ON p.title_id = t.id
           WHERE t.popularity > 0 AND ${conds(c, o, kind)}
           ORDER BY CASE WHEN p.popularity IS NOT NULL THEN t.popularity - p.popularity END DESC NULLS LAST, t.popularity DESC
-          LIMIT ${o.limit}`;
+          LIMIT ${o.limit}`, 300);
       case "this-week": {
         // Seriály: epizódy do 7 dní. Filmy: premiéry do 7 dní (dostupné v krajine).
         const tv: ChartItem[] = kind === "movie" ? [] : await upcoming(c, 80, o.providers, undefined, 7);

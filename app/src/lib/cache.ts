@@ -8,7 +8,12 @@
  * (a tomu predchádza zahriatie po štarte servera, pozri instrumentation.ts).
  */
 type Entry = { exp: number; staleUntil: number; p: Promise<unknown>; refreshing?: boolean };
-const store = new Map<string, Entry>();
+declare global {
+  // eslint-disable-next-line no-var
+  var __seenoCache: Map<string, Entry> | undefined;
+}
+// Globálne: Next.js balí stránky webu a API pre appku zvlášť, bez toho by mal každý vlastnú (studenú) pamäť.
+const store = (globalThis.__seenoCache ??= new Map<string, Entry>());
 const MAX = 5000;
 const STALE_SEC = Number(process.env.CACHE_STALE ?? 6 * 3600);
 const off = () => process.env.CACHE_TTL === "0";

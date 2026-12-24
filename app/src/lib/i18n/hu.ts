@@ -141,6 +141,7 @@ const hu: Dict = {
     contactTitle: "Kapcsolat",
     write: "Írj nekünk",
     privacySettings: "Adatvédelmi beállítások",
+    privacyNone: "A hirdetési beállítások az országodban nem módosíthatók, vagy most nem sikerült betölteni őket. Próbáld meg később.",
     updated: "Hatályos: {date}",
     controller: "Az üzemeltető és adatkezelő: {name}.",
     contactLine: "Az adataiddal kapcsolatos kérdésekkel írj ide: {email}.",
@@ -188,6 +189,8 @@ const hu: Dict = {
           "Regisztráció nélkül egy véletlenszerű eszközazonosítót tárolunk, valamint azt, amit az alkalmazásban csinálsz: követett címek, Meg akarom nézni, elrejtett címek, megnézett epizódok, értékelések, vélemények, ország és platformok. Ezeket nem kapcsoljuk a nevedhez.",
           "Ha Google-lel jelentkezel be, eltároljuk a Google-fiókod e-mail-címét, nevét és profilképét, valamint azoknak a böngészőknek a listáját, ahol be vagy jelentkezve. A jelszavadat és más Google-adatot nem látunk.",
           "Ha bekapcsolod az értesítéseket, eltároljuk a böngésződ által létrehozott push-kézbesítési címet. A Prémiumnál a Google Play csak a vásárlás visszaigazolását és a lejárat dátumát küldi el, fizetési adatokat nem látunk.",
+          "Ha közös lejátszási listát hozol létre vagy csatlakozol egyhez, a többi tag látja a megadott nevedet, a Google-fiókod fényképét (ha be vagy jelentkezve), az általad hozzáadott címeket, a szavazataidat, azt, hogy a listáról mit láttál már, és hogy mely platformjaidon érhetők el. Ha kilépsz a listából, többé nem látnak. A „Nézzétek együtt” résznél a másik fél a közös ajánlataitokat látja.",
+          "A mobilalkalmazás a Google AdMobon keresztül jelenít meg hirdetéseket, amely használhatja a telefon hirdetési azonosítóját. Az EU-ban, Svájcban és az Egyesült Királyságban előbb a hozzájárulásodat kéri, amelyet az Adatvédelmi beállításokban módosíthatsz. A telefonos értesítéseket a Google Firebase kézbesíti, amelynek átadjuk a telefonod kézbesítési címét és az értesítés szövegét.",
           "Az adatokat azért kezeljük, hogy a használt funkciók működjenek (szolgáltatás teljesítése és jogos érdek); a hirdetési sütiket csak a hozzájárulásoddal. Adatokat nem adunk el. Az adatokat a tárhelyszolgáltatónk és a Google (bejelentkezés, Google Play, hirdetések) kezeli.",
           "Az adatokat addig őrizzük, amíg használod a szolgáltatást, és kérésre töröljük. Jogod van hozzáféréshez, helyesbítéshez, törléshez, adathordozhatósághoz, tiltakozáshoz és a felügyeleti hatóságnál (Magyarországon a NAIH) panasztételhez. A kérelmeket 30 napon belül teljesítjük.",
         ],
@@ -198,7 +201,7 @@ const hu: Dict = {
         body: [
           "Szükséges sütik (hozzájárulás nélkül): kid – eszközazonosító; bid – böngészőazonosító bejelentkezéshez; lang, region és plats_* – nyelv, ország és a platformjaid; catview – katalógusnézet; gauth – rövid ideig élő érték a Google-bejelentkezés alatt; app – a mobilalkalmazás felismerése.",
           "A böngésző tárhelyén a megjelenést (világos vagy sötét) és a legutóbbi kereséseket jegyezzük meg. Ezek nem hagyják el az eszközödet.",
-          "A Google AdSense hirdetési és mérési sütijeit csak a hozzájárulásoddal használjuk. A hozzájárulást bármikor módosíthatod az Adatvédelmi beállításokban. Prémiummal nem jelennek meg hirdetések.",
+          "A Google AdSense (web) és AdMob (alkalmazás) hirdetési és mérési sütijeit csak a hozzájárulásoddal használjuk. A hozzájárulást bármikor módosíthatod az Adatvédelmi beállításokban. Prémiummal nem jelennek meg hirdetések.",
         ],
       },
       {

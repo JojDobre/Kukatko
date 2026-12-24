@@ -104,5 +104,7 @@ export function initUi() {
   if (document.body) watch(); else addEventListener("DOMContentLoaded", watch);
   addEventListener("resize", scheduleAds);
   addEventListener("popstate", scheduleAds);
-  void adsReady().then((ok) => { allowed = ok; scheduleAds(); });
+  const consent = () => void adsReady().then((ok) => { allowed = ok; scheduleAds(); });
+  consent();
+  addEventListener("seeno:consent", consent);
 }

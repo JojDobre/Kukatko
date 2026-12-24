@@ -141,6 +141,7 @@ const de: Dict = {
     contactTitle: "Kontakt",
     write: "Schreib uns",
     privacySettings: "Datenschutzeinstellungen",
+    privacyNone: "Die Werbeeinstellungen lassen sich in deinem Land nicht ändern oder konnten gerade nicht geladen werden. Versuch es später noch einmal.",
     updated: "Gültig ab {date}",
     controller: "Betreiber und Verantwortlicher für die Datenverarbeitung ist {name}.",
     contactLine: "Bei Fragen zu deinen Daten schreib an {email}.",
@@ -191,6 +192,8 @@ const de: Dict = {
           "Ohne Konto speichern wir eine zufällige Gerätekennung und was du in der App tust: gefolgte Titel, Will ich sehen, ausgeblendete Titel, gesehene Folgen, Bewertungen, Rezensionen, Land und Plattformen. Wir verknüpfen das nicht mit deinem Namen.",
           "Wenn du dich mit Google anmeldest, speichern wir E-Mail, Name und Profilbild aus deinem Google-Konto sowie die Liste der Browser, in denen du angemeldet bist. Passwort oder andere Google-Daten sehen wir nicht.",
           "Wenn du Benachrichtigungen aktivierst, speichern wir die Push-Zustelladresse, die dein Browser erstellt. Bei Premium erhalten wir von Google Play nur die Kaufbestätigung und das Ablaufdatum; Zahlungsdaten sehen wir nicht.",
+          "Wenn du eine gemeinsame Playlist erstellst oder ihr beitrittst, sehen die anderen Mitglieder den Namen, den du eingibst, dein Google-Kontofoto (falls angemeldet), welche Titel du hinzugefügt hast, deine Stimmen, welche Titel der Liste du schon gesehen hast und auf welchen deiner Plattformen sie laufen. Nach dem Verlassen der Playlist sehen sie dich nicht mehr. Bei „Gemeinsam schauen“ sieht die andere Person eure gemeinsamen Tipps.",
+          "Die mobile App zeigt Werbung über Google AdMob, das die Werbe-ID deines Telefons verwenden kann. In der EU, der Schweiz und im Vereinigten Königreich wirst du zuerst um Einwilligung gebeten und kannst sie in den Datenschutzeinstellungen ändern. Benachrichtigungen auf dem Telefon stellt Google Firebase zu, das die Zustelladresse deines Telefons und den Text der Benachrichtigung erhält.",
           "Wir verarbeiten Daten, damit die Funktionen, die du nutzt, funktionieren (Vertragserfüllung und berechtigtes Interesse); Werbe-Cookies nur mit deiner Einwilligung. Wir verkaufen keine Daten. Verarbeitet werden sie von unserem Hosting-Anbieter und Google (Anmeldung, Google Play, Werbung).",
           "Wir speichern Daten, solange du den Dienst nutzt, und löschen sie auf Anfrage. Du hast das Recht auf Auskunft, Berichtigung, Löschung, Datenübertragbarkeit, Widerspruch und Beschwerde bei einer Aufsichtsbehörde. Anfragen bearbeiten wir innerhalb von 30 Tagen.",
         ],
@@ -201,7 +204,7 @@ const de: Dict = {
         body: [
           "Notwendige Cookies (ohne Einwilligung): kid – Gerätekennung; bid – Browserkennung für die Anmeldung; lang, region und plats_* – Sprache, Land und deine Plattformen; catview – Katalogansicht; gauth – kurzlebiger Wert während der Google-Anmeldung; app – erkennt die mobile App.",
           "Im Browserspeicher merken wir uns das Design (hell oder dunkel) und die letzten Suchen. Sie verlassen dein Gerät nicht.",
-          "Werbe- und Mess-Cookies von Google AdSense werden nur mit deiner Einwilligung verwendet. Du kannst sie jederzeit in den Datenschutzeinstellungen ändern. Mit Premium wird keine Werbung angezeigt.",
+          "Werbe- und Mess-Cookies von Google AdSense (Web) und AdMob (App) werden nur mit deiner Einwilligung verwendet. Du kannst sie jederzeit in den Datenschutzeinstellungen ändern. Mit Premium wird keine Werbung angezeigt.",
         ],
       },
       {

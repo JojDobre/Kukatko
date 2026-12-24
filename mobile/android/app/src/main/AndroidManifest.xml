@@ -41,6 +41,8 @@
                 <data android:pathPattern="/.." />
                 <data android:pathPrefix="/about" />
                 <data android:pathPattern="/../about.*" />
+                <data android:pathPrefix="/album" />
+                <data android:pathPattern="/../album.*" />
                 <data android:pathPrefix="/calendar" />
                 <data android:pathPattern="/../calendar.*" />
                 <data android:pathPrefix="/catalog" />
@@ -55,6 +57,11 @@
                 <data android:pathPattern="/../pick.*" />
                 <data android:pathPrefix="/platform" />
                 <data android:pathPattern="/../platform.*" />
+                <!-- /playlist aj /playlists (pozvánka), /saga aj /sagas -->
+                <data android:pathPrefix="/playlist" />
+                <data android:pathPattern="/../playlist.*" />
+                <data android:pathPrefix="/saga" />
+                <data android:pathPattern="/../saga.*" />
                 <data android:pathPrefix="/profile" />
                 <data android:pathPattern="/../profile.*" />
                 <data android:pathPrefix="/search" />

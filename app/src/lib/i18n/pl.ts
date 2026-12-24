@@ -141,6 +141,7 @@ const pl: Dict = {
     contactTitle: "Kontakt",
     write: "Napisz do nas",
     privacySettings: "Ustawienia prywatności",
+    privacyNone: "Ustawień reklam nie można zmienić w twoim kraju albo nie udało się ich teraz wczytać. Spróbuj później.",
     updated: "Obowiązuje od {date}",
     controller: "Operatorem i administratorem danych osobowych jest {name}.",
     contactLine: "W sprawie danych napisz na {email}.",
@@ -191,6 +192,8 @@ const pl: Dict = {
           "Bez rejestracji zapisujemy losowy identyfikator urządzenia i to, co robisz w aplikacji: obserwowane tytuły, Chcę obejrzeć, ukryte tytuły, obejrzane odcinki, oceny, recenzje, kraj i platformy. Nie łączymy tego z twoim nazwiskiem.",
           "Jeśli zalogujesz się przez Google, zapiszemy e-mail, imię i zdjęcie profilowe z konta Google oraz listę przeglądarek, w których jesteś zalogowany. Nie widzimy hasła ani innych danych Google.",
           "Jeśli włączysz powiadomienia, zapiszemy adres do doręczania wiadomości push utworzony przez przeglądarkę. Przy Premium Google Play przesyła nam tylko potwierdzenie zakupu i datę ważności, danych płatniczych nie widzimy.",
+          "Jeśli utworzysz wspólną playlistę lub do niej dołączysz, pozostali zobaczą podane przez ciebie imię, zdjęcie z konta Google (jeśli jesteś zalogowany), dodane przez ciebie tytuły, twoje głosy, to, które tytuły z listy masz już obejrzane, i na których twoich platformach są dostępne. Po opuszczeniu playlisty już cię nie zobaczą. W „Oglądajcie razem” druga osoba widzi wasze wspólne propozycje.",
+          "Aplikacja mobilna wyświetla reklamy przez Google AdMob, który może używać identyfikatora reklamowego telefonu. W krajach UE, Szwajcarii i Wielkiej Brytanii najpierw zapyta cię o zgodę, a zmienisz ją w Ustawieniach prywatności. Powiadomienia na telefon dostarcza Google Firebase, któremu przekazujemy adres doręczania twojego telefonu i treść powiadomienia.",
           "Przetwarzamy dane, aby działały funkcje, z których korzystasz (wykonanie usługi i prawnie uzasadniony interes); pliki cookie reklamowe tylko za twoją zgodą. Nie sprzedajemy danych. Przetwarzają je nasz dostawca hostingu i Google (logowanie, Google Play, reklamy).",
           "Dane przechowujemy, dopóki korzystasz z usługi, i usuwamy je na żądanie. Masz prawo dostępu, sprostowania, usunięcia, przenoszenia, sprzeciwu i skargi do organu nadzorczego (w Polsce Prezes UODO). Wnioski rozpatrujemy w ciągu 30 dni.",
         ],
@@ -201,7 +204,7 @@ const pl: Dict = {
         body: [
           "Niezbędne pliki cookie (bez zgody): kid – identyfikator urządzenia; bid – identyfikator przeglądarki przy logowaniu; lang, region i plats_* – język, kraj i twoje platformy; catview – widok katalogu; gauth – krótkotrwała wartość podczas logowania przez Google; app – rozpoznanie aplikacji mobilnej.",
           "W pamięci przeglądarki zapamiętujemy motyw (jasny lub ciemny) i ostatnie wyszukiwania. Nie opuszczają twojego urządzenia.",
-          "Reklamowe i analityczne pliki cookie Google AdSense są używane tylko za twoją zgodą. Zgodę możesz zmienić w każdej chwili w Ustawieniach prywatności. W Premium reklamy się nie wyświetlają.",
+          "Reklamowe i analityczne pliki cookie Google AdSense (strona) i AdMob (aplikacja) są używane tylko za twoją zgodą. Zgodę możesz zmienić w każdej chwili w Ustawieniach prywatności. W Premium reklamy się nie wyświetlają.",
         ],
       },
       {
