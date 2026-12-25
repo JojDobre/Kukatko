@@ -2,19 +2,8 @@ import { Capacitor } from "@capacitor/core";
 import { App as CapApp } from "@capacitor/app";
 import { SplashScreen } from "@capacitor/splash-screen";
 import { Browser } from "@capacitor/browser";
-import { DEFAULT_LANG, href, isLang, LANGS, type Lang } from "@/lib/locales";
-import { API, getCookie, loadPage, loadShell } from "../data";
-
-/** Jazyk appky: zvolený (cookie), inak jazyk telefónu, inak angličtina. */
-export function startLang(): Lang {
-  const saved = getCookie("lang");
-  if (isLang(saved)) return saved;
-  for (const l of navigator.languages ?? [navigator.language]) {
-    const c = l.slice(0, 2).toLowerCase();
-    if (isLang(c)) return c;
-  }
-  return (LANGS as string[]).includes("en") ? "en" : DEFAULT_LANG;
-}
+import { href } from "@/lib/locales";
+import { API, inAppLang, loadPage, loadShell, startLang } from "../data";
 
 /**
  * Natívne veci pri štarte: správny jazyk, úvodná obrazovka drží, kým sa stiahnu hlavné karty,
@@ -22,7 +11,9 @@ export function startLang(): Lang {
  */
 export function startNative() {
   const lang = startLang();
-  if (location.pathname === "/" && lang !== DEFAULT_LANG) history.replaceState(null, "", href(lang, "/"));
+  // Ešte pred vykreslením: router v prvom kroku presmerovanie nezachytí.
+  const want = inAppLang(location.pathname);
+  if (want !== location.pathname) history.replaceState(history.state, "", want + location.search + location.hash);
 
   const tabs = ["/", "/catalog", "/charts", "/watchlist", "/profile"].map((p) => href(lang, p));
   const ready = Promise.allSettled([...tabs.map((p) => loadPage(p)), loadShell(lang)]);

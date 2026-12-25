@@ -1,4 +1,5 @@
 import { useEffect, useSyncExternalStore } from "react";
+import { DEFAULT_LANG, href, isLang, LANGS, type Lang } from "@/lib/locales";
 import { fromWire } from "@/lib/wire";
 import type { Ctx } from "@/lib/queries";
 import type { ShellData } from "@/screens/shell.load";
@@ -15,6 +16,26 @@ export function getCookie(name: string) {
   return document.cookie.split("; ").find((c) => c.startsWith(`${name}=`))?.slice(name.length + 1);
 }
 export const setCookie = (name: string, v: string) => { document.cookie = `${name}=${v}; path=/; max-age=63072000; samesite=lax`; };
+
+/** Jazyk appky: zvolený (cookie), inak jazyk telefónu, inak angličtina. */
+export function startLang(): Lang {
+  const saved = getCookie("lang");
+  if (isLang(saved)) return saved;
+  for (const l of navigator.languages ?? [navigator.language]) {
+    const c = l.slice(0, 2).toLowerCase();
+    if (isLang(c)) return c;
+  }
+  return (LANGS as string[]).includes("en") ? "en" : DEFAULT_LANG;
+}
+
+/** Tá istá obrazovka v jazyku appky (odkaz od niekoho s iným jazykom, návrat späť po zmene jazyka). */
+export function inAppLang(pathname: string) {
+  const seg = pathname.split("/")[1] ?? "";
+  return href(startLang(), isLang(seg) ? pathname.slice(seg.length + 1) || "/" : pathname);
+}
+
+/** Cookies pre server. Jazyk prevzatý z telefónu v cookie nie je, server ho však potrebuje (názvy, upozornenia, pozvánky). */
+const appCookies = () => (isLang(getCookie("lang")) ? document.cookie : `${document.cookie}; lang=${startLang()}`);
 
 /** Id zariadenia: vytvorí ho appka sama a drží ho v cookie aj v úložisku (záloha). */
 export function ensureDevice() {
@@ -47,7 +68,7 @@ export function patchFetch() {
     if (url.origin === location.origin && url.pathname.startsWith("/api/")) {
       const target = API + url.pathname + url.search;
       const headers = new Headers(init?.headers ?? (input instanceof Request ? input.headers : undefined));
-      headers.set("x-app-cookies", document.cookie);
+      headers.set("x-app-cookies", appCookies());
       const p = input instanceof Request
         ? orig(new Request(target, { method: input.method, headers, body: input.body, ...init, ...({ duplex: "half" } as object) }))
         : orig(target, { ...init, headers });

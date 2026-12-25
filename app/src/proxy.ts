@@ -45,7 +45,12 @@ export function proxy(req: NextRequest) {
       res.headers.set("Access-Control-Max-Age", "86400");
       return cors(res);
     }
-    headers.set("cookie", req.headers.get("x-app-cookies") ?? "");
+    // Staršie verzie appky neposlali jazyk, ktorý prevzali z telefónu: doplníme ho rovnako, ako ho určuje appka.
+    let jar = req.headers.get("x-app-cookies") ?? "";
+    if (!isLang(/(?:^|;\s*)lang=([^;]*)/.exec(jar)?.[1])) {
+      jar = [jar, `lang=${preferred(req.headers.get("accept-language")) ?? (isLang("en") ? "en" : DEFAULT_LANG)}`].filter(Boolean).join("; ");
+    }
+    headers.set("cookie", jar);
     headers.set("x-app", "1");
     return cors(NextResponse.next({ request: { headers } }));
   }
