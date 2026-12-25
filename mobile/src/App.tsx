@@ -11,7 +11,7 @@ import { dict } from "@/lib/i18n";
 import { ALL_LOCALES, DEFAULT_LANG, LANGS, href, isLang, type Lang } from "@/lib/locales";
 import { SITE } from "@/lib/site";
 import { Film, Home, Search } from "@/components/icons";
-import { getCookie, loadPage, refreshShell, useScreen, useShell } from "./data";
+import { inAppLang, loadPage, refreshShell, useScreen, useShell } from "./data";
 
 import { VIEWS } from "./views";
 
@@ -113,13 +113,13 @@ function Shell() {
     lang, d, defaultLang: DEFAULT_LANG, langs: LANG_LIST,
     switchTo: (url: string) => { refreshShell(); void nav(url, { replace: true }); },
   }), [lang, d, nav]);
-  // Návrat späť na obrazovku spred zmeny jazyka: ukážeme ju v jazyku, ktorý je zvolený teraz.
+  // Návrat späť na obrazovku spred zmeny jazyka alebo odkaz od niekoho s iným jazykom:
+  // ukážeme ju v jazyku, ktorý appka používa teraz.
   useLayoutEffect(() => {
-    const want = getCookie("lang");
-    if (!isLang(want) || want === lang) return;
-    const bare = lang === DEFAULT_LANG ? loc.pathname : loc.pathname.slice(lang.length + 1) || "/";
-    void nav(href(want, bare) + loc.search, { replace: true, state: loc.state });
-  }, [lang, loc, nav]);
+    const want = inAppLang(loc.pathname);
+    if (want === loc.pathname) return;
+    void nav(want + loc.search, { replace: true, state: loc.state });
+  }, [loc, nav]);
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
   return (
     <I18nProvider value={i18n}>
