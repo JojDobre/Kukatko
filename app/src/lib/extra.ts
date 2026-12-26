@@ -95,21 +95,33 @@ export function sitemapEpisodes(lang: string, limit: number) {
 
 export type ContinueRow = Card & { next_season: number; next_episode: number; next_name: string | null; season_total: number; season_watched: number; unwatched: number };
 
-/** Domov – „Pokračuj v pozeraní“: rozpozerané seriály, naposledy pozerané prvé, s priebehom aktuálnej série. */
+/**
+ * Domov – „Pokračuj v pozeraní“: rozpozerané seriály, naposledy pozerané prvé, s priebehom aktuálnej série.
+ * Patria sem aj sledované seriály, z ktorých ešte nič nie je odškrtnuté (nový seriál), ak im vyšla epizóda odvtedy,
+ * čo ich užívateľ sleduje (s rezervou 30 dní). Začína sa sériou, ktorá vtedy bežala, nie dávnou prvou.
+ */
 export async function continueWatching(c: Ctx, deviceId: string, today: string, limit = 3) {
   return sql<ContinueRow[]>`
-    WITH prog AS (
+    WITH started AS (
+      SELECT DISTINCT title_id FROM watched WHERE device_id = ${deviceId} AND season > 0
+    ), pick AS (
+      SELECT title_id, 1 AS from_season, false AS fresh FROM started
+      UNION ALL
+      SELECT f.title_id, min(e.season), true FROM follows f
+      JOIN episodes e ON e.title_id = f.title_id AND e.season > 0 AND e.air_date <= ${today} AND e.air_date >= f.created_at::date - 30
+      WHERE f.device_id = ${deviceId} AND f.title_id NOT IN (SELECT title_id FROM started)
+      GROUP BY f.title_id
+    ), prog AS (
       SELECT e.title_id,
         (array_agg(e.season ORDER BY e.season, e.episode) FILTER (WHERE w.device_id IS NULL))[1] AS ns,
         (array_agg(e.episode ORDER BY e.season, e.episode) FILTER (WHERE w.device_id IS NULL))[1] AS ne,
         (array_agg(coalesce(e.names->>${c.lang}, e.names->>'en') ORDER BY e.season, e.episode) FILTER (WHERE w.device_id IS NULL))[1] AS nn,
-        max(w.created_at) AS last, count(*) FILTER (WHERE w.device_id IS NULL) AS left_n
-      FROM episodes e
+        coalesce(max(w.created_at), max(e.air_date)::timestamptz) AS last, count(*) FILTER (WHERE w.device_id IS NULL) AS left_n
+      FROM pick k JOIN episodes e ON e.title_id = k.title_id AND e.season >= k.from_season
       LEFT JOIN watched w ON w.device_id = ${deviceId} AND w.title_id = e.title_id AND w.season = e.season AND w.episode = e.episode
-      WHERE e.season > 0 AND e.air_date <= ${today}
-        AND e.title_id IN (SELECT DISTINCT title_id FROM watched WHERE device_id = ${deviceId} AND season > 0)
-      GROUP BY e.title_id
-      HAVING count(*) FILTER (WHERE w.device_id IS NOT NULL) > 0 AND count(*) FILTER (WHERE w.device_id IS NULL) > 0
+      WHERE e.air_date <= ${today}
+      GROUP BY e.title_id, k.fresh
+      HAVING (k.fresh OR count(*) FILTER (WHERE w.device_id IS NOT NULL) > 0) AND count(*) FILTER (WHERE w.device_id IS NULL) > 0
     )
     SELECT ${card(c)}, p.ns AS next_season, p.ne AS next_episode, p.nn AS next_name, p.left_n::int AS unwatched,
       (SELECT count(*) FROM episodes x WHERE x.title_id = p.title_id AND x.season = p.ns)::int AS season_total,
